@@ -10,10 +10,7 @@
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
     }
-    #chatList *, #messagesContainer *, #feedPostsList *, #dcRail * {
-      transition: none !important;
-      animation: none !important;
-    }
+    /* Smooth mobile animations enabled */
     img {
       image-rendering: auto;
     }
@@ -26,6 +23,220 @@
 .hg-voice-top{display:flex;justify-content:space-between;font-size:11px;color:#949ba4;margin-bottom:5px}
 .hg-voice-track{height:4px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;cursor:pointer}
 .hg-voice-fill{height:100%;width:0%;background:var(--hg-accent,#5865f2)}
+
+  
+@keyframes hgMsgIn {
+  0% { opacity: 0; transform: translateY(8px) scale(0.985); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes hgPanelIn {
+  0% { opacity: 0; transform: translateY(6px) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes hgVoicePulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.25); opacity: 0.55; }
+}
+@keyframes hgWaveBar {
+  0%, 100% { height: 22%; }
+  50% { height: 100%; }
+}
+@keyframes tgBlobMorph {
+  0%, 100% { border-radius: 54% 46% 42% 58% / 60% 45% 55% 40%; }
+  33%      { border-radius: 44% 56% 58% 42% / 43% 60% 40% 57%; }
+  66%      { border-radius: 58% 42% 48% 52% / 52% 42% 58% 48%; }
+}
+@keyframes tgRippleRing {
+  0%   { transform: scale(0.95); opacity: 0.65; }
+  100% { transform: scale(1.75); opacity: 0; }
+}
+@keyframes tgPlayBarGlow {
+  0%, 100% { transform: scaleY(1); }
+  50%      { transform: scaleY(0.62); }
+}
+
+body:not(.hg-no-anim) .msg-animate,
+body:not(.hg-no-anim) .dc-msg-row.msg-animate {
+  animation: hgMsgIn 0.24s cubic-bezier(0.2, 0, 0, 1) both !important;
+}
+body:not(.hg-no-anim) #attachPlusPopover:not(.hidden),
+body:not(.hg-no-anim) #emojiPopover:not(.hidden),
+body:not(.hg-no-anim) #callMiniMenu:not(.hidden),
+body:not(.hg-no-anim) #msgContextMenu:not(.hidden),
+body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
+  animation: hgPanelIn 0.18s cubic-bezier(0.34, 1.56, 0.64, 1) both !important;
+}
+
+.hg-rec-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 6px 10px 6px 12px;
+  border-radius: 28px;
+  background: var(--md-s3, #2b2930);
+  color: var(--md-os, #e6e0e9);
+  border: 1px solid color-mix(in srgb, var(--md-p, #d0bcff) 28%, transparent);
+  animation: hgPanelIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  position: relative;
+  overflow: hidden;
+}
+.hg-rec-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ff453a;
+  box-shadow: 0 0 8px rgba(255, 69, 58, 0.7);
+  flex: none;
+  animation: hgVoicePulse 1.05s ease-in-out infinite;
+}
+.hg-rec-timer {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  font-weight: 600;
+  min-width: 38px;
+  color: var(--md-os, #e6e0e9);
+}
+.hg-rec-wave {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  overflow: hidden;
+  padding: 0 2px;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 96%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 96%, transparent 100%);
+}
+.hg-rec-bar-item {
+  width: 3px;
+  height: 24%;
+  min-height: 4px;
+  max-height: 22px;
+  border-radius: 999px;
+  background: var(--md-p, #d0bcff);
+  flex: none;
+  transition: height 0.09s cubic-bezier(0.2, 0, 0, 1);
+}
+body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
+  animation: hgWaveBar 0.72s ease-in-out infinite;
+}
+.hg-rec-cancel {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 0;
+  background: rgba(255, 69, 58, 0.16);
+  color: #ff6961;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  flex: none;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.hg-voice-send-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.hg-voice-aura {
+  position: absolute;
+  inset: -4px;
+  background: var(--md-p, #d0bcff);
+  opacity: 0.28;
+  pointer-events: none;
+  transform: scale(var(--voice-scale, 1));
+  transition: transform 0.08s ease-out;
+  animation: tgBlobMorph 3.2s ease-in-out infinite;
+}
+.hg-voice-ripple {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--md-p, #d0bcff);
+  pointer-events: none;
+  animation: tgRippleRing 1.5s cubic-bezier(0.2, 0, 0, 1) infinite;
+}
+
+.hg-voice-card {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 8px 14px 8px 8px !important;
+  margin: 4px 0 !important;
+  border-radius: 22px !important;
+  background: var(--md-sc, #4a4458) !important;
+  color: var(--md-osc, #e8def8) !important;
+  min-width: 210px !important;
+  max-width: min(290px, 78vw) !important;
+}
+.hg-voice-play {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 50% !important;
+  border: 0 !important;
+  background: var(--md-p, #d0bcff) !important;
+  color: var(--md-op, #381e72) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  flex: none !important;
+  font-size: 12px !important;
+}
+.hg-tg-wave {
+  position: relative;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  user-select: none;
+}
+.hg-tg-bar {
+  flex: 1;
+  min-width: 2px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--md-osc, #e8def8) 32%, transparent);
+  transition: background-color 0.14s ease;
+}
+.hg-tg-bar.active {
+  background: var(--md-p, #d0bcff);
+}
+.hg-voice-card.is-playing .hg-tg-bar.active {
+  animation: tgPlayBarGlow 0.55s ease-in-out infinite;
+}
+
+/* Fix mobile/Android frame overflow issues */
+@media (max-width: 767px) {
+  #app, #leftSidebar, #chatArea, #activeChatContainer, #feedContainer, #messagesContainer, #feedScrollArea {
+    max-width: 100vw !important;
+    overflow-x: hidden !important;
+  }
+  #emojiPopover {
+    width: min(288px, calc(100vw - 24px)) !important;
+    right: -4px !important;
+  }
+  #attachPlusPopover {
+    width: min(256px, calc(100vw - 24px)) !important;
+  }
+  #settingsModal > div, #createChatModal > div, #adminModal > div {
+    max-width: calc(100vw - 16px) !important;
+    width: calc(100vw - 16px) !important;
+  }
+  #mainDrawer {
+    max-width: 84vw !important;
+  }
+}
 
   </style>
   <script>
@@ -531,6 +742,38 @@
               </button>
             </div>
 
+<div id="composerNormalPill" class="flex-1 min-w-0 flex items-end gap-1.5">
+            <!-- Анимированная панель записи голосового в стиле Telegram -->
+            <div id="voiceRecordingBar" class="hidden hg-rec-bar">
+              <span class="hg-rec-dot"></span>
+              <span id="voiceRecTimer" class="hg-rec-timer">0:00</span>
+              <div id="voiceRecWave" class="hg-rec-wave">
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.00s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.08s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.16s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.24s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.32s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.40s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.48s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.56s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.00s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.08s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.16s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.24s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.32s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.40s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.48s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.56s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.00s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.08s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.16s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.24s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.32s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.40s"></span>
+              </div>
+              <button type="button" onclick="cancelVoiceRecording()" title="Отменить запись" class="hg-rec-cancel">✕</button>
+            </div>
+
             <!-- Единая современная капсула ввода в стиле Discord / Telegram -->
             <div class="flex-1 flex items-end gap-1.5 rounded-2xl bg-slate-100 dark:bg-[#383a40] px-2.5 py-1.5 border border-transparent focus-within:border-white/15 transition">
               <button id="btnAttachPlus" type="button" onclick="toggleAttachPopover(event)" title="Добавить вложение" class="w-8 h-8 rounded-full bg-slate-200/80 dark:bg-[#2b2d31] hover:bg-slate-300 dark:hover:bg-[#1e1f22] text-slate-700 dark:text-[#dbdee1] flex items-center justify-center transition flex-shrink-0 mb-0.5">
@@ -562,9 +805,15 @@
               </div>
             </div>
 
-            <button onclick="sendMessage()" title="Отправить" class="w-11 h-11 rounded-2xl hg-accent-bg text-white flex items-center justify-center transition active:scale-95 flex-shrink-0">
+            </div>
+
+            <div class="hg-voice-send-wrap">
+              <span id="voiceAuraBlob" class="hidden hg-voice-aura"></span>
+              <span id="voiceAuraRipple" class="hidden hg-voice-ripple"></span>
+              <button id="btnMainSend" onclick="handleMainActionBtn()" title="Отправить" class="relative z-10 w-11 h-11 rounded-full hg-accent-bg text-white flex items-center justify-center transition active:scale-95 flex-shrink-0">
               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
-            </button>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -4589,16 +4838,22 @@
             window.__hgVoiceUrls[msg.id] = msg.voice.url;
             const safeId = escapeHtml(msg.id);
             const durSec = Number(msg.voice.durationSec || 1);
+            let seed = 0;
+            for (let k = 0; k < safeId.length; k++) seed = (seed * 31 + safeId.charCodeAt(k)) >>> 0;
+            const barsHtml = Array.from({ length: 24 }, (_, idx) => {
+              const h = 24 + (((seed >> (idx % 16)) + idx * 19) % 76);
+              return `<span class="hg-tg-bar" style="height:${h}%;animation-delay:${(idx % 6) * 0.08}s"></span>`;
+            }).join('');
             return `
-              <div class="hg-voice-card">
+              <div id="vcard_${safeId}" class="hg-voice-card">
                 <button type="button" data-voice-play onclick="window.__hgPlayVoice(this, '${safeId}')" class="hg-voice-play">▶</button>
                 <div class="hg-voice-meta">
+                  <div id="vwave_${safeId}" class="hg-tg-wave" onclick="window.__hgSeekVoice && window.__hgSeekVoice(event, '${safeId}')">
+                    ${barsHtml}
+                  </div>
                   <div class="hg-voice-top">
                     <span>Голосовое</span>
                     <span id="vtime_${safeId}">0:${String(durSec).padStart(2, '0')}</span>
-                  </div>
-                  <div class="hg-voice-track" onclick="window.__hgSeekVoice && window.__hgSeekVoice(event, '${safeId}')">
-                    <div id="vfill_${safeId}" class="hg-voice-fill"></div>
                   </div>
                 </div>
               </div>
@@ -4961,6 +5216,13 @@
 
     
 window.__hgVoiceUrls = window.__hgVoiceUrls || {};
+function updateVoiceBarsProgress(msgId, ratio) {
+  const wave = document.getElementById('vwave_' + msgId);
+  if (!wave) return;
+  const bars = wave.querySelectorAll('.hg-tg-bar');
+  const activeCount = Math.round(bars.length * Math.max(0, Math.min(1, ratio)));
+  bars.forEach((b, i) => b.classList.toggle('active', i < activeCount));
+}
 window.__hgPlayVoice = function(btn, msgId) {
   let url = (window.__hgVoiceUrls && window.__hgVoiceUrls[msgId]) || '';
   if (!url && Array.isArray(messagesList)) {
@@ -4977,41 +5239,47 @@ window.__hgPlayVoice = function(btn, msgId) {
   if (!window.__hgVoiceEl) window.__hgVoiceEl = new Audio();
   const a = window.__hgVoiceEl;
   const timeId = 'vtime_' + msgId;
-  const fillId = 'vfill_' + msgId;
+  const card = document.getElementById('vcard_' + msgId);
   const same = a.dataset.vmsg === msgId;
   if (same && !a.paused) {
     a.pause();
     btn.textContent = '▶';
+    card?.classList.remove('is-playing');
     return;
   }
   document.querySelectorAll('[data-voice-play]').forEach(b => { b.textContent = '▶'; });
-  document.querySelectorAll('[id^="vfill_"]').forEach(f => { f.style.width = '0%'; });
+  document.querySelectorAll('.hg-voice-card.is-playing').forEach(c => c.classList.remove('is-playing'));
+  document.querySelectorAll('.hg-tg-bar.active').forEach(b => b.classList.remove('active'));
+
   a.dataset.vmsg = msgId;
   a.src = url;
   a.currentTime = 0;
   btn.textContent = '❚❚';
+  card?.classList.add('is-playing');
+
   a.ontimeupdate = () => {
     const tEl = document.getElementById(timeId);
-    const fEl = document.getElementById(fillId);
     if (tEl) {
       const s = Math.floor(a.currentTime || 0);
       tEl.textContent = `0:${String(s).padStart(2, '0')}`;
     }
-    if (fEl && a.duration && isFinite(a.duration)) {
-      fEl.style.width = Math.min(100, (a.currentTime / a.duration) * 100) + '%';
+    if (a.duration && isFinite(a.duration)) {
+      updateVoiceBarsProgress(msgId, a.currentTime / a.duration);
     }
   };
   a.onended = () => {
     btn.textContent = '▶';
-    const fEl = document.getElementById(fillId);
-    if (fEl) fEl.style.width = '0%';
+    card?.classList.remove('is-playing');
+    updateVoiceBarsProgress(msgId, 0);
   };
   a.onerror = () => {
     btn.textContent = '▶';
+    card?.classList.remove('is-playing');
     if (window.showToast) window.showToast('Не удалось воспроизвести голосовое', 'error');
   };
   a.play().catch(() => {
     btn.textContent = '▶';
+    card?.classList.remove('is-playing');
   });
 };
 window.__hgSeekVoice = function(e, msgId) {
@@ -5020,11 +5288,60 @@ window.__hgSeekVoice = function(e, msgId) {
   const rect = e.currentTarget.getBoundingClientRect();
   const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
   a.currentTime = ratio * a.duration;
+  updateVoiceBarsProgress(msgId, ratio);
 };
+
+    let voiceTimerInterval = null;
+    let voiceRafId = null;
+    let voiceAnalyserCtx = null;
+    let voiceCancelled = false;
+
+    window.handleMainActionBtn = function() {
+      if (isRecordingVoice && mediaRecorderRef) {
+        voiceCancelled = false;
+        mediaRecorderRef.stop();
+        return;
+      }
+      sendMessage();
+    };
+
+    function stopVoiceUiEffects() {
+      if (voiceTimerInterval) { clearInterval(voiceTimerInterval); voiceTimerInterval = null; }
+      if (voiceRafId) { cancelAnimationFrame(voiceRafId); voiceRafId = null; }
+      if (voiceAnalyserCtx) {
+        try { voiceAnalyserCtx.close(); } catch (e) {}
+        voiceAnalyserCtx = null;
+      }
+      const recBar = document.getElementById('voiceRecordingBar');
+      const pill = document.querySelector('#composerNormalPill > .flex-1');
+      const timerEl = document.getElementById('voiceRecTimer');
+      const aura = document.getElementById('voiceAuraBlob');
+      const ripple = document.getElementById('voiceAuraRipple');
+      if (recBar) recBar.classList.add('hidden');
+      if (pill) pill.classList.remove('hidden');
+      if (timerEl) timerEl.textContent = '0:00';
+      if (aura) { aura.classList.add('hidden'); aura.style.setProperty('--voice-scale', '1'); }
+      if (ripple) ripple.classList.add('hidden');
+      document.querySelectorAll('#voiceRecWave .hg-rec-bar-item').forEach(b => {
+        b.style.height = '';
+        b.classList.add('is-anim');
+      });
+    }
+
+    window.cancelVoiceRecording = function() {
+      voiceCancelled = true;
+      if (isRecordingVoice && mediaRecorderRef) {
+        try { mediaRecorderRef.stop(); } catch (e) {}
+      } else {
+        stopVoiceUiEffects();
+      }
+      showToast('Запись отменена');
+    };
 
     window.toggleVoiceRecording = async function() {
       const btn = document.getElementById('btnVoiceRecord');
       if (isRecordingVoice && mediaRecorderRef) {
+        voiceCancelled = false;
         mediaRecorderRef.stop();
         return;
       }
@@ -5033,22 +5350,81 @@ window.__hgSeekVoice = function(e, msgId) {
         return;
       }
       try {
+        voiceCancelled = false;
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         voiceChunks = [];
         const rec = new MediaRecorder(stream);
         mediaRecorderRef = rec;
         isRecordingVoice = true;
         voiceRecordStartTs = Date.now();
+
+        const recBar = document.getElementById('voiceRecordingBar');
+        const pill = document.querySelector('#composerNormalPill > .flex-1');
+        const timerEl = document.getElementById('voiceRecTimer');
+        if (pill) pill.classList.add('hidden');
+        if (recBar) recBar.classList.remove('hidden');
+        if (timerEl) timerEl.textContent = '0:00';
+
+        voiceTimerInterval = setInterval(() => {
+          const sec = Math.max(0, Math.floor((Date.now() - voiceRecordStartTs) / 1000));
+          const m = Math.floor(sec / 60);
+          const s = sec % 60;
+          if (timerEl) timerEl.textContent = `${m}:${String(s).padStart(2, '0')}`;
+        }, 250);
+
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) {
+            voiceAnalyserCtx = new AC();
+            const srcNode = voiceAnalyserCtx.createMediaStreamSource(stream);
+            const analyser = voiceAnalyserCtx.createAnalyser();
+            analyser.fftSize = 64;
+            srcNode.connect(analyser);
+            const freq = new Uint8Array(analyser.frequencyBinCount);
+            const bars = Array.from(document.querySelectorAll('#voiceRecWave .hg-rec-bar-item'));
+            bars.forEach(b => { b.classList.remove('is-anim'); b.style.height = '4px'; });
+            const history = new Array(bars.length).fill(4);
+            let lastShift = 0;
+            const aura = document.getElementById('voiceAuraBlob');
+            const ripple = document.getElementById('voiceAuraRipple');
+            if (aura) aura.classList.remove('hidden');
+            if (ripple) ripple.classList.remove('hidden');
+
+            const tickWave = (now) => {
+              if (!isRecordingVoice) return;
+              analyser.getByteFrequencyData(freq);
+              let sum = 0;
+              for (let i = 0; i < 16; i++) sum += freq[i];
+              const avg = sum / 16;
+              if (aura) {
+                const sc = 1 + Math.min(0.55, (avg / 255) * 0.75);
+                aura.style.setProperty('--voice-scale', sc.toFixed(3));
+              }
+              if (now - lastShift > 65) {
+                lastShift = now;
+                const hPx = Math.max(4, Math.min(22, Math.round(4 + (avg / 255) * 20)));
+                history.push(hPx);
+                history.shift();
+                bars.forEach((b, idx) => { b.style.height = history[idx] + 'px'; });
+              }
+              voiceRafId = requestAnimationFrame(tickWave);
+            };
+            voiceRafId = requestAnimationFrame(tickWave);
+          }
+        } catch (e) {}
+
         if (btn) {
           btn.textContent = '⏹';
           btn.classList.add('bg-red-600', 'text-white');
         }
-        showToast('Идёт запись голоса... Нажмите ⏹ для отправки', 'info');
 
         rec.ondataavailable = (ev) => {
           if (ev.data && ev.data.size > 0) voiceChunks.push(ev.data);
         };
         rec.onstop = async () => {
+          const wasCancelled = voiceCancelled;
+          voiceCancelled = false;
+          stopVoiceUiEffects();
           stream.getTracks().forEach(t => t.stop());
           isRecordingVoice = false;
           mediaRecorderRef = null;
@@ -5059,7 +5435,7 @@ window.__hgSeekVoice = function(e, msgId) {
           const durationSec = Math.max(1, Math.round((Date.now() - voiceRecordStartTs) / 1000));
           const blob = new Blob(voiceChunks, { type: rec.mimeType || 'audio/webm' });
           voiceChunks = [];
-          if (!blob.size || !activeChatId) return;
+          if (wasCancelled || !blob.size || !activeChatId) return;
           if (blob.size > 700 * 1024) {
             showToast('Голосовое сообщение слишком длинное', 'error');
             return;
@@ -5086,6 +5462,7 @@ window.__hgSeekVoice = function(e, msgId) {
         rec.start();
       } catch (err) {
         isRecordingVoice = false;
+        stopVoiceUiEffects();
         if (btn) {
           btn.textContent = '🎤';
           btn.classList.remove('bg-red-600', 'text-white');
