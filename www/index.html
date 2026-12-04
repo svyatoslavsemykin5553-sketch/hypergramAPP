@@ -10,19 +10,12 @@
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
     }
-    /* Smooth mobile animations enabled */
+    /* Smooth animations enabled */
     img {
       image-rendering: auto;
     }
 
   
-.hg-voice-card{display:inline-flex;align-items:center;gap:10px;padding:8px 12px;margin:4px 0;border-radius:8px;background:var(--dc-2,#2b2d31);border:1px solid rgba(255,255,255,.07);min-width:210px;max-width:290px}
-.hg-voice-play{width:32px;height:32px;border-radius:50%;border:0;background:var(--dc-4,#383a40);color:#dbdee1;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;font-size:12px}
-.hg-voice-play:hover{background:var(--hg-accent,#5865f2);color:#fff}
-.hg-voice-meta{flex:1;min-width:0}
-.hg-voice-top{display:flex;justify-content:space-between;font-size:11px;color:#949ba4;margin-bottom:5px}
-.hg-voice-track{height:4px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;cursor:pointer}
-.hg-voice-fill{height:100%;width:0%;background:var(--hg-accent,#5865f2)}
 
   
 @keyframes hgMsgIn {
@@ -41,6 +34,21 @@
   0%, 100% { height: 22%; }
   50% { height: 100%; }
 }
+body:not(.hg-no-anim) .msg-animate,
+body:not(.hg-no-anim) .dc-msg-row.msg-animate {
+  animation: hgMsgIn 0.24s cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+body:not(.hg-no-anim) #chatList > * {
+  transition: background-color 0.18s cubic-bezier(0.2, 0, 0, 1), transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+body:not(.hg-no-anim) .hg-voice-play {
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease !important;
+}
+body:not(.hg-no-anim) .hg-voice-play:active {
+  transform: scale(0.9);
+}
+
 @keyframes tgBlobMorph {
   0%, 100% { border-radius: 54% 46% 42% 58% / 60% 45% 55% 40%; }
   33%      { border-radius: 44% 56% 58% 42% / 43% 60% 40% 57%; }
@@ -55,99 +63,98 @@
   50%      { transform: scaleY(0.62); }
 }
 
-body:not(.hg-no-anim) .msg-animate,
-body:not(.hg-no-anim) .dc-msg-row.msg-animate {
-  animation: hgMsgIn 0.24s cubic-bezier(0.2, 0, 0, 1) both !important;
+@keyframes tgRecBarBreath {
+  0%, 100% { transform: scaleY(0.35); opacity: 0.55; }
+  50%      { transform: scaleY(1); opacity: 1; }
 }
-body:not(.hg-no-anim) #attachPlusPopover:not(.hidden),
-body:not(.hg-no-anim) #emojiPopover:not(.hidden),
-body:not(.hg-no-anim) #callMiniMenu:not(.hidden),
-body:not(.hg-no-anim) #msgContextMenu:not(.hidden),
-body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
-  animation: hgPanelIn 0.18s cubic-bezier(0.34, 1.56, 0.64, 1) both !important;
+@keyframes tgRecDotPing {
+  0%   { transform: scale(1); opacity: 0.85; }
+  70%  { transform: scale(2.1); opacity: 0; }
+  100% { transform: scale(2.1); opacity: 0; }
 }
-
 .hg-rec-bar {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   flex: 1;
-  min-width: 0;
-  min-height: 48px;
-  padding: 6px 10px 6px 12px;
+  min-height: 52px;
+  padding: 6px 12px 6px 16px;
   border-radius: 28px;
   background: var(--md-s3, #2b2930);
   color: var(--md-os, #e6e0e9);
-  border: 1px solid color-mix(in srgb, var(--md-p, #d0bcff) 28%, transparent);
-  animation: hgPanelIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: hgPanelIn 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) both;
   position: relative;
   overflow: hidden;
 }
 .hg-rec-dot {
-  width: 9px;
-  height: 9px;
+  position: relative;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background: #ff453a;
-  box-shadow: 0 0 8px rgba(255, 69, 58, 0.7);
   flex: none;
-  animation: hgVoicePulse 1.05s ease-in-out infinite;
+}
+.hg-rec-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #ff453a;
+  animation: tgRecDotPing 1.3s cubic-bezier(0.2, 0, 0, 1) infinite;
 }
 .hg-rec-timer {
   font-variant-numeric: tabular-nums;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
-  min-width: 38px;
+  min-width: 44px;
   color: var(--md-os, #e6e0e9);
 }
 .hg-rec-wave {
   flex: 1;
-  min-width: 0;
-  height: 24px;
+  height: 28px;
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 2px;
+  gap: 3px;
   overflow: hidden;
-  padding: 0 2px;
-  mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 96%, transparent 100%);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 96%, transparent 100%);
+  padding: 0 6px;
 }
 .hg-rec-bar-item {
   width: 3px;
-  height: 24%;
-  min-height: 4px;
-  max-height: 22px;
+  height: 24px;
+  min-height: 5px;
+  max-height: 24px;
   border-radius: 999px;
   background: var(--md-p, #d0bcff);
   flex: none;
-  transition: height 0.09s cubic-bezier(0.2, 0, 0, 1);
+  transform-origin: center;
+  transform: scaleY(0.25);
+  transition: transform 0.08s cubic-bezier(0.2, 0, 0, 1);
+}
+body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
+  animation: tgRecBarBreath 0.85s ease-in-out infinite;
 }
 body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
   animation: hgWaveBar 0.72s ease-in-out infinite;
 }
 .hg-rec-cancel {
-  padding: 5px 10px;
+  padding: 6px 12px;
   border-radius: 999px;
   border: 0;
-  background: rgba(255, 69, 58, 0.16);
+  background: rgba(255, 69, 58, 0.14);
   color: #ff6961;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
   cursor: pointer;
   flex: none;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  white-space: nowrap;
+}
+.hg-rec-cancel:hover {
+  background: rgba(255, 69, 58, 0.25);
 }
 
-.hg-voice-send-wrap {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-}
 .hg-voice-aura {
   position: absolute;
   inset: -4px;
@@ -167,21 +174,22 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
   animation: tgRippleRing 1.5s cubic-bezier(0.2, 0, 0, 1) infinite;
 }
 
+/* Telegram-style voice playback waveform in chat */
 .hg-voice-card {
   display: inline-flex !important;
   align-items: center !important;
-  gap: 10px !important;
+  gap: 11px !important;
   padding: 8px 14px 8px 8px !important;
   margin: 4px 0 !important;
   border-radius: 22px !important;
   background: var(--md-sc, #4a4458) !important;
   color: var(--md-osc, #e8def8) !important;
-  min-width: 210px !important;
-  max-width: min(290px, 78vw) !important;
+  min-width: 230px !important;
+  max-width: 310px !important;
 }
 .hg-voice-play {
-  width: 36px !important;
-  height: 36px !important;
+  width: 38px !important;
+  height: 38px !important;
   border-radius: 50% !important;
   border: 0 !important;
   background: var(--md-p, #d0bcff) !important;
@@ -191,11 +199,11 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
   justify-content: center !important;
   cursor: pointer !important;
   flex: none !important;
-  font-size: 12px !important;
+  font-size: 13px !important;
 }
 .hg-tg-wave {
   position: relative;
-  height: 22px;
+  height: 24px;
   display: flex;
   align-items: center;
   gap: 2px;
@@ -204,10 +212,11 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
 }
 .hg-tg-bar {
   flex: 1;
-  min-width: 2px;
+  min-width: 2.5px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--md-osc, #e8def8) 32%, transparent);
-  transition: background-color 0.14s ease;
+  transition: background-color 0.14s ease, transform 0.18s ease;
+  transform-origin: center;
 }
 .hg-tg-bar.active {
   background: var(--md-p, #d0bcff);
@@ -216,33 +225,11 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
   animation: tgPlayBarGlow 0.55s ease-in-out infinite;
 }
 
-/* Fix mobile/Android frame overflow issues */
-@media (max-width: 767px) {
-  #app, #leftSidebar, #chatArea, #activeChatContainer, #feedContainer, #messagesContainer, #feedScrollArea {
-    max-width: 100vw !important;
-    overflow-x: hidden !important;
-  }
-  #emojiPopover {
-    width: min(288px, calc(100vw - 24px)) !important;
-    right: -4px !important;
-  }
-  #attachPlusPopover {
-    width: min(256px, calc(100vw - 24px)) !important;
-  }
-  #settingsModal > div, #createChatModal > div, #adminModal > div {
-    max-width: calc(100vw - 16px) !important;
-    width: calc(100vw - 16px) !important;
-  }
-  #mainDrawer {
-    max-width: 84vw !important;
-  }
-}
-
   </style>
   <script>
     (function () {
       try {
-        var t = (JSON.parse(localStorage.getItem('hypergram_settings_v1') || '{}')).theme || 'dark';
+        var t = (JSON.parse(localStorage.getItem('hyperchat_settings_v1') || '{}')).theme || 'dark';
         document.documentElement.style.background = t === 'dark' ? '#121110' : '#f1f5f9';
       } catch (e) { document.documentElement.style.background = '#121110'; }
       setTimeout(function () { var b = document.getElementById('hgBoot'); if (b) b.remove(); }, 2500);
@@ -252,7 +239,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400;8..144,500;8..144,600;8..144,700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Instrument+Sans:wght@400;500;600;700&family=Roboto+Flex:opsz,wght@8..144,400;8..144,500;8..144,600;8..144,700&display=swap" rel="stylesheet" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -279,12 +266,36 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
   </script>
 
   <style>
-    :root {
+        :root {
+      --surface-0: #121110;
+      --surface-1: #1a1917;
+      --surface-2: #211f26;
+      --surface-3: #2b2930;
+      --border-subtle: #36322e;
+      --text-primary: #e6e0e9;
+      --text-muted: #949ba4;
+
       --hg-accent: #e2461f;
       --hg-accent-hover: #c93a17;
       --hg-accent-soft: rgba(226, 70, 31, 0.14);
       --hg-msg-font: 14px;
-      --hg-bubble-radius: 8px;
+      --hg-bubble-radius: 12px;
+
+      --md-p: var(--hg-accent);
+      --md-op: #ffffff;
+      --md-pc: var(--hg-accent-hover);
+      --md-opc: #ffffff;
+      --md-sc: var(--surface-3);
+      --md-osc: var(--text-primary);
+      --md-s: var(--surface-0);
+      --md-s0: var(--surface-0);
+      --md-s1: var(--surface-1);
+      --md-s2: var(--surface-2);
+      --md-s3: var(--surface-3);
+      --md-os: var(--text-primary);
+      --md-osv: var(--text-muted);
+      --md-ol: var(--border-subtle);
+      --md-olv: var(--border-subtle);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -302,7 +313,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
     .hg-accent-border { border-color: var(--hg-accent) !important; }
     .hg-accent-soft { background-color: var(--hg-accent-soft) !important; }
     .hg-chat-active { background-color: var(--hg-accent-soft) !important; box-shadow: inset 3px 0 0 var(--hg-accent) !important; }
-    .hg-bubble-out { background-color: var(--hg-accent-hover) !important; color: #fff !important; }
+    .hg-bubble-out { background-color: var(--hg-accent-hover); color: #fff; }
     .hg-bubble { border-radius: var(--hg-bubble-radius) !important; }
     .hg-msg-text { font-size: var(--hg-msg-font) !important; }
 
@@ -320,16 +331,20 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
 
     .wp-solid { background-image: none !important; }
 
-    [class*="bg-gradient-to-"] { background-image: none !important; background-color: var(--tw-gradient-from, #6f6a5e) !important; }
-
+    
     body.hg-compact .hg-chat-row { padding-top: 0.45rem !important; padding-bottom: 0.45rem !important; }
     body.hg-compact .hg-bubble { padding: 0.35rem 0.65rem !important; }
     body.hg-compact #messagesContainer { gap: 0.25rem; }
 
     body.hg-no-anim *, body.hg-no-anim .msg-animate { animation: none !important; transition: none !important; }
 
-    @keyframes fadeSlideUp { from { opacity: 1; transform: none; } to { opacity: 1; transform: none; } }
-    .msg-animate { animation: none !important; }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .msg-animate {
+      animation: fadeSlideUp 0.28s cubic-bezier(0.2, 0, 0, 1) both;
+    }
 
     @keyframes highlightFlash { 0% { background-color: var(--hg-accent-soft); } 100% { background-color: transparent; } }
     .msg-highlight { animation: highlightFlash 1.4s ease-out; border-radius: 8px; }
@@ -369,6 +384,24 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
       background-color: #ffffff;
     }
   </style>
+<style id="hgFixedPopovers">
+@keyframes hgPopoverIn {
+  0% { opacity: 0; transform: translateY(6px) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+body:not(.hg-no-anim) #attachPlusPopover:not(.hidden),
+body:not(.hg-no-anim) #emojiPopover:not(.hidden),
+body:not(.hg-no-anim) #callMiniMenu:not(.hidden),
+body:not(.hg-no-anim) #msgContextMenu:not(.hidden),
+body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
+  animation: hgPopoverIn 0.16s cubic-bezier(0.2, 0, 0, 1) both !important;
+  transform-origin: bottom left !important;
+  will-change: transform, opacity;
+}
+#attachPlusPopover {
+  pointer-events: auto !important;
+}
+</style>
 </head>
 
 <body class="bg-[#121110] text-slate-100 select-none">
@@ -390,20 +423,29 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
 
       <div id="pinError" class="hidden text-xs font-semibold text-red-500">Неверный PIN-код</div>
 
-      <div class="grid grid-cols-3 gap-2">
-        <button onclick="pinPress('1')" class="py-3 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] font-bold text-base transition">1</button>
-        <button onclick="pinPress('2')" class="py-3 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] font-bold text-base transition">2</button>
-        <button onclick="pinPress('3')" class="py-3 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] font-bold text-base transition">3</button>
-        <button onclick="pinPress('4')" class="py-3 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] font-bold text-base transition">4</button>
-        <button onclick="pinPress('5')" class="py-3 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] font-bold text-base transition">5</button>
-        <button onclick="pinPress('6')" class="py-3 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] font-bold text-base transition">6</button>
-        <button onclick="pinPress('7')" class="py-3 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] font-bold text-base transition">7</button>
-        <button onclick="pinPress('8')" class="py-3 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] font-bold text-base transition">8</button>
-        <button onclick="pinPress('9')" class="py-3 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] font-bold text-base transition">9</button>
-        <button onclick="pinClear()" class="py-3 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] text-xs font-semibold text-slate-500 transition">Сброс</button>
-        <button onclick="pinPress('0')" class="py-3 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] font-bold text-base transition">0</button>
-        <button onclick="pinBackspace()" class="py-3 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] font-bold text-sm transition">⌫</button>
+      <div id="pinKeypad" class="grid grid-cols-3 gap-2">
+        <button type="button" data-pin="1" class="py-3 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] font-bold text-base transition">1</button>
+        <button type="button" data-pin="2" class="py-3 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] font-bold text-base transition">2</button>
+        <button type="button" data-pin="3" class="py-3 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] font-bold text-base transition">3</button>
+        <button type="button" data-pin="4" class="py-3 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] font-bold text-base transition">4</button>
+        <button type="button" data-pin="5" class="py-3 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] font-bold text-base transition">5</button>
+        <button type="button" data-pin="6" class="py-3 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] font-bold text-base transition">6</button>
+        <button type="button" data-pin="7" class="py-3 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] font-bold text-base transition">7</button>
+        <button type="button" data-pin="8" class="py-3 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] font-bold text-base transition">8</button>
+        <button type="button" data-pin="9" class="py-3 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] font-bold text-base transition">9</button>
+        <button type="button" data-pin-action="clear" class="py-3 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] text-xs font-semibold text-slate-500 transition">Сброс</button>
+        <button type="button" data-pin="0" class="py-3 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] font-bold text-base transition">0</button>
+        <button type="button" data-pin-action="back" class="py-3 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] font-bold text-sm transition">⌫</button>
       </div>
+      <script>
+        document.getElementById('pinKeypad')?.addEventListener('click', function (e) {
+          const btn = e.target.closest('button');
+          if (!btn) return;
+          if (btn.dataset.pin && window.pinPress) window.pinPress(btn.dataset.pin);
+          else if (btn.dataset.pinAction === 'clear' && window.pinClear) window.pinClear();
+          else if (btn.dataset.pinAction === 'back' && window.pinBackspace) window.pinBackspace();
+        });
+      </script>
 
       <button onclick="unlockByLogout()" class="w-full py-2 text-xs text-red-500 hover:underline font-medium">Выйти из аккаунта</button>
     </div>
@@ -462,7 +504,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
   </div>
   <script>
     try {
-      var s = JSON.parse(localStorage.getItem('hypergram_session_v1') || 'null');
+      var s = JSON.parse(localStorage.getItem('hyperchat_session_v1') || 'null');
       if (s && s.userId) {
         document.getElementById('sessionLoader').classList.remove('hidden');
         document.getElementById('authScreen').classList.add('hidden');
@@ -500,7 +542,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
         </button>
 
         <button onclick="openCreateChatModal()" title="Создать чат или канал" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-[#2a2724] hg-accent-text transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
           </svg>
         </button>
@@ -635,12 +677,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
                 </svg>
                 <svg class="w-3 h-3 opacity-75" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
               </button>
-              <div id="callMiniMenu" class="hidden absolute right-0 top-12 z-50">
-                <button type="button" onclick="closeCallMiniMenu(); callActiveChat(false, false);" class="cm-item"><span class="cm-ic"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg></span><span>Голосовой звонок</span>
-                </button>
-                <button type="button" onclick="closeCallMiniMenu(); callActiveChat(true, false);" class="cm-item"><span class="cm-ic"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg></span><span>Видеозвонок</span>
-                </button>
-              </div>
+
             </div>
             <button onclick="toggleChatSearch()" title="Поиск по сообщениям" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-[#2a2724] text-slate-500 dark:text-slate-300 transition">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -704,7 +741,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
             <input id="docFileInput" type="file" class="hidden" onchange="handleChatDocSelect(event)" />
 
             <!-- Всплывающее меню вложений (+) -->
-            <div id="attachPlusPopover" class="hidden absolute bottom-14 left-0 w-64 rounded-2xl bg-[#1e1f22] border border-white/10 shadow-2xl p-2 z-30 space-y-1 msg-animate">
+            <div id="attachPlusPopover" class="hidden absolute bottom-14 left-0 w-64 rounded-2xl bg-[#1e1f22] border border-white/10 shadow-2xl p-2 z-30 space-y-1">
               <button type="button" onclick="closeAttachPopover(); triggerChatMediaSelect();" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-[#313338] text-xs font-semibold text-left transition">
                 <span class="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center text-sm">🖼️</span>
                 <div>
@@ -742,8 +779,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
               </button>
             </div>
 
-<div id="composerNormalPill" class="flex-1 min-w-0 flex items-end gap-1.5">
-            <!-- Анимированная панель записи голосового в стиле Telegram -->
+<div id="composerNormalPill" class="flex-1 min-w-0 flex items-end gap-1.5">            <!-- Анимированная панель записи голосового в стиле Telegram -->
             <div id="voiceRecordingBar" class="hidden hg-rec-bar">
               <span class="hg-rec-dot"></span>
               <span id="voiceRecTimer" class="hg-rec-timer">0:00</span>
@@ -756,6 +792,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
                 <span class="hg-rec-bar-item is-anim" style="animation-delay:0.40s"></span>
                 <span class="hg-rec-bar-item is-anim" style="animation-delay:0.48s"></span>
                 <span class="hg-rec-bar-item is-anim" style="animation-delay:0.56s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.64s"></span>
                 <span class="hg-rec-bar-item is-anim" style="animation-delay:0.00s"></span>
                 <span class="hg-rec-bar-item is-anim" style="animation-delay:0.08s"></span>
                 <span class="hg-rec-bar-item is-anim" style="animation-delay:0.16s"></span>
@@ -764,29 +801,33 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
                 <span class="hg-rec-bar-item is-anim" style="animation-delay:0.40s"></span>
                 <span class="hg-rec-bar-item is-anim" style="animation-delay:0.48s"></span>
                 <span class="hg-rec-bar-item is-anim" style="animation-delay:0.56s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.64s"></span>
                 <span class="hg-rec-bar-item is-anim" style="animation-delay:0.00s"></span>
                 <span class="hg-rec-bar-item is-anim" style="animation-delay:0.08s"></span>
                 <span class="hg-rec-bar-item is-anim" style="animation-delay:0.16s"></span>
                 <span class="hg-rec-bar-item is-anim" style="animation-delay:0.24s"></span>
                 <span class="hg-rec-bar-item is-anim" style="animation-delay:0.32s"></span>
                 <span class="hg-rec-bar-item is-anim" style="animation-delay:0.40s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.48s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.56s"></span>
               </div>
-              <button type="button" onclick="cancelVoiceRecording()" title="Отменить запись" class="hg-rec-cancel">✕</button>
+              <button type="button" onclick="cancelVoiceRecording()" title="Отменить запись" class="hg-rec-cancel">✕ Отмена</button>
             </div>
 
             <!-- Единая современная капсула ввода в стиле Discord / Telegram -->
-            <div class="flex-1 flex items-end gap-1.5 rounded-2xl bg-slate-100 dark:bg-[#383a40] px-2.5 py-1.5 border border-transparent focus-within:border-white/15 transition">
+                        <!-- Единая современная капсула ввода в стиле Discord / Telegram -->
+            <div id="composerInputPill" class="flex-1 min-w-0 flex items-end gap-1 rounded-2xl bg-slate-100 dark:bg-[#383a40] px-2 py-1.5 border border-transparent focus-within:border-white/15 transition">
               <button id="btnAttachPlus" type="button" onclick="toggleAttachPopover(event)" title="Добавить вложение" class="w-8 h-8 rounded-full bg-slate-200/80 dark:bg-[#2b2d31] hover:bg-slate-300 dark:hover:bg-[#1e1f22] text-slate-700 dark:text-[#dbdee1] flex items-center justify-center transition flex-shrink-0 mb-0.5">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m7-7H5"/>
                 </svg>
               </button>
 
-              <textarea id="messageInput" rows="1" placeholder="Написать сообщение..." class="flex-1 max-h-32 resize-none bg-transparent text-slate-900 dark:text-slate-100 placeholder-slate-400 px-2 py-1.5 text-sm focus:outline-none custom-scroll" style="background: transparent !important;"></textarea>
+              <textarea id="messageInput" rows="1" placeholder="Написать сообщение..." class="flex-1 min-w-0 w-0 max-h-32 resize-none bg-transparent text-slate-900 dark:text-slate-100 placeholder-slate-400 px-1.5 py-1.5 text-sm focus:outline-none custom-scroll" style="background: transparent !important;"></textarea>
 
               <div class="flex items-center gap-1 flex-shrink-0 mb-0.5 relative">
-                <button id="btnEmoji" type="button" onclick="toggleEmojiPopover(event)" title="Эмодзи и стикеры" class="w-8 h-8 rounded-xl hover:bg-slate-200/70 dark:hover:bg-[#2b2d31] text-slate-500 dark:text-[#b5bac1] flex items-center justify-center transition text-base">😊</button>
-                <button id="btnVoiceRecord" type="button" onclick="toggleVoiceRecording()" title="Голосовое сообщение" class="w-8 h-8 rounded-xl hover:bg-slate-200/70 dark:hover:bg-[#2b2d31] text-slate-500 dark:text-[#b5bac1] flex items-center justify-center transition text-base">🎤</button>
+                <button id="btnEmoji" type="button" onclick="toggleEmojiPopover(event)" title="Эмодзи и стикеры" class="w-8 h-8 rounded-xl hover:bg-slate-200/70 dark:hover:bg-[#2b2d31] text-slate-500 dark:text-[#b5bac1] flex items-center justify-center transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M8.5 14.5s1.5 2 3.5 2 3.5-2 3.5-2"/><circle cx="9.5" cy="10" r="1" fill="currentColor"/><circle cx="14.5" cy="10" r="1" fill="currentColor"/></svg></button>
+                <button id="btnVoiceRecord" type="button" onclick="toggleVoiceRecording()" title="Голосовое сообщение" class="w-8 h-8 rounded-xl hover:bg-slate-200/70 dark:hover:bg-[#2b2d31] text-slate-500 dark:text-[#b5bac1] flex items-center justify-center transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v3"/></svg></button>
 
                 <div id="emojiPopover" class="hidden absolute bottom-11 right-0 w-72 rounded-2xl bg-white dark:bg-[#1e1f22] border border-slate-200 dark:border-white/10 shadow-2xl p-3 z-30 space-y-2.5">
                   <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Эмодзи</div>
@@ -808,10 +849,8 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
             </div>
 
             <div class="hg-voice-send-wrap">
-              <span id="voiceAuraBlob" class="hidden hg-voice-aura"></span>
-              <span id="voiceAuraRipple" class="hidden hg-voice-ripple"></span>
-              <button id="btnMainSend" onclick="handleMainActionBtn()" title="Отправить" class="relative z-10 w-11 h-11 rounded-full hg-accent-bg text-white flex items-center justify-center transition active:scale-95 flex-shrink-0">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+              <button id="btnMainSend" onclick="handleMainActionBtn()" title="Отправить" class="relative z-10 w-12 h-12 rounded-full hg-accent-bg text-white flex items-center justify-center transition active:scale-95 flex-shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
               </button>
             </div>
           </div>
@@ -829,7 +868,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
     </aside>
 
     <!-- БОКОВОЕ МЕНЮ (DRAWER) -->
-    <div id="drawerOverlay" class="hidden fixed inset-0 bg-black/50 -[2px] z-40" onclick="closeDrawer()"></div>
+    <div id="drawerOverlay" class="hidden fixed inset-0 bg-black/50 backdrop-blur-[2px] z-40" onclick="closeDrawer()"></div>
     <div id="mainDrawer" class="fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-white dark:bg-[#1a1917] border-r border-slate-200 dark:border-[#2e2b28] z-50 transform -translate-x-full transition-transform duration-200 flex flex-col shadow-2xl">
       <div class="p-5 bg-[#1e1f22] border-b border-white/5 text-white">
         <div id="drawerAvatar" class="w-14 h-14 rounded-full bg-[#2b2d31] flex items-center justify-center text-xl font-bold mb-3"></div>
@@ -837,12 +876,8 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
         <div id="drawerUsername" class="text-xs text-[#949ba4] mt-0.5"></div>
         <div id="drawerTitle" class="text-[11px] text-[#949ba4] mt-1"></div>
       </div>
-      <div id="androidAccountSwitcher" class="px-3 py-3"></div>
+      <div id="androidAccountSwitcher" class="px-3 py-2.5 border-b border-white/5 space-y-1.5"></div>
       <nav class="flex-1 p-3 space-y-1 text-[#dbdee1]">
-        <button onclick="closeDrawer(); openFeedView();" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-sm text-[#dbdee1] transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2M7 16h6M7 8h6v4H7V8z"/></svg><span>Лента постов</span></button>
-        <button onclick="closeDrawer(); openCreateChatModal();" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-sm text-[#dbdee1] transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg><span>Создать чат или канал</span></button>
-        <button onclick="closeDrawer(); openSettingsModal();" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-sm text-[#dbdee1] transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15a3 3 0 100-6 3 3 0 000 6zM19 12a7 7 0 00-.1-1.2l2-1.5-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.4 2.7a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.5a7 7 0 000 2.4l-2 1.5 2 3.4 2.4-1a7 7 0 002 1.2L10 21h4l.4-2.7a7 7 0 002-1.2l2.4 1 2-3.4-2-1.5c.1-.4.2-.8.2-1.2z"/></svg><span>Настройки</span></button>
-        
         <button onclick="closeDrawer(); openSavedMessagesChat();" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-sm text-[#dbdee1] transition">
           <span class="w-4 text-center text-[#949ba4]">★</span>
           <span>Избранное</span>
@@ -863,31 +898,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
       </nav>
     </div>
 
-    <!-- КОНТЕКСТНЫЕ МЕНЮ -->
-    <div id="chatContextMenu" class="hidden fixed z-50 w-56 rounded-2xl bg-white dark:bg-[#211f1d] border border-slate-200 dark:border-[#36322e] shadow-2xl p-1.5">
-      <div id="chatCtxTitle" class="px-3 py-1.5 text-[11px] font-semibold text-slate-500 dark:text-[#8d887c] truncate border-b border-slate-200/80 dark:border-[#36322e] mb-1"></div>
-      <button onclick="ctxChatDelete()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-red-500/10 text-red-500 text-xs font-semibold text-left">
-        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-        <span>Удалить</span>
-      </button>
-    </div>
 
-    <div id="msgContextMenu" class="hidden fixed z-50 w-52 rounded-lg bg-[#232428] border border-white/10 shadow-xl p-1.5 text-[#dbdee1]">
-      <div class="flex items-center justify-between px-1.5 py-1 mb-1 border-b border-white/10">
-        <button onclick="ctxReact('❤️')" class="text-base hover:bg-white/10 rounded px-1.5 py-0.5 transition">❤️</button>
-        <button onclick="ctxReact('🔥')" class="text-base hover:bg-white/10 rounded px-1.5 py-0.5 transition">🔥</button>
-        <button onclick="ctxReact('👍')" class="text-base hover:bg-white/10 rounded px-1.5 py-0.5 transition">👍</button>
-        <button onclick="ctxReact('😂')" class="text-base hover:bg-white/10 rounded px-1.5 py-0.5 transition">😂</button>
-        <button onclick="ctxReact('⚡')" class="text-base hover:bg-white/10 rounded px-1.5 py-0.5 transition">⚡</button>
-      </div>
-      <button onclick="ctxReply()" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded text-xs text-[#dbdee1] hover:bg-white/10 transition text-left">Ответить</button>
-      <button id="ctxBtnEdit" onclick="ctxEdit()" class="hidden w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded text-xs text-[#dbdee1] hover:bg-white/10 transition text-left">Редактировать</button>
-      <button onclick="ctxForward()" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded text-xs text-[#dbdee1] hover:bg-white/10 transition text-left">Переслать</button>
-      <button onclick="ctxCopy()" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded text-xs text-[#dbdee1] hover:bg-white/10 transition text-left">Копировать текст</button>
-      <button id="ctxBtnPin" onclick="ctxTogglePin()" class="hidden w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded text-xs text-[#dbdee1] hover:bg-white/10 transition text-left">Закрепить</button>
-      <div class="my-1 border-t border-white/10"></div>
-      <button id="ctxBtnDelete" onclick="ctxDelete()" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded text-xs text-rose-400 hover:bg-rose-500/15 transition text-left">Удалить</button>
-    </div>
 
     <!-- МОДАЛЬНОЕ ОКНО: НАСТРОЙКИ HYPERCHAT -->
     <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/60  flex items-center justify-center p-2 sm:p-4">
@@ -1020,15 +1031,22 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
     </div>
   </div>
 
-  <!-- ПРОСМОТР ФОТО ВО ВЕСЬ ЭКРАН (LIGHTBOX) -->
-  <div id="mediaLightbox" onclick="closeMediaLightbox()" class="hidden fixed inset-0 z-[80] bg-black/90  flex items-center justify-center p-4">
-    <div onclick="event.stopPropagation()" class="relative max-w-4xl max-h-[90vh] flex flex-col items-center gap-3">
-      <div class="flex items-center justify-end gap-2 w-full">
-        <a id="mediaLightboxDownload" href="#" download="hyperchat-media.jpg" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">Скачать</a>
-        <button onclick="closeMediaLightbox()" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-sm transition">✕</button>
+  <!-- ПРОСМОТР ФОТО И ВИДЕО ВО ВЕСЬ ЭКРАН (LIGHTBOX) -->
+  <div id="mediaLightbox" onclick="closeMediaLightbox()" class="hidden fixed inset-0 z-[2147483646] bg-black/95 flex items-center justify-center p-3 sm:p-6">
+    <div onclick="event.stopPropagation()" class="relative w-full max-w-5xl max-h-[94vh] flex flex-col items-center gap-3">
+      <div class="flex items-center justify-between gap-2 w-full">
+        <span id="mediaLightboxTitle" class="text-xs text-white/75 truncate"></span>
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <button type="button" id="mediaLightboxFsBtn" onclick="toggleLightboxFullscreen()" title="На весь экран браузера" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">⛶ На весь экран</button>
+          <button type="button" id="mediaLightboxDownload" class="px-3.5 py-1.5 rounded-xl hg-accent-bg text-white text-xs font-bold transition">⬇ Скачать</button>
+          <button type="button" onclick="closeMediaLightbox()" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-sm transition">✕</button>
+        </div>
       </div>
-      <img id="mediaLightboxImg" src="" alt="" class="max-w-full max-h-[80vh] rounded-xl object-contain" />
-      <div id="mediaLightboxCaption" class="text-xs text-white/85 text-center max-w-xl"></div>
+      <div id="mediaLightboxStage" class="w-full flex items-center justify-center">
+        <img id="mediaLightboxImg" src="" alt="" class="hidden max-w-full max-h-[82vh] rounded-2xl object-contain" />
+        <video id="mediaLightboxVideo" src="" controls playsinline class="hidden max-w-full max-h-[82vh] rounded-2xl bg-black"></video>
+      </div>
+      <div id="mediaLightboxCaption" class="text-xs text-white/85 text-center max-w-2xl"></div>
     </div>
   </div>
 
@@ -1044,6 +1062,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
       </div>
       <div class="flex items-center gap-2">
         <span id="callDiagBadge" title="Диагностика WebRTC" class="px-2 py-1 rounded-lg text-[10px] font-mono bg-white/5 text-[#949ba4] border border-white/10">ICE: 0 | SIG: init</span>
+        <button type="button" onclick="openTurnPromptModal()" title="Настроить TURN-сервер для звонков на расстоянии" class="px-2 py-1 rounded-lg text-[10px] font-semibold bg-white/10 hover:bg-white/20 text-white transition">⚙ TURN</button>
         <span id="callModeBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-400">Звонок</span>
       </div>
     </div>
@@ -1087,13 +1106,30 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
     let fbStorage = null, storageModRef = null;
 
     const AVATAR_GRADIENTS = [
-      'from-sky-500 to-indigo-600',
-      'from-emerald-500 to-teal-600',
-      'from-fuchsia-500 to-purple-600',
-      'from-amber-500 to-orange-600',
-      'from-rose-500 to-pink-600',
-      'from-cyan-500 to-blue-600'
+      'bg-[#4f46e5]',
+      'bg-[#0d9488]',
+      'bg-[#9333ea]',
+      'bg-[#d97706]',
+      'bg-[#e11d48]',
+      'bg-[#0284c7]',
+      'bg-[#16a34a]',
+      'bg-[#c026d3]'
     ];
+    const SOLID_AVATAR_HEX = ['#4f46e5','#0d9488','#9333ea','#d97706','#e11d48','#0284c7','#16a34a','#c026d3'];
+    function pickSolidAvatarBg(entity) {
+      const c = entity?.avatarColor || '';
+      if (c && !c.includes('gradient') && !c.includes('from-')) return c;
+      const key = String(entity?.id || entity?.username || entity?.title || entity?.displayName || entity?.initials || 'hg');
+      let h = 2166136261;
+      for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return AVATAR_GRADIENTS[Math.abs(h) % AVATAR_GRADIENTS.length];
+    }
+    function pickSolidAvatarHex(entity) {
+      const key = String(entity?.id || entity?.username || entity?.title || entity?.displayName || entity?.initials || 'hg');
+      let h = 2166136261;
+      for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return SOLID_AVATAR_HEX[Math.abs(h) % SOLID_AVATAR_HEX.length];
+    }
 
     const ACCENT_PRESETS = [
       { id: 'terracotta', name: 'Терракота', main: '#e2461f', hover: '#c93a17', soft: 'rgba(226, 70, 31, 0.14)' },
@@ -1239,10 +1275,10 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
       appId: '1:587088350954:web:ddc1e420ad995858695193'
     };
 
-    const ADMIN_IDS = ['hypergram', 'danya'];
-    const ADMIN_SALT = 'hypergram-admin';
+    const ADMIN_IDS = ['hyperchat', 'hypergram', 'danya'];
+    const ADMIN_SALT = 'hyperchat-admin';
     const ADMIN_HASH = '807bf9b0444fba2506169bbd8185aab79066bd33275218725fbc2d7f78557c61';
-    const DANYA_SALT = 'hypergram-admin-danya';
+    const DANYA_SALT = 'hyperchat-admin-danya';
     const DANYA_HASH = 'd4df6168b8dee3a73198cc42318df2aed1c2f44fb1ab7af5d177962578d19b69';
     const HASH_ROUNDS = 5000;
     const MESSAGES_LIMIT = 300;
@@ -1285,9 +1321,12 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
       return out;
     }
     async function sha256(bytes) {
-      try {
-        if (window.crypto && window.crypto.subtle) return new Uint8Array(await window.crypto.subtle.digest('SHA-256', bytes));
-      } catch (e) {}
+      if (window.crypto && window.crypto.subtle) {
+        return new Uint8Array(await window.crypto.subtle.digest('SHA-256', bytes));
+      }
+      if (typeof showToast === 'function') {
+        showToast('Web Crypto недоступен вне HTTPS/localhost — используется резервный хеш', 'info');
+      }
       return sha256Js(bytes);
     }
     async function hashPassword(pw, salt) {
@@ -1637,17 +1676,123 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
       if (bar) bar.classList.add('hidden');
     };
 
-    window.openMediaLightbox = function(url, caption = '') {
+    window.openMsgMediaById = function(msgId) {
+      const entry = window.__hgMediaMap && window.__hgMediaMap[msgId];
+      if (!entry || !entry.url) return;
+      window.openMediaLightbox(entry.url, entry.caption || '', entry.type || 'image', entry.name || 'file');
+    };
+
+    window.downloadMsgMediaById = function(msgId) {
+      const entry = window.__hgMediaMap && window.__hgMediaMap[msgId];
+      if (!entry || !entry.url) return;
+      window.downloadAnyFile(entry.url, entry.name || 'file');
+    };
+
+    window.openFeedPostMedia = function(postId) {
+      const post = postsList.find(p => p.id === postId);
+      if (!post || !post.imageUrl) return;
+      window.openMediaLightbox(post.imageUrl, post.text || '', 'image', 'feed-photo.jpg');
+    };
+
+    window.downloadAnyFile = async function(url, filename = 'file') {
+      if (!url) { showToast('Файл недоступен для скачивания', 'error'); return; }
+      const safeName = String(filename || 'hyperchat-file').replace(/[\\/:*?"<>|]/g, '_');
+      try {
+        if (url.startsWith('data:')) {
+          const res = await fetch(url);
+          const blob = await res.blob();
+          const blobUrl = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = blobUrl;
+          a.download = safeName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
+          showToast('Скачано: ' + safeName, 'success');
+          return;
+        }
+        if (url.startsWith('blob:')) {
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = safeName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          showToast('Скачано: ' + safeName, 'success');
+          return;
+        }
+        showToast('Скачивание файла...', 'info');
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const blob = await resp.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = safeName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
+        showToast('Скачано: ' + safeName, 'success');
+      } catch (e) {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = safeName;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+    };
+
+    window.toggleLightboxFullscreen = function() {
+      const box = document.getElementById('mediaLightbox');
+      if (!box) return;
+      if (!document.fullscreenElement) {
+        (box.requestFullscreen || box.webkitRequestFullscreen || (() => {})).call(box);
+      } else {
+        (document.exitFullscreen || document.webkitExitFullscreen || (() => {})).call(document);
+      }
+    };
+
+    window.openMediaLightbox = function(url, caption = '', mediaType = 'image', fileName = '') {
       if (!url) return;
-      document.getElementById('mediaLightboxImg').src = url;
-      document.getElementById('mediaLightboxDownload').href = url;
+      const isVid = mediaType === 'video' || /^data:video\//i.test(url) || /\.(mp4|webm|mov|mkv)(\?|$)/i.test(url);
+      const imgEl = document.getElementById('mediaLightboxImg');
+      const vidEl = document.getElementById('mediaLightboxVideo');
+      const dlBtn = document.getElementById('mediaLightboxDownload');
+      const titleEl = document.getElementById('mediaLightboxTitle');
+      const defaultName = fileName || (isVid ? 'hyperchat-video.mp4' : 'hyperchat-photo.jpg');
+
+      if (isVid) {
+        imgEl.classList.add('hidden');
+        imgEl.src = '';
+        vidEl.src = url;
+        vidEl.classList.remove('hidden');
+        vidEl.play().catch(() => {});
+      } else {
+        vidEl.pause();
+        vidEl.classList.add('hidden');
+        vidEl.src = '';
+        imgEl.src = url;
+        imgEl.classList.remove('hidden');
+      }
+      if (titleEl) titleEl.textContent = defaultName;
+      if (dlBtn) dlBtn.onclick = () => window.downloadAnyFile(url, defaultName);
       document.getElementById('mediaLightboxCaption').textContent = caption || '';
-      document.getElementById('mediaLightbox').classList.remove('hidden');
+      const lb = document.getElementById('mediaLightbox'); lb.classList.remove('hidden'); lb.style.display = 'flex';
     };
 
     window.closeMediaLightbox = function() {
-      document.getElementById('mediaLightbox').classList.add('hidden');
+      if (document.fullscreenElement) {
+        try { document.exitFullscreen(); } catch (e) {}
+      }
+      const lb = document.getElementById('mediaLightbox'); lb.classList.add('hidden'); lb.style.display = 'none';
       document.getElementById('mediaLightboxImg').src = '';
+      const vidEl = document.getElementById('mediaLightboxVideo');
+      if (vidEl) { vidEl.pause(); vidEl.src = ''; }
     };
 
     const SYSTEM_CHAT_IDS = ['global_chat', 'news_channel'];
@@ -1664,7 +1809,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
     let createChatTab = 'group';
     let createChatDraft = {
       title: '', handle: '', description: '', isPublic: true,
-      avatarColor: 'from-indigo-500 to-purple-600', initials: '💬', avatarUrl: '',
+      avatarColor: 'bg-indigo-500', initials: '💬', avatarUrl: '',
       signPosts: true, slowModeSec: 0, selectedMembers: [], memberSearch: ''
     };
     let infoPanelMode = 'overview';
@@ -1765,7 +1910,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
       createChatTab = tab;
       createChatDraft = {
         title: '', handle: '', description: '', isPublic: true,
-        avatarColor: tab === 'channel' ? 'from-sky-500 to-blue-600' : 'from-indigo-500 to-purple-600',
+        avatarColor: tab === 'channel' ? 'bg-sky-500' : 'bg-indigo-500',
         initials: tab === 'channel' ? '📢' : '💬',
         avatarUrl: '', signPosts: true, slowModeSec: 0, selectedMembers: [], memberSearch: ''
       };
@@ -1906,7 +2051,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
               </div>
             </div>
             <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-200 dark:border-[#36322e]">
-              ${AVATAR_GRADIENTS.map(g => `<button type="button" onclick="ccUpdateDraft('avatarColor','${g}'); renderCreateChatModal();" class="w-7 h-7 rounded-lg bg-gradient-to-tr ${g} ${d.avatarColor === g ? 'ring-2 ring-slate-900 dark:ring-white' : 'opacity-75'}"></button>`).join('')}
+              ${AVATAR_GRADIENTS.map(g => `<button type="button" onclick="ccUpdateDraft('avatarColor','${g}'); renderCreateChatModal();" class="w-7 h-7 rounded-lg ${g} ${d.avatarColor === g ? 'ring-2 ring-slate-900 dark:ring-white' : 'opacity-75'}"></button>`).join('')}
             </div>
           </div>
 
@@ -2015,7 +2160,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
         signPosts: type === 'channel' ? !!d.signPosts : true,
         slowModeSec: type === 'group' ? (Number(d.slowModeSec) || 0) : 0,
         pinnedMessageId: '',
-        avatarColor: d.avatarColor || 'from-indigo-500 to-purple-600',
+        avatarColor: d.avatarColor || 'bg-indigo-500',
         avatarUrl: d.avatarUrl || '',
         initials: d.initials || title.slice(0, 2).toUpperCase(),
         badges: { verified: false, premium: false, staff: false, scam: false },
@@ -2342,12 +2487,12 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
       }
     };
 
-    const FALLBACK_KEY = 'hypergram_fallback_db_v2';
-    const SESSION_KEY = 'hypergram_session_v1';
-    const LAST_LOGIN_KEY = 'hypergram_last_login_v1';
-    const LAST_CHAT_KEY = 'hypergram_last_chat_v1';
-    const SETTINGS_KEY = 'hypergram_settings_v1';
-    const PIN_UNLOCKED_KEY = 'hypergram_pin_unlocked_v1';
+    const FALLBACK_KEY = 'hyperchat_fallback_db_v2';
+    const SESSION_KEY = 'hyperchat_session_v1';
+    const LAST_LOGIN_KEY = 'hyperchat_last_login_v1';
+    const LAST_CHAT_KEY = 'hyperchat_last_chat_v1';
+    const SETTINGS_KEY = 'hyperchat_settings_v1';
+    const PIN_UNLOCKED_KEY = 'hyperchat_pin_unlocked_v1';
 
     let sessionRestoreDone = false;
     let cloudSession = null;
@@ -2447,8 +2592,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
       const chosenFont = fontMap[settings.fontFamily] || fontMap['Inter'];
       const outBubbleCss = settings.customOutBubbleHex ? `background-color: ${settings.customOutBubbleHex} !important; color: #ffffff !important; padding: 8px 13px !important;` : '';
       const inBubbleCss = settings.customInBubbleHex ? `background-color: ${settings.customInBubbleHex} !important; padding: 8px 13px !important;` : '';
-      const chatBgCss = settings.customWallpaperUrl
-        ? `background-image: linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url('${settings.customWallpaperUrl}') !important; background-size: cover !important; background-position: center !important;`
+      const chatBgCss = settings.customWallpaperUrl ? `background-image: url('${settings.customWallpaperUrl}') !important; background-size: cover !important; background-position: center !important;`
         : (settings.customChatBgHex ? `background: ${settings.customChatBgHex} !important; background-image: none !important;` : '');
       const sidebarBgCss = settings.customSidebarBgHex ? `background: ${settings.customSidebarBgHex} !important;` : '';
       const textColCss = settings.customTextHex ? `color: ${settings.customTextHex} !important;` : '';
@@ -2570,6 +2714,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
       return id && chatsMap[id] ? id : 'global_chat';
     }
     function prefillLastLogin() {
+      if (localStorage.getItem('dc_pending_add') === '1') { document.getElementById('authUsername').value = ''; document.getElementById('authPassword').value = ''; return; }
       const last = store.get(LAST_LOGIN_KEY);
       if (last) document.getElementById('authUsername').value = last;
     }
@@ -2632,6 +2777,54 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
       } catch (e) {}
     }
 
+    const HG_DB_ENDPOINT_KEY = 'hyperchat_db_endpoint_v1';
+    let hgExternalDb = readJson(HG_DB_ENDPOINT_KEY, null);
+
+    async function syncExternalDb(op, colName, docId, payload) {
+      if (!hgExternalDb || !hgExternalDb.url) return;
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (hgExternalDb.apiKey) headers['Authorization'] = 'Bearer ' + hgExternalDb.apiKey;
+        await fetch(hgExternalDb.url, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ op, collection: colName, id: docId, data: payload, ts: Date.now() })
+        });
+      } catch (e) {
+        console.warn('External DB sync failed:', e);
+      }
+    }
+
+    window.setHypergramDatabase = function(url, apiKey = '') {
+      if (!url) {
+        hgExternalDb = null;
+        removeKey(HG_DB_ENDPOINT_KEY);
+        showToast('Внешняя БД отключена', 'info');
+        return;
+      }
+      hgExternalDb = { url: String(url).trim(), apiKey: String(apiKey || '').trim() };
+      writeJson(HG_DB_ENDPOINT_KEY, hgExternalDb);
+      showToast('База данных Hypergram подключена', 'success');
+    };
+
+    window.hgDb = {
+      set: dbSet,
+      update: dbUpdate,
+      delete: dbDelete,
+      exists: docExists,
+      getStatus: () => ({
+        mode: useCloud ? 'firestore' : 'local',
+        projectId: FIREBASE_CONFIG.projectId,
+        externalEndpoint: hgExternalDb ? hgExternalDb.url : null,
+        counts: {
+          users: Object.keys(usersMap).length,
+          chats: Object.keys(chatsMap).length,
+          messages: messagesList.length,
+          posts: postsList.length
+        }
+      })
+    };
+
     async function dbSet(colName, docId, data) {
       if (useCloud && db) {
         await setDoc(doc(db, 'artifacts', appId, 'public', 'data', colName, docId), data);
@@ -2651,6 +2844,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
         saveFallback();
         renderIfLoggedIn();
       }
+      await syncExternalDb('set', colName, docId, data);
     }
 
     window.dbUpdate = dbUpdate;
@@ -2671,6 +2865,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
         saveFallback();
         renderIfLoggedIn();
       }
+      await syncExternalDb('update', colName, docId, patch);
     }
 
     async function dbDelete(colName, docId) {
@@ -2683,6 +2878,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
         saveFallback();
         renderIfLoggedIn();
       }
+      await syncExternalDb('delete', colName, docId, null);
     }
 
     async function docExists(col, id) {
@@ -2714,7 +2910,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
         passHash: ADMIN_HASH,
         salt: ADMIN_SALT,
         role: 'admin',
-        avatarColor: 'from-sky-500 via-blue-500 to-indigo-600',
+        avatarColor: 'bg-indigo-600',
         initials: 'HG',
         avatarUrl: '',
         bio: 'Официальный аккаунт команды HYPERCHAT.',
@@ -2732,7 +2928,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
         passHash: DANYA_HASH,
         salt: DANYA_SALT,
         role: 'admin',
-        avatarColor: 'from-indigo-500 to-purple-600',
+        avatarColor: 'bg-indigo-500',
         initials: 'ДН',
         avatarUrl: '',
         bio: 'Администратор HYPERCHAT.',
@@ -2748,7 +2944,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
         type: 'group',
         title: 'HYPERCHAT Общий чат',
         description: 'Главный глобальный чат всех пользователей HYPERCHAT',
-        avatarColor: 'from-indigo-500 to-purple-600',
+        avatarColor: 'bg-indigo-500',
         initials: '🌐',
         badges: { verified: true, premium: false, staff: false, scam: false },
         createdAt: Date.now()
@@ -2759,7 +2955,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
         type: 'channel',
         title: 'Новости HYPERCHAT',
         description: 'Официальный канал обновлений. Писать может только @Hyperchat.',
-        avatarColor: 'from-sky-500 to-blue-600',
+        avatarColor: 'bg-sky-500',
         initials: '📢',
         badges: { verified: true, scam: false },
         createdAt: Date.now()
@@ -2844,7 +3040,16 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
 
           onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'hg_users'), (snap) => {
             const next = {};
-            snap.forEach(d => { next[d.id] = d.data(); });
+            snap.forEach(d => {
+              const row = d.data();
+              if (!row.premiumStyle && d.id === currentUserId) {
+                try {
+                  const cachedSt = JSON.parse(localStorage.getItem('hg_prem_style_' + d.id) || 'null');
+                  if (cachedSt) row.premiumStyle = cachedSt;
+                } catch (e) {}
+              }
+              next[d.id] = row;
+            });
             usersMap = next;
             syncPresenceSeen(next);
             syncTypingSeen(next);
@@ -2865,12 +3070,13 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
             next.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
             const hadMore = lastKnownMsgCount > 0 && next.length > lastKnownMsgCount;
             const latest = next[next.length - 1];
-            messagesList = next;
+            window.__rawMsgs = next;
+            messagesList = next.filter(m => !(m.deliverAt && m.deliverAt > Date.now() && m.senderId !== currentUserId));
             lastKnownMsgCount = next.length;
             if (hadMore && latest && latest.chatId && (settings.hiddenChats || []).includes(latest.chatId)) {
               persistHiddenChats((settings.hiddenChats || []).filter(id => id !== latest.chatId));
             }
-            if (hadMore && latest && latest.senderId !== currentUserId && !settings.blockedUsers.includes(latest.senderId) && !isChatMutedByUser(latest.chatId)) {
+            if (hadMore && latest && !latest.quiet && !(latest.deliverAt && latest.deliverAt > Date.now()) && latest.senderId !== currentUserId && !settings.blockedUsers.includes(latest.senderId) && !isChatMutedByUser(latest.chatId)) {
               playSound('receive');
               if ((latest.chatId !== activeChatId || document.hidden) && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
                 const sName = usersMap[latest.senderId]?.displayName || latest.senderId;
@@ -2928,13 +3134,22 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
     function applyAvatarElStable(el, entity, baseClasses) {
       if (!el) return;
       const hasImg = !!(entity?.avatarUrl && /^(data:image\/|https?:\/\/)/i.test(entity.avatarUrl));
-      const bg = hasImg ? 'bg-slate-800' : `bg-gradient-to-tr ${entity?.avatarColor || 'from-slate-500 to-slate-600'}`;
+      const bg = hasImg ? 'bg-slate-800' : pickSolidAvatarBg(entity);
       const cls = `${baseClasses} overflow-hidden ${bg}`;
       const inner = avatarContent(entity?.avatarUrl, entity?.initials);
-      const sig = cls + '||' + inner;
+      const prem = hgIsPremium(entity?.badges) ? '1' : '';
+      const hex = hasImg ? '' : pickSolidAvatarHex(entity);
+      const sig = cls + '||' + inner + '||' + prem + '||' + hex;
       if (__domAttrCache.get(el) === sig) return;
       __domAttrCache.set(el, sig);
       el.className = cls;
+      el.dataset.prem = prem;
+      if (hex) el.style.backgroundColor = hex;
+      else el.style.removeProperty('background-color');
+      const ringKey = hgIsPremium(entity?.badges) ? (entity?.premiumStyle?.avatarRing || 'none') : 'none';
+      const ringCss = (PREMIUM_AVATAR_RINGS[ringKey] || PREMIUM_AVATAR_RINGS.none).css;
+      if (ringCss) el.style.boxShadow = ringCss.replace('box-shadow:', '').replace(';', '').trim();
+      else el.style.removeProperty('box-shadow');
       el.innerHTML = inner;
     }
 
@@ -2944,15 +3159,19 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
     function _origApplyAvatarEl(el, entity, baseClasses) {
       if (!el) return;
       const hasImg = !!(entity?.avatarUrl && /^(data:image\/|https?:\/\/)/i.test(entity.avatarUrl));
-      const bg = hasImg ? 'bg-slate-800' : `bg-gradient-to-tr ${entity?.avatarColor || 'from-slate-500 to-slate-600'}`;
+      const bg = hasImg ? 'bg-slate-800' : `${entity?.avatarColor || 'bg-slate-600'}`;
       el.className = `${baseClasses} overflow-hidden ${bg}`;
       el.innerHTML = avatarContent(entity?.avatarUrl, entity?.initials);
     }
 
     function avatarBoxHtml(entity, sizeClasses, extraAttrs = '') {
       const hasImg = !!(entity?.avatarUrl && /^(data:image\/|https?:\/\/)/i.test(entity.avatarUrl));
-      const bg = hasImg ? 'bg-slate-800' : `bg-gradient-to-tr ${entity?.avatarColor || 'from-slate-500 to-slate-600'}`;
-      return `<div ${extraAttrs} class="${sizeClasses} overflow-hidden ${bg} flex items-center justify-center font-bold text-white flex-shrink-0">${avatarContent(entity?.avatarUrl, entity?.initials)}</div>`;
+      const bg = hasImg ? 'bg-slate-800' : pickSolidAvatarBg(entity);
+      const ringKey = hgIsPremium(entity?.badges) ? (entity?.premiumStyle?.avatarRing || 'none') : 'none';
+      const ringCss = (PREMIUM_AVATAR_RINGS[ringKey] || PREMIUM_AVATAR_RINGS.none).css;
+      const baseCol = hasImg ? '' : `background-color:${pickSolidAvatarHex(entity)};`;
+      const styleAttr = (baseCol || ringCss) ? `style="${baseCol}${ringCss}"` : '';
+      return `<div ${extraAttrs} ${styleAttr} data-prem="${hgIsPremium(entity?.badges) ? 1 : ''}" class="${sizeClasses} overflow-hidden ${bg} flex items-center justify-center font-bold text-white flex-shrink-0">${avatarContent(entity?.avatarUrl, entity?.initials)}</div>`;
     }
 
     function formatTime(ts) {
@@ -2963,6 +3182,46 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
     function normalizeId(username) {
       return username.trim().replace(/^@+/, '').toLowerCase().replace(/[^a-z0-9_а-яё]/gi, '');
     }
+
+    window.__hg = {
+      user: () => usersMap[currentUserId] || null,
+      peer: () => { const c = chatsMap[activeChatId]; if (!c || c.type !== 'dm') return null; const id = (c.participants || []).find(i => i !== currentUserId); return id ? (usersMap[id] || null) : null; },
+      setMood: m => dbUpdate('hg_users', currentUserId, { mood: m }),
+      setTz: tz => dbUpdate('hg_users', currentUserId, { tz }),
+      isPremium: () => hgIsPremium((usersMap[currentUserId] || {}).badges),
+      saveStyle: async st => {
+        if (!currentUserId || !usersMap[currentUserId]) return false;
+        const uObj = usersMap[currentUserId];
+        if (!hgIsPremium(uObj.badges) && !isAdmin()) return false;
+        const prev = uObj.premiumStyle || {};
+        const next = {
+          grad: st.grad !== undefined ? String(st.grad || '').slice(0, 12) : (prev.grad || ''),
+          nameColor: st.nameColor !== undefined ? String(st.nameColor || '').slice(0, 16) : (prev.nameColor || ''),
+          emoji: st.emoji !== undefined ? String(st.emoji || '').slice(0, 4) : (prev.emoji || ''),
+          cardTheme: st.cardTheme !== undefined ? String(st.cardTheme || '').slice(0, 16) : (prev.cardTheme || 'default'),
+          avatarRing: st.avatarRing !== undefined ? String(st.avatarRing || '').slice(0, 16) : (prev.avatarRing || 'none'),
+          profileBadgeText: st.profileBadgeText !== undefined ? String(st.profileBadgeText || '').trim().slice(0, 24) : (prev.profileBadgeText || ''),
+          bannerPreset: st.bannerPreset !== undefined ? String(st.bannerPreset || '').slice(0, 16) : (prev.bannerPreset || 'none')
+        };
+        uObj.premiumStyle = next;
+        try { localStorage.setItem('hg_prem_style_' + currentUserId, JSON.stringify(next)); } catch (e) {}
+        renderIfLoggedIn();
+        try {
+          await dbUpdate('hg_users', currentUserId, { premiumStyle: next });
+        } catch (err) {
+          console.warn('Premium style cloud sync error:', err);
+        }
+        return true;
+      }
+    };
+    window.__sendMode = null;
+    window.__takeSendMode = () => { const m = window.__sendMode; window.__sendMode = null; return m || {}; };
+    const __isPending = m => !!(m.deliverAt && m.deliverAt > Date.now() && m.senderId !== currentUserId);
+    window.__flushDeferred = () => {
+      const vis = (window.__rawMsgs || []).filter(m => !__isPending(m));
+      if (vis.length !== messagesList.length) { messagesList = vis; renderChatList(); renderActiveChat(); }
+    };
+    setInterval(() => window.__flushDeferred && window.__flushDeferred(), 15000);
 
     function getCurrentUser() {
       return usersMap[currentUserId] || null;
@@ -2986,11 +3245,70 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
         .replace(/:ok:/g, '👍');
     }
 
+    function hgIsPremium(b) { return !!(b && b.premium && (!b.premiumUntil || b.premiumUntil > Date.now())); }
+    window.hgIsPremium = hgIsPremium;
+    const PREMIUM_CARD_THEMES = {
+      default:  { label: 'Стандарт',    cardBg: '#1e1f22', border: '#2b2d31', bannerBg: '#4f46e5', accent: '#818cf8', badgeBg: 'rgba(99,102,241,0.2)', badgeText: '#a5b4fc' },
+      obsidian: { label: 'Обсидиан',    cardBg: '#0c0d10', border: '#27272a', bannerBg: '#18181b', accent: '#f59e0b', badgeBg: 'rgba(245,158,11,0.18)', badgeText: '#fbbf24' },
+      royal:    { label: 'Индиго VIP',  cardBg: '#15172b', border: '#312e81', bannerBg: '#3730a3', accent: '#818cf8', badgeBg: 'rgba(129,140,248,0.22)', badgeText: '#c7d2fe' },
+      emerald:  { label: 'Изумруд',     cardBg: '#0e1f19', border: '#065f46', bannerBg: '#047857', accent: '#34d399', badgeBg: 'rgba(16,185,129,0.2)', badgeText: '#6ee7b7' },
+      crimson:  { label: 'Рубин',       cardBg: '#221116', border: '#881337', bannerBg: '#be123c', accent: '#fb7185', badgeBg: 'rgba(244,63,94,0.2)', badgeText: '#fda4af' },
+      amber:    { label: 'Золото',      cardBg: '#1d170e', border: '#92400e', bannerBg: '#b45309', accent: '#fbbf24', badgeBg: 'rgba(245,158,11,0.22)', badgeText: '#fde68a' }
+    };
+    const PREMIUM_AVATAR_RINGS = {
+      none:    { label: 'Без рамки', css: '' },
+      accent:  { label: 'Акцент',    css: 'box-shadow: 0 0 0 2.5px var(--hg-accent);' },
+      gold:    { label: 'Золото',    css: 'box-shadow: 0 0 0 2.5px #f59e0b;' },
+      emerald: { label: 'Изумруд',   css: 'box-shadow: 0 0 0 2.5px #10b981;' },
+      sky:     { label: 'Небесный',  css: 'box-shadow: 0 0 0 2.5px #38bdf8;' },
+      rose:    { label: 'Рубин',     css: 'box-shadow: 0 0 0 2.5px #f43f5e;' }
+    };
+    const PREMIUM_BANNER_PRESETS = {
+      none:     { label: 'Сплошной' },
+      topo:     { label: 'Линии' },
+      grid:     { label: 'Сетка' },
+      waves:    { label: 'Волны' },
+      diamonds: { label: 'Ромбы' },
+      stripes:  { label: 'Полосы' }
+    };
+    function getPremiumBannerSvg(preset, strokeColor = 'rgba(255,255,255,0.16)') {
+      if (!preset || preset === 'none') return '';
+      const patterns = {
+        grid: `<pattern id="hgBpGrid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M 24 0 L 0 0 0 24" fill="none" stroke="${strokeColor}" stroke-width="1"/></pattern><rect width="100%" height="100%" fill="url(#hgBpGrid)"/>`,
+        stripes: `<pattern id="hgBpStr" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="16" stroke="${strokeColor}" stroke-width="3"/></pattern><rect width="100%" height="100%" fill="url(#hgBpStr)"/>`,
+        diamonds: `<pattern id="hgBpDia" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M14 2 L26 14 L14 26 L2 14 Z" fill="none" stroke="${strokeColor}" stroke-width="1.2"/></pattern><rect width="100%" height="100%" fill="url(#hgBpDia)"/>`,
+        waves: `<pattern id="hgBpWav" width="48" height="16" patternUnits="userSpaceOnUse"><path d="M0 8 Q12 0 24 8 T48 8" fill="none" stroke="${strokeColor}" stroke-width="1.5"/></pattern><rect width="100%" height="100%" fill="url(#hgBpWav)"/>`,
+        topo: `<pattern id="hgBpTop" width="60" height="40" patternUnits="userSpaceOnUse"><ellipse cx="30" cy="20" rx="24" ry="13" fill="none" stroke="${strokeColor}" stroke-width="1.2"/><ellipse cx="30" cy="20" rx="13" ry="6" fill="none" stroke="${strokeColor}" stroke-width="1.2"/></pattern><rect width="100%" height="100%" fill="url(#hgBpTop)"/>`
+      };
+      const inner = patterns[preset] || '';
+      return inner ? `<svg class="absolute inset-0 w-full h-full pointer-events-none" xmlns="http://www.w3.org/2000/svg">${inner}</svg>` : '';
+    }
+    window.PREMIUM_CARD_THEMES = PREMIUM_CARD_THEMES;
+    window.PREMIUM_AVATAR_RINGS = PREMIUM_AVATAR_RINGS;
+    window.PREMIUM_BANNER_PRESETS = PREMIUM_BANNER_PRESETS;
+    window.getPremiumBannerSvg = getPremiumBannerSvg;
+
+    function hgNameHtml(u) {
+      const n = escapeHtml(u.displayName || '');
+      if (!hgIsPremium(u.badges)) return n;
+      const st = u.premiumStyle || {};
+      const g = /^[a-z]{1,12}$/.test(st.grad || '') ? st.grad : '';
+      const nc = /^#[0-9a-fA-F]{6}$/.test(st.nameColor || '') ? st.nameColor : '';
+      const em = String(st.emoji || '').slice(0, 4);
+      let nameSpan = n;
+      if (nc) nameSpan = `<span class="hg-pn" style="color:${nc} !important">${n}</span>`;
+      else if (g) nameSpan = `<span class="hg-pn hg-pn-${g}">${n}</span>`;
+      return nameSpan + (em ? `<span class="hg-pn-em">${escapeHtml(em)}</span>` : '');
+    }
+
     function renderBadges(badges = {}, compact = false) {
       let html = '';
       const sz = compact ? 'w-3.5 h-3.5' : 'w-4 h-4';
       if (badges.verified) {
         html += `<span title="Верифицирован" class="inline-flex items-center flex-shrink-0"><svg class="${sz} text-sky-400" viewBox="0 0 24 24" fill="currentColor"><path d="M22.5 12.5c0-1.58-.875-2.95-2.148-3.6.154-.435.238-.905.238-1.4 0-2.21-1.71-3.998-3.818-3.998-.47 0-.92.084-1.336.25C14.818 2.415 13.51 1.5 12 1.5s-2.816.917-3.437 2.25c-.415-.165-.866-.25-1.336-.25-2.11 0-3.818 1.79-3.818 4 0 .494.083.964.237 1.4-1.272.65-2.147 2.018-2.147 3.6 0 1.495.782 2.798 1.942 3.486-.02.17-.032.34-.032.514 0 2.21 1.708 4 3.818 4 .47 0 .92-.086 1.335-.25.62 1.334 1.926 2.25 3.437 2.25 1.512 0 2.818-.916 3.437-2.25.415.163.865.248 1.336.248 2.11 0 3.818-1.79 3.818-4 0-.174-.012-.344-.033-.513 1.158-.687 1.943-1.99 1.943-3.484zm-6.616-3.334l-4.334 6.5c-.145.217-.382.334-.625.334-.143 0-.288-.04-.416-.126l-.115-.094-2.415-2.415c-.293-.293-.293-.768 0-1.06s.768-.294 1.06 0l1.77 1.767 3.825-5.74c.23-.345.696-.436 1.04-.207.346.23.44.696.21 1.04z"/></svg></span>`;
+      }
+      if (hgIsPremium(badges)) {
+        html += `<span title="Premium" class="hg-prem-badge"><svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.5L9.75 6.25L14.5 8L9.75 9.75L8 14.5L6.25 9.75L1.5 8L6.25 6.25L8 1.5Z"/></svg></span>`;
       }
       if (badges.scam) {
         html += `<span title="SCAM / Мошенник" class="px-1.5 py-0.2 rounded text-[9px] font-extrabold bg-red-500/20 text-red-500 border border-red-500/40 uppercase flex-shrink-0">SCAM</span>`;
@@ -3261,7 +3579,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
     let pendingPushChatId = null;
     window.saveAndroidFcmToken = async function(token) {
       if (!token) return;
-      store.set('hypergram_fcm_token_v1', token);
+      store.set('hyperchat_fcm_token_v1', token);
       if (!currentUserId || !usersMap[currentUserId]) return;
       const existing = Array.isArray(usersMap[currentUserId].fcmTokens)
         ? usersMap[currentUserId].fcmTokens
@@ -3297,8 +3615,9 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
       activeChatId = getLastChat(uid);
 
       saveSession(uid, restored);
+      if (!restored && localStorage.getItem('dc_pending_add') === '1') { localStorage.removeItem('dc_pending_add'); }
       hideSessionLoader(false);
-      const cachedFcm = store.get('hypergram_fcm_token_v1');
+      const cachedFcm = store.get('hyperchat_fcm_token_v1');
       if (cachedFcm) window.saveAndroidFcmToken(cachedFcm);
       if (pendingPushChatId && chatsMap[pendingPushChatId]) {
         const targetPushChat = pendingPushChatId;
@@ -3338,12 +3657,96 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
       }
     }
 
-    const ICE_SERVERS = [
-      { urls: 'stun:stun.l.google.com:19302' },
-      { urls: 'stun:stun1.l.google.com:19302' },
-      { urls: 'stun:stun2.l.google.com:19302' },
-      { urls: 'stun:stun.cloudflare.com:3478' }
-    ];
+    const DEFAULT_TURN_CONFIG = {
+      urls: [
+        'turn:free.expressturn.com:3478',
+        'turn:free.expressturn.com:3478?transport=tcp'
+      ],
+      username: '000000002111800393',
+      credential: '316CVT8EfwdrjPsyrnQZmbu+RnA='
+    };
+
+    function getIceServers() {
+      const curUser = usersMap[currentUserId] || {};
+      const customTurnUrl = localStorage.getItem('hg_turn_url') || curUser.turnUrl || '';
+      const customTurnUser = localStorage.getItem('hg_turn_user') || curUser.turnUser || '';
+      const customTurnCred = localStorage.getItem('hg_turn_cred') || curUser.turnCred || '';
+      const list = [
+        {
+          urls: DEFAULT_TURN_CONFIG.urls,
+          username: DEFAULT_TURN_CONFIG.username,
+          credential: DEFAULT_TURN_CONFIG.credential
+        },
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:stun2.l.google.com:19302' },
+        { urls: 'stun:stun3.l.google.com:19302' },
+        { urls: 'stun:stun4.l.google.com:19302' },
+        { urls: 'stun:stun.cloudflare.com:3478' },
+        { urls: 'stun:stun.nextcloud.com:443' }
+      ];
+      if (customTurnUrl) {
+        const urls = customTurnUrl.split(',').map(s => s.trim()).filter(Boolean).map(u => /^(turn|turns|stun):/i.test(u) ? u : 'turn:' + u);
+        list.unshift({
+          urls: urls.length > 1 ? urls : urls[0],
+          username: customTurnUser,
+          credential: customTurnCred
+        });
+      }
+      return list;
+    }
+    window.setCustomTurnServer = async function(url, username = '', credential = '') {
+      const cleanUrl = String(url || '').trim();
+      const cleanUser = String(username || '').trim();
+      const cleanCred = String(credential || '').trim();
+      if (!cleanUrl) {
+        localStorage.removeItem('hg_turn_url');
+        localStorage.removeItem('hg_turn_user');
+        localStorage.removeItem('hg_turn_cred');
+        if (currentUserId && usersMap[currentUserId]) {
+          await dbUpdate('hg_users', currentUserId, { turnUrl: '', turnUser: '', turnCred: '' }).catch(() => {});
+        }
+        showToast('Свой TURN-сервер отключён', 'info');
+        return;
+      }
+      localStorage.setItem('hg_turn_url', cleanUrl);
+      localStorage.setItem('hg_turn_user', cleanUser);
+      localStorage.setItem('hg_turn_cred', cleanCred);
+      if (currentUserId && usersMap[currentUserId]) {
+        await dbUpdate('hg_users', currentUserId, { turnUrl: cleanUrl, turnUser: cleanUser, turnCred: cleanCred }).catch(() => {});
+      }
+      showToast('TURN-сервер для звонков сохранён!', 'success');
+    };
+    window.openTurnPromptModal = async function() {
+      const curUrl = localStorage.getItem('hg_turn_url') || usersMap[currentUserId]?.turnUrl || '';
+      const u = await window.hgM3Prompt({
+        title: 'Настройка TURN-сервера для звонков',
+        desc: 'Для звонков через мобильный интернет и строгий NAT укажите TURN URL (например: turn:global.relay.metered.ca:80 или turns:...:443?transport=tcp)',
+        placeholder: 'turn:example.com:3478',
+        defaultValue: curUrl,
+        confirmText: 'Далее'
+      });
+      if (u === null) return;
+      if (!u.trim()) {
+        await window.setCustomTurnServer('', '', '');
+        return;
+      }
+      const usr = await window.hgM3Prompt({
+        title: 'Логин TURN (username)',
+        placeholder: 'username',
+        defaultValue: localStorage.getItem('hg_turn_user') || usersMap[currentUserId]?.turnUser || '',
+        confirmText: 'Далее'
+      });
+      if (usr === null) return;
+      const pwd = await window.hgM3Prompt({
+        title: 'Пароль / ключ TURN (credential)',
+        placeholder: 'credential',
+        defaultValue: localStorage.getItem('hg_turn_cred') || usersMap[currentUserId]?.turnCred || '',
+        confirmText: 'Сохранить'
+      });
+      if (pwd === null) return;
+      await window.setCustomTurnServer(u, usr, pwd);
+    };
     const CALL_STALE_MS = 90000;
     const CALL_RING_MS = 60000;
     let call = null;
@@ -3418,7 +3821,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
     }
 
     function showCallOverlay(peerId, state, isVideoCall = false) {
-      const peer = usersMap[peerId] || { displayName: 'Пользователь', initials: '?', avatarColor: 'from-slate-500 to-slate-600' };
+      const peer = usersMap[peerId] || { displayName: 'Пользователь', initials: '?', avatarColor: 'bg-slate-600' };
       applyAvatarEl(document.getElementById('callAvatar'), peer, 'w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold text-white flex-shrink-0');
       applyAvatarEl(document.getElementById('callStageAvatar'), peer, 'w-20 h-20 rounded-full mx-auto flex items-center justify-center text-2xl font-bold text-white');
       document.getElementById('callName').textContent = peer.displayName;
@@ -3469,7 +3872,12 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
     }
 
     function createPc() {
-      const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+      const pc = new RTCPeerConnection({
+        iceServers: getIceServers(),
+        iceCandidatePoolSize: 10,
+        bundlePolicy: 'max-bundle',
+        rtcpMuxPolicy: 'require'
+      });
       updateCallDiag({ pcState: pc.connectionState, iceState: pc.iceConnectionState });
       pc.onicegatheringstatechange = () => {
         if (!call) return;
@@ -3478,9 +3886,17 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
       pc.oniceconnectionstatechange = () => {
         if (!call) return;
         updateCallDiag({ iceState: pc.iceConnectionState });
+        if (pc.iceConnectionState === 'disconnected' && !call.iceRestartTried) {
+          call.iceRestartTried = true;
+          try { pc.restartIce && pc.restartIce(); } catch (e) {}
+        }
         if (pc.iceConnectionState === 'failed') {
+          if (!call.iceRestartTried && pc.restartIce) {
+            call.iceRestartTried = true;
+            try { pc.restartIce(); renegotiateCall(); return; } catch (e) {}
+          }
           const hasRelay = (call.diag?.candTypes || []).includes('relay');
-          showToast(hasRelay ? 'Ошибка P2P-соединения' : 'NAT/сеть блокирует прямой звонок (нужен TURN-сервер или смена сети)', 'error');
+          showToast(hasRelay ? 'Ошибка соединения через TURN-сервер' : 'NAT блокирует прямое соединение на расстоянии', 'error');
         }
       };
       pc.onicecandidate = (e) => {
@@ -3491,9 +3907,15 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
         const prevTypes = call.diag?.candTypes || [];
         const nextTypes = (cType && !prevTypes.includes(cType)) ? [...prevTypes, cType] : prevTypes;
         updateCallDiag({ iceOut: (call.diag?.iceOut || 0) + 1, candTypes: nextTypes });
-        const id = `${call.id}_${currentUserId}_${call.iceN++}`;
-        call.iceIds.push(id);
-        dbSet('hg_call_ice', id, { callId: call.id, from: currentUserId, to: call.peerId, candidate: JSON.stringify(e.candidate), ts: Date.now() }).catch(() => {});
+        const candJson = JSON.stringify(e.candidate);
+        call.localIceList = call.localIceList || [];
+        call.localIceList.push(candJson);
+        const fieldName = call.role === 'caller' ? 'callerIce' : 'calleeIce';
+        clearTimeout(call.iceFlushTimer);
+        call.iceFlushTimer = setTimeout(() => {
+          if (!call || !call.callDocCreated) return;
+          dbUpdate('hg_calls', call.id, { [fieldName]: [...call.localIceList] }).catch(() => {});
+        }, 120);
       };
       pc.ontrack = (e) => {
         if (!call) return;
@@ -3710,8 +4132,11 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
         await dbSet('hg_calls', id, {
           id, from: currentUserId, to: peerId, chatId: activeChatId,
           status: 'ringing', isVideo: !!(withVideo || withScreen),
-          offer: JSON.stringify(c.pc.localDescription), createdAt: Date.now()
+          offer: JSON.stringify(c.pc.localDescription),
+          callerIce: [...(c.localIceList || [])],
+          createdAt: Date.now()
         });
+        c.callDocCreated = true;
         if (call !== c) return;
         updateCallDiag({ sig: 'offer_sent' });
         startRing();
@@ -3726,14 +4151,38 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
 
     
     window.toggleCallMiniMenu = function(e) {
-      e.stopPropagation();
-      document.getElementById('callMiniMenu')?.classList.toggle('hidden');
+      if (e) {
+        if (typeof e.stopPropagation === 'function') e.stopPropagation();
+        if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+      }
+      const menu = document.getElementById('callMiniMenu');
+      const btn = document.getElementById('btnCall');
+      if (!menu) return;
+      if (menu.parentNode !== document.body) document.body.appendChild(menu);
+      const willOpen = menu.classList.contains('hidden');
+      document.getElementById('emojiPopover')?.classList.add('hidden');
+      document.getElementById('attachPlusPopover')?.classList.add('hidden');
+      document.getElementById('msgContextMenu')?.classList.add('hidden');
+      document.getElementById('chatContextMenu')?.classList.add('hidden');
+      if (!willOpen) {
+        menu.classList.add('hidden');
+        return;
+      }
+      if (btn) {
+        const r = btn.getBoundingClientRect();
+        const left = Math.max(12, Math.min(r.right - 224, window.innerWidth - 236));
+        const top = Math.min(r.bottom + 8, window.innerHeight - 130);
+        menu.style.left = left + 'px';
+        menu.style.top = top + 'px';
+        menu.style.right = 'auto';
+      }
+      menu.classList.remove('hidden');
     };
     window.closeCallMiniMenu = function() {
       document.getElementById('callMiniMenu')?.classList.add('hidden');
     };
     document.addEventListener('click', (e) => {
-      if (!e.target.closest('#callMenuWrap')) closeCallMiniMenu();
+      if (!e.target.closest('#callMenuWrap') && !e.target.closest('#callMiniMenu')) closeCallMiniMenu();
     });
 
     window.callActiveChat = function(withVideo = false, withScreen = false) {
@@ -3770,7 +4219,12 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
         await c.pc.setRemoteDescription(JSON.parse(c.offer));
         flushIce();
         await c.pc.setLocalDescription(await c.pc.createAnswer());
-        await dbUpdate('hg_calls', c.id, { status: 'active', answer: JSON.stringify(c.pc.localDescription) });
+        c.callDocCreated = true;
+        await dbUpdate('hg_calls', c.id, {
+          status: 'active',
+          answer: JSON.stringify(c.pc.localDescription),
+          calleeIce: [...(c.localIceList || [])]
+        });
         updateCallDiag({ sig: 'answer_sent' });
       } catch (e) {
         console.warn('acceptCall:', e);
@@ -3804,6 +4258,19 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
           flushIce();
           setCallUi('connecting');
         } catch (e) { console.warn(e); }
+      }
+      const remoteIceArr = call.role === 'caller' ? d.calleeIce : d.callerIce;
+      if (Array.isArray(remoteIceArr) && remoteIceArr.length) {
+        call.seenRemoteIce = call.seenRemoteIce || new Set();
+        for (const rawC of remoteIceArr) {
+          if (call.seenRemoteIce.has(rawC)) continue;
+          call.seenRemoteIce.add(rawC);
+          try {
+            const parsed = JSON.parse(rawC);
+            (iceBuffer[call.id] = iceBuffer[call.id] || []).push(parsed);
+          } catch (e) {}
+        }
+        if (call.pc && call.pc.remoteDescription) flushIce();
       }
       // Handle mid-call renegotiation (camera / screen share toggled)
       if (d.renegOffer && d.renegFrom && d.renegFrom !== currentUserId && d.renegRev && d.renegRev !== call.lastHandledRenegRev && call.pc) {
@@ -3914,7 +4381,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
           return {
             title: 'Избранное',
             subtitle: 'Личные заметки и сохранённые сообщения',
-            avatarColor: chat.avatarColor || 'from-sky-500 to-indigo-600',
+            avatarColor: chat.avatarColor || 'bg-indigo-500',
             avatarUrl: '',
             initials: '★',
             badges: {},
@@ -3922,7 +4389,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
           };
         }
         const peerId = (chat.participants || []).find(id => id !== currentUserId) || currentUserId;
-        const peer = usersMap[peerId] || { displayName: 'Пользователь', username: '@user', initials: '?', avatarColor: 'from-slate-500 to-slate-600', badges: {} };
+        const peer = usersMap[peerId] || { displayName: 'Пользователь', username: '@user', initials: '?', avatarColor: 'bg-slate-600', badges: {} };
         const st = getUserDisplayStatus(peer);
         const customSt = peer.customStatusText ? ` • ${peer.customStatusText}` : '';
         const isBlocked = settings.blockedUsers.includes(peerId);
@@ -4044,8 +4511,8 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
       const menu = document.getElementById('chatContextMenu');
       if (!menu) return;
       menu.classList.remove('hidden');
-      const menuW = 224;
-      const menuH = 96;
+      const menuW = 240;
+      const menuH = 100;
       menu.style.left = Math.max(12, Math.min(clientX - menuW / 2, window.innerWidth - menuW - 12)) + 'px';
       menu.style.top = Math.max(12, Math.min(clientY - 24, window.innerHeight - menuH - 16)) + 'px';
     }
@@ -4543,7 +5010,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
           displayName: 'Пользователь',
           username: '@' + (post.authorId || 'user'),
           initials: '?',
-          avatarColor: 'from-slate-500 to-slate-600',
+          avatarColor: 'bg-slate-600',
           badges: {}
         };
         const likes = Array.isArray(post.likes) ? post.likes : [];
@@ -4560,7 +5027,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
                 ${avatarBoxHtml(author, 'w-10 h-10 rounded-full text-xs')}
                 <div class="min-w-0">
                   <div class="flex items-center gap-1 flex-wrap">
-                    <span class="text-sm font-bold truncate group-hover:underline">${escapeHtml(author.displayName)}</span>
+                    <span class="text-sm font-bold truncate group-hover:underline">${hgNameHtml(author)}</span>
                     ${renderBadges(author.badges, true)}
                     ${author.customTitle ? `<span class="text-[10px] px-1.5 py-0.2 rounded hg-accent-soft hg-accent-text font-semibold">${escapeHtml(author.customTitle)}</span>` : ''}
                   </div>
@@ -4585,7 +5052,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
             <!-- Картинка поста (Instagram style) -->
             ${post.imageUrl ? `
               <div class="bg-black/30 border-y border-slate-200/70 dark:border-[#2b2d31]">
-                <img src="${escapeHtml(post.imageUrl)}" alt="" loading="lazy" onclick="openMediaLightbox(this.src, ${JSON.stringify(post.text || '')})" class="w-full max-h-[460px] object-contain mx-auto cursor-pointer hover:opacity-95 transition" />
+                <img src="${escapeHtml(post.imageUrl)}" alt="" loading="lazy" onclick="openFeedPostMedia('${post.id}')" class="w-full max-h-[460px] object-contain mx-auto cursor-pointer hover:opacity-95 transition" />
               </div>
             ` : ''}
 
@@ -4619,7 +5086,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
                 ${comments.length ? `
                   <div class="space-y-2 max-h-60 overflow-y-auto custom-scroll pr-1">
                     ${comments.map(c => {
-                      const cAuthor = usersMap[c.authorId] || { id: c.authorId, displayName: 'Пользователь', initials: '?', avatarColor: 'from-slate-500 to-slate-600', badges: {} };
+                      const cAuthor = usersMap[c.authorId] || { id: c.authorId, displayName: 'Пользователь', initials: '?', avatarColor: 'bg-slate-600', badges: {} };
                       const canDelCmt = c.authorId === currentUserId || post.authorId === currentUserId || isAdmin();
                       return `
                         <div class="flex items-start gap-2 text-xs">
@@ -4791,7 +5258,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
       const nextMsgsHtml = msgs.map((msg, idx) => {
         const isNewMsg = !animatedMsgIds.has(msg.id);
         const isOut = msg.senderId === currentUserId && chat.type !== 'channel';
-        const sender = usersMap[msg.senderId] || { id: msg.senderId, displayName: 'Пользователь', initials: '?', avatarColor: 'from-slate-500 to-slate-600', badges: {} };
+        const sender = usersMap[msg.senderId] || { id: msg.senderId, displayName: 'Пользователь', initials: '?', avatarColor: 'bg-slate-600', badges: {} };
 
         const prevMsg = idx > 0 ? msgs[idx - 1] : null;
         const curDateStr = msg.timestamp ? new Date(msg.timestamp).toDateString() : '';
@@ -4826,7 +5293,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
         if (msg.replyToId) {
           const orig = msgs.find(m => m.id === msg.replyToId);
           if (orig) {
-            const origSender = usersMap[orig.senderId] || { id: orig.senderId, displayName: 'Пользователь', initials: '?', avatarColor: 'from-slate-500 to-slate-600' };
+            const origSender = usersMap[orig.senderId] || { id: orig.senderId, displayName: 'Пользователь', initials: '?', avatarColor: 'bg-slate-600' };
             replyHtml = `
               <div onclick="scrollToMsg('${orig.id}')" class="flex items-center gap-1.5 mb-1 pl-2 text-xs text-slate-500 dark:text-[#b5bac1] cursor-pointer hover:text-slate-900 dark:hover:text-white transition">
                 <span class="w-4 h-3 border-l-2 border-t-2 border-slate-400/60 dark:border-[#4e5058] rounded-tl-md inline-block flex-shrink-0 -mb-1"></span>
@@ -4869,14 +5336,33 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
 
         const bodyHtml = `
           ${msg.forwardedFrom ? `<div class="text-[11px] font-semibold text-slate-400 mb-0.5">↪ Переслано от ${escapeHtml(msg.forwardedFrom)}</div>` : ''}
+          ${(msg.media?.url || msg.fileAttachment?.url) ? (() => {
+            window.__hgMediaMap = window.__hgMediaMap || {};
+            window.__hgMediaMap[msg.id] = {
+              msg,
+              url: msg.media?.url || msg.fileAttachment?.url || '',
+              type: msg.media?.type || (msg.fileAttachment?.url ? 'file' : 'image'),
+              name: msg.media?.name || msg.fileAttachment?.name || (msg.media?.type === 'video' ? 'video.mp4' : 'photo.jpg'),
+              caption: msg.text || ''
+            };
+            return '';
+          })() : ''}
           ${msg.media?.type === 'image' && msg.media?.url ? `
-            <div class="${msg.text ? 'mb-1.5' : ''} mt-1 overflow-hidden rounded-lg inline-block">
-              <img src="${escapeHtml(msg.media.url)}" alt="" loading="lazy" onclick="openMediaLightbox(this.src, ${JSON.stringify(msg.text || '')})" class="max-w-full sm:max-w-md max-h-80 rounded-lg object-cover cursor-pointer hover:opacity-95 transition" />
+            <div class="${msg.text ? 'mb-1.5' : ''} mt-1 relative group/media overflow-hidden rounded-xl inline-block">
+              <img src="${escapeHtml(msg.media.url)}" alt="" loading="lazy" onclick="openMsgMediaById('${escapeHtml(msg.id)}')" class="max-w-full sm:max-w-md max-h-80 rounded-xl object-cover cursor-pointer hover:opacity-95 transition" />
+              <div class="opacity-100 sm:opacity-0 sm:group-hover/media:opacity-100 transition-opacity absolute top-2 right-2 flex items-center gap-1">
+                <button type="button" onclick="event.stopPropagation(); openMsgMediaById('${escapeHtml(msg.id)}')" title="На весь экран" class="w-8 h-8 rounded-full bg-black/75 hover:bg-black text-white text-xs flex items-center justify-center">⛶</button>
+                <button type="button" onclick="event.stopPropagation(); downloadMsgMediaById('${escapeHtml(msg.id)}')" title="Скачать фото" class="w-8 h-8 rounded-full bg-black/75 hover:bg-black text-white text-xs flex items-center justify-center">⬇</button>
+              </div>
             </div>
           ` : ''}
           ${msg.media?.type === 'video' && msg.media?.url ? `
-            <div class="${msg.text ? 'mb-1.5' : ''} mt-1 overflow-hidden rounded-lg inline-block">
-              <video src="${escapeHtml(msg.media.url)}" controls playsinline preload="metadata" class="max-w-full sm:max-w-md max-h-80 rounded-lg bg-black"></video>
+            <div class="${msg.text ? 'mb-1.5' : ''} mt-1 relative overflow-hidden rounded-xl inline-block">
+              <video src="${escapeHtml(msg.media.url)}" controls playsinline preload="metadata" class="max-w-full sm:max-w-md max-h-80 rounded-xl bg-black"></video>
+              <div class="flex items-center gap-1.5 mt-1.5">
+                <button type="button" onclick="event.stopPropagation(); openMsgMediaById('${escapeHtml(msg.id)}')" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-[#2b2d31] hover:bg-slate-300 dark:hover:bg-[#383a40] text-xs font-semibold transition">⛶ На весь экран</button>
+                <button type="button" onclick="event.stopPropagation(); downloadMsgMediaById('${escapeHtml(msg.id)}')" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-[#2b2d31] hover:bg-slate-300 dark:hover:bg-[#383a40] text-xs font-semibold transition">⬇ Скачать видео</button>
+              </div>
             </div>
           ` : ''}
           ${msg.voice?.url ? (() => {
@@ -4886,7 +5372,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
             const durSec = Number(msg.voice.durationSec || 1);
             let seed = 0;
             for (let k = 0; k < safeId.length; k++) seed = (seed * 31 + safeId.charCodeAt(k)) >>> 0;
-            const barsHtml = Array.from({ length: 24 }, (_, idx) => {
+            const barsHtml = Array.from({ length: 28 }, (_, idx) => {
               const h = 24 + (((seed >> (idx % 16)) + idx * 19) % 76);
               return `<span class="hg-tg-bar" style="height:${h}%;animation-delay:${(idx % 6) * 0.08}s"></span>`;
             }).join('');
@@ -4900,19 +5386,21 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
                   <div class="hg-voice-top">
                     <span>Голосовое</span>
                     <span id="vtime_${safeId}">0:${String(durSec).padStart(2, '0')}</span>
+                    <button type="button" onclick="event.stopPropagation(); downloadAnyFile(window.__hgVoiceUrls['${safeId}'], 'voice_${safeId}.webm')" title="Скачать голосовое" class="ml-2 px-1.5 py-0.5 rounded bg-black/20 hover:bg-black/35 text-[10px]">⬇</button>
                   </div>
                 </div>
               </div>
             `;
           })() : ''}
           ${msg.fileAttachment?.url ? `
-            <a href="${escapeHtml(msg.fileAttachment.url)}" download="${escapeHtml(msg.fileAttachment.name || 'file')}" class="inline-flex items-center gap-3 p-3 my-1 rounded-xl bg-slate-200/70 dark:bg-[#2b2d31] hover:bg-slate-300/70 dark:hover:bg-[#35373c] border border-slate-300/50 dark:border-white/5 transition max-w-sm">
+            <div onclick="event.stopPropagation(); downloadMsgMediaById('${escapeHtml(msg.id)}')" class="inline-flex items-center gap-3 p-3 my-1 rounded-xl bg-slate-200/70 dark:bg-[#2b2d31] hover:bg-slate-300/70 dark:hover:bg-[#35373c] border border-slate-300/50 dark:border-white/5 cursor-pointer transition max-w-sm">
               <span class="w-10 h-10 rounded-lg hg-accent-bg text-white flex items-center justify-center text-base flex-shrink-0">📄</span>
               <div class="min-w-0 flex-1">
                 <div class="text-xs font-bold text-sky-500 dark:text-sky-400 hover:underline truncate">${escapeHtml(msg.fileAttachment.name || 'Документ')}</div>
-                <div class="text-[11px] text-slate-500 dark:text-[#949ba4]">${escapeHtml(msg.fileAttachment.sizeLabel || 'Скачать файл')}</div>
+                <div class="text-[11px] text-slate-500 dark:text-[#949ba4]">${escapeHtml(msg.fileAttachment.sizeLabel || 'Документ')} • Нажмите, чтобы скачать</div>
               </div>
-            </a>
+              <span class="px-2.5 py-1.5 rounded-lg hg-accent-bg text-white text-xs font-bold flex-shrink-0">⬇</span>
+            </div>
           ` : ''}
           ${msg.sticker ? `
             <div class="text-6xl leading-none py-1.5 select-none">${escapeHtml(msg.sticker)}</div>
@@ -4984,7 +5472,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
               </div>
               <div class="min-w-0 flex-1">
                 <div class="flex items-baseline gap-1.5 flex-wrap leading-tight mb-0.5">
-                  <span onclick="openUserProfile('${sender.id}')" class="text-[15px] font-semibold cursor-pointer hover:underline ${isOut ? 'text-white' : 'text-slate-900 dark:text-white'}">${escapeHtml(headerName)}</span>
+                  <span onclick="openUserProfile('${sender.id}')" class="text-[15px] font-semibold cursor-pointer hover:underline ${isOut ? 'text-white' : 'text-slate-900 dark:text-white'}">${(chat.type !== 'channel' && sender && sender.badges) ? hgNameHtml({ displayName: headerName, badges: sender.badges, premiumStyle: sender.premiumStyle }) : escapeHtml(headerName)}</span>
                   ${renderBadges(headerBadges, true)}
                   ${(chat.type !== 'channel' && sender.customTitle) ? `<span class="text-[10px] px-1.5 py-0.2 rounded hg-accent-soft hg-accent-text font-bold uppercase tracking-wide">${escapeHtml(sender.customTitle)}</span>` : ''}
                   ${headerTime ? `<span class="text-[11px] text-slate-400 dark:text-[#949ba4] font-medium ml-0.5">${headerTime}</span>` : ''}
@@ -5041,7 +5529,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
           ownerId: currentUserId,
           title: 'Избранное',
           participants: [currentUserId],
-          avatarColor: cur.avatarColor || 'from-sky-500 to-indigo-600',
+          avatarColor: cur.avatarColor || 'bg-indigo-500',
           initials: '★',
           createdAt: Date.now()
         };
@@ -5066,7 +5554,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
         ownerId: currentUserId,
         title: 'Избранное',
         participants: [currentUserId],
-        avatarColor: cur.avatarColor || 'from-sky-500 to-indigo-600',
+        avatarColor: cur.avatarColor || 'bg-indigo-500',
         initials: '★',
         createdAt: chatsMap[sid]?.createdAt || Date.now()
       };
@@ -5369,7 +5857,7 @@ window.__hgSeekVoice = function(e, msgId) {
       if (aura) { aura.classList.add('hidden'); aura.style.setProperty('--voice-scale', '1'); }
       if (ripple) ripple.classList.add('hidden');
       document.querySelectorAll('#voiceRecWave .hg-rec-bar-item').forEach(b => {
-        b.style.height = '';
+        b.style.transform = '';
         b.classList.add('is-anim');
       });
     }
@@ -5428,7 +5916,7 @@ window.__hgSeekVoice = function(e, msgId) {
             srcNode.connect(analyser);
             const freq = new Uint8Array(analyser.frequencyBinCount);
             const bars = Array.from(document.querySelectorAll('#voiceRecWave .hg-rec-bar-item'));
-            bars.forEach(b => { b.classList.remove('is-anim'); b.style.height = '4px'; });
+            bars.forEach(b => { b.classList.remove('is-anim'); b.style.height = '24px'; b.style.transform = 'scaleY(0.24)'; });
             const history = new Array(bars.length).fill(4);
             let lastShift = 0;
             const aura = document.getElementById('voiceAuraBlob');
@@ -5448,10 +5936,10 @@ window.__hgSeekVoice = function(e, msgId) {
               }
               if (now - lastShift > 65) {
                 lastShift = now;
-                const hPx = Math.max(4, Math.min(22, Math.round(4 + (avg / 255) * 20)));
+                const hPx = Math.max(4, Math.min(24, Math.round(4 + (avg / 255) * 22)));
                 history.push(hPx);
                 history.shift();
-                bars.forEach((b, idx) => { b.style.height = history[idx] + 'px'; });
+                bars.forEach((b, idx) => { const sc = Math.max(0.22, Math.min(1, history[idx] / 24)); b.style.transform = 'scaleY(' + sc.toFixed(3) + ')'; });
               }
               voiceRafId = requestAnimationFrame(tickWave);
             };
@@ -5646,11 +6134,12 @@ window.__hgSeekVoice = function(e, msgId) {
         reactions: {},
         timestamp: Date.now(),
         readBy: [currentUserId],
-        views: chat.type === 'channel' ? [currentUserId] : []
+        views: chat.type === 'channel' ? [currentUserId] : [],
+        ...(window.__takeSendMode ? window.__takeSendMode() : {})
       };
       if (mediaPayload) msgDoc.media = mediaPayload;
       await dbSet('hg_messages', id, msgDoc);
-      triggerPushWorkerForMessage(id);
+      if (!msgDoc.quiet) triggerPushWorkerForMessage(id);
     };
 
     window.quickReactMsg = function(msgId) {
@@ -5698,7 +6187,7 @@ window.__hgSeekVoice = function(e, msgId) {
     window.endMsgLongPress = function() {
       clearTimeout(msgLongPressTimer);
       msgLongPressTimer = null;
-    }
+    };
 
     window.openCtxMenu = function(e, msgId) {
       e.preventDefault();
@@ -5718,12 +6207,12 @@ window.__hgSeekVoice = function(e, msgId) {
       if (pinBtn) {
         const showPin = canManage && chat && chat.type !== 'dm';
         pinBtn.classList.toggle('hidden', !showPin);
-        pinBtn.textContent = chat?.pinnedMessageId === msg.id ? 'Открепить' : 'Закрепить';
+        const pinLbl = document.getElementById('ctxBtnPinLabel'); if (pinLbl) pinLbl.textContent = chat?.pinnedMessageId === msg.id ? 'Открепить' : 'Закрепить';
       }
       const menu = document.getElementById('msgContextMenu');
       menu.classList.remove('hidden');
-      menu.style.left = Math.max(10, Math.min(e.clientX, window.innerWidth - 220)) + 'px';
-      menu.style.top = Math.max(10, Math.min(e.clientY, window.innerHeight - 210)) + 'px';
+      menu.style.left = Math.max(12, Math.min(e.clientX, window.innerWidth - 256)) + 'px';
+      menu.style.top = Math.max(12, Math.min(e.clientY, window.innerHeight - 310)) + 'px';
     };
 
     window.ctxReact = function(emoji) {
@@ -5775,18 +6264,28 @@ window.__hgSeekVoice = function(e, msgId) {
       }
     };
 
-    function getUserBannerStyle(u) {
-      if (!u) return 'background: var(--hg-accent);';
+    function getUserBannerData(u) {
+      if (!u) return { img: '', color: '#4f46e5', preset: 'none' };
       const localBn = (u.id === currentUserId) ? (localStorage.getItem('dc_banner_' + u.id) || '') : '';
-      const raw = u.bannerUrl || localBn || u.bannerColor || '';
-      if (raw.startsWith('data:') || /^https?:\/\//i.test(raw)) {
-        return `background-image: url(${escapeHtml(raw)}); background-size: cover; background-position: center;`;
-      }
-      if (raw) {
-        return `background: ${escapeHtml(raw)};`;
-      }
-      return 'background: var(--hg-accent);';
+      const rawUrl = (u.bannerUrl && (u.bannerUrl.startsWith('data:') || /^https?:\/\//i.test(u.bannerUrl)))
+        ? u.bannerUrl
+        : ((localBn.startsWith('data:') || /^https?:\/\//i.test(localBn)) ? localBn : '');
+      const isPrem = hgIsPremium(u.badges);
+      const st = u.premiumStyle || {};
+      const themeObj = isPrem ? (PREMIUM_CARD_THEMES[st.cardTheme] || PREMIUM_CARD_THEMES.default) : PREMIUM_CARD_THEMES.default;
+      const rawColor = u.bannerColor || (!localBn.startsWith('data:') && !/^https?:\/\//i.test(localBn) ? localBn : '') || (isPrem && st.cardTheme && st.cardTheme !== 'default' ? themeObj.bannerBg : '#4f46e5');
+      const preset = isPrem ? (st.bannerPreset || 'none') : 'none';
+      return { img: rawUrl, color: rawColor || '#4f46e5', preset };
     }
+
+    function renderUserBannerBoxHtml(u, heightClass = 'h-24', extraClasses = '', overlayHtml = '') {
+      const b = getUserBannerData(u);
+      const imgTag = b.img
+        ? `<img src="${escapeHtml(b.img)}" alt="" class="absolute inset-0 w-full h-full object-cover pointer-events-none select-none" />`
+        : getPremiumBannerSvg(b.preset);
+      return `<div class="${heightClass} w-full relative overflow-hidden ${extraClasses}" style="background-color: ${escapeHtml(b.color)} !important;">${imgTag}${overlayHtml}</div>`;
+    }
+    window.renderUserBannerBoxHtml = renderUserBannerBoxHtml;
 
     window.openChatInfoPanel = function() {
       const chat = chatsMap[activeChatId];
@@ -5842,34 +6341,37 @@ window.__hgSeekVoice = function(e, msgId) {
         const u = usersMap[infoTarget.id];
         if (!u) return;
         const b = u.badges || {};
+        const isPrem = hgIsPremium(b);
+        const pStyle = isPrem ? (u.premiumStyle || {}) : {};
+        const pTheme = isPrem ? (PREMIUM_CARD_THEMES[pStyle.cardTheme] || PREMIUM_CARD_THEMES.default) : PREMIUM_CARD_THEMES.default;
+        const hasCustomTheme = isPrem && pStyle.cardTheme && pStyle.cardTheme !== 'default';
         const st = getUserDisplayStatus(u);
         const isBlocked = settings.blockedUsers.includes(u.id);
-        const bannerStyle = getUserBannerStyle(u);
 
         c.className = 'flex-1 overflow-y-auto custom-scroll pb-5 space-y-3';
         c.innerHTML = `
           <div class="relative">
-            <div class="h-24 w-full" style="${bannerStyle}"></div>
-            <div class="px-4 flex items-end justify-between -mt-10">
+            ${renderUserBannerBoxHtml(u, 'h-28')}
+            <div class="px-4 flex items-end justify-between -mt-10 relative z-10">
               <div class="relative inline-block">
-                ${avatarBoxHtml(u, 'w-20 h-20 rounded-full text-2xl border-[5px] border-[#2b2d31]')}
-                <span title="${st.label}" class="w-5 h-5 rounded-full ${st.dot} border-[3px] border-[#2b2d31] absolute bottom-0.5 right-0.5"></span>
+                ${avatarBoxHtml(u, 'w-20 h-20 rounded-full text-2xl')}
+                <span title="${st.label}" class="w-5 h-5 rounded-full ${st.dot} border-[3px] border-[#1e1f22] absolute bottom-0.5 right-0.5"></span>
               </div>
               ${u.id !== currentUserId ? `
                 <div class="flex items-center gap-1.5 pb-1">
-                  <button onclick="startDm('${u.id}'); closeInfoPanel();" title="Написать в ЛС" class="px-3 py-1.5 rounded bg-[#5865f2] hover:bg-[#4752c4] text-white text-xs font-semibold transition">Написать</button>
-                  <button onclick="startCall('${u.id}')" title="Позвонить" class="p-1.5 rounded bg-[#383a40] hover:bg-[#43464d] text-[#dbdee1] text-xs font-semibold transition">📞</button>
+                  <button onclick="startDm('${u.id}'); closeInfoPanel();" title="Написать в ЛС" class="px-3 py-1.5 rounded-full hg-accent-bg text-white text-xs font-semibold transition">Написать</button>
+                  <button onclick="startCall('${u.id}')" title="Позвонить" class="p-1.5 rounded-full bg-[#383a40] hover:bg-[#43464d] text-[#dbdee1] text-xs font-semibold transition">📞</button>
                 </div>
               ` : `
-                <button onclick="closeInfoPanel(); openSettingsModal('profile');" class="px-3 py-1.5 rounded bg-[#383a40] hover:bg-[#43464d] text-white text-xs font-semibold transition mb-1">Редактировать</button>
+                <button onclick="closeInfoPanel(); openSettingsModal('profile');" class="px-3 py-1.5 rounded-full bg-[#383a40] hover:bg-[#43464d] text-white text-xs font-semibold transition mb-1">Редактировать</button>
               `}
             </div>
           </div>
 
-          <div class="mx-3 p-3.5 rounded-lg bg-[#1e1f22] space-y-3">
+          <div class="mx-3 p-3.5 rounded-2xl space-y-3 transition" style="${hasCustomTheme ? `background-color:${pTheme.cardBg} !important; border: 1.5px solid ${pTheme.border} !important;` : 'background-color:#1e1f22;'}">
             <div>
               <div class="font-bold text-base text-white flex items-center gap-1.5 flex-wrap leading-tight">
-                <span>${escapeHtml(u.displayName)}</span>
+                <span>${hgNameHtml(u)}</span>
                 ${renderBadges(b, false)}
               </div>
               <div class="text-xs text-[#949ba4] font-medium mt-0.5">${escapeHtml(u.username)}</div>
@@ -5878,21 +6380,22 @@ window.__hgSeekVoice = function(e, msgId) {
                 <span>${st.label}</span>
                 ${u.customStatusText ? `<span class="text-[#949ba4]">• ${escapeHtml(u.customStatusText)}</span>` : ''}
               </div>
-              ${u.customTitle ? `
-                <div class="mt-2">
-                  <span class="inline-block px-2 py-0.5 rounded bg-[#5865f2]/20 text-[#949cf7] text-[11px] font-semibold">${escapeHtml(u.customTitle)}</span>
+              ${(u.customTitle || (isPrem && pStyle.profileBadgeText)) ? `
+                <div class="mt-2 flex flex-wrap gap-1.5">
+                  ${(isPrem && pStyle.profileBadgeText) ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold" style="background-color:${pTheme.badgeBg} !important; color:${pTheme.badgeText} !important;">✦ ${escapeHtml(pStyle.profileBadgeText)}</span>` : ''}
+                  ${u.customTitle ? `<span class="inline-block px-2 py-0.5 rounded-full bg-[#5865f2]/20 text-[#949cf7] text-[11px] font-semibold">${escapeHtml(u.customTitle)}</span>` : ''}
                 </div>
               ` : ''}
             </div>
 
             ${u.bio ? `
-              <div class="pt-2.5 border-t border-[#2b2d31]">
+              <div class="pt-2.5 border-t border-white/10">
                 <div class="text-[10px] font-bold uppercase tracking-wider text-[#949ba4] mb-1">Обо мне</div>
                 <p class="text-xs text-[#dbdee1] leading-relaxed whitespace-pre-wrap break-words">${escapeHtml(u.bio)}</p>
               </div>
             ` : ''}
 
-            ${u.banned ? `<div class="pt-2 border-t border-[#2b2d31] text-xs font-bold text-[#da373c]">🚫 Аккаунт заблокирован</div>` : ''}
+            ${u.banned ? `<div class="pt-2 border-t border-white/10 text-xs font-bold text-[#da373c]">🚫 Аккаунт заблокирован</div>` : ''}
           </div>
 
           ${u.id !== currentUserId ? `
@@ -6151,18 +6654,16 @@ window.__hgSeekVoice = function(e, msgId) {
 
       if (settingsTab === 'profile') {
         const curStatus = u.status || 'online';
-        const bannerStyle = getUserBannerStyle(u);
-        const bannerColors = ['#5865f2', '#e2461f', '#eb459e', '#23a559', '#f0b132', '#00a8fc', '#9b59b6'];
+        const bannerColors = ['#5865f2', '#e2461f', '#eb459e', '#23a559', '#f0b132', '#00a8fc', '#9b59b6', '#18181b'];
+        const isPremUser = hgIsPremium(u.badges);
         body.innerHTML = `
           <div class="space-y-5">
-            <div class="rounded-lg overflow-hidden bg-[#1e1f22] border border-[#2b2d31]">
-              <div class="h-28 w-full relative group" style="${bannerStyle}">
-                <button type="button" onclick="triggerBannerUpload()" class="opacity-0 group-hover:opacity-100 transition absolute top-2.5 right-2.5 px-3 py-1.5 rounded bg-black/70 text-white text-[11px] font-semibold">Сменить баннер</button>
-              </div>
+            <div class="rounded-2xl overflow-hidden bg-[#1e1f22] border border-[#2b2d31]">
+              ${renderUserBannerBoxHtml(u, 'h-28', 'group', `<button type="button" onclick="triggerBannerUpload()" class="opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition absolute top-2.5 right-2.5 z-10 px-3 py-1.5 rounded-full bg-black/70 text-white text-[11px] font-semibold">Сменить баннер</button>`)}
               <div class="px-4 pb-4">
-                <div class="flex items-end justify-between -mt-10 mb-3">
+                <div class="flex items-end justify-between -mt-10 mb-3 relative z-10">
                   <div onclick="triggerAvatarUpload()" title="Нажмите, чтобы загрузить аватарку" class="relative group cursor-pointer inline-block">
-                    ${avatarBoxHtml(u, 'w-20 h-20 rounded-full text-2xl border-[5px] border-[#1e1f22]')}
+                    ${avatarBoxHtml(u, 'w-20 h-20 rounded-full text-2xl ')}
                     <div class="absolute inset-0 rounded-full bg-black/55 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-[10px] font-bold uppercase">Фото</div>
                   </div>
                   <div class="flex flex-wrap gap-1.5">
@@ -6186,6 +6687,10 @@ window.__hgSeekVoice = function(e, msgId) {
                       <button type="button" onclick="saveProfileBannerColor('${col}')" class="w-5 h-5 rounded-full border ${u.bannerColor === col && !u.bannerUrl ? 'border-white scale-110' : 'border-transparent'}" style="background:${col}"></button>
                     `).join('')}
                   </div>
+                </div>
+                <div class="pt-3 mt-3 border-t border-[#2b2d31] flex items-center justify-between gap-2 flex-wrap">
+                  <span class="text-xs text-[#949ba4]">${isPremUser ? '✦ Особый дизайн карточки, рамка аватара и узоры баннера' : '✦ Хотите уникальный дизайн карточки профиля?'}</span>
+                  <button type="button" onclick="closeSettingsModal(); openPremium();" class="px-3.5 py-1.5 rounded-full hg-accent-bg text-white text-xs font-bold transition">${isPremUser ? 'Дизайн Premium' : 'Открыть Premium'}</button>
                 </div>
               </div>
             </div>
@@ -6232,7 +6737,7 @@ window.__hgSeekVoice = function(e, msgId) {
                 <label class="block text-xs font-semibold text-slate-500 dark:text-[#8d887c] mb-1.5">Цвет аватара <span class="font-normal opacity-75">(если фото не загружено)</span></label>
                 <div class="flex flex-wrap gap-2">
                   ${AVATAR_GRADIENTS.map(g => `
-                    <button type="button" onclick="saveAvatarColor('${g}')" class="w-9 h-9 rounded-xl bg-gradient-to-tr ${g} flex items-center justify-center text-white text-xs font-bold transition ${u.avatarColor === g ? 'ring-2 ring-offset-2 ring-offset-white dark:ring-offset-[#1a1917] ring-slate-900 dark:ring-white' : 'opacity-80 hover:opacity-100'}">
+                    <button type="button" onclick="saveAvatarColor('${g}')" class="w-9 h-9 rounded-xl ${g} flex items-center justify-center text-white text-xs font-bold transition ${u.avatarColor === g ? 'ring-2 ring-offset-2 ring-offset-white dark:ring-offset-[#1a1917] ring-slate-900 dark:ring-white' : 'opacity-80 hover:opacity-100'}">
                       ${u.avatarColor === g ? '✓' : ''}
                     </button>
                   `).join('')}
@@ -6270,7 +6775,7 @@ window.__hgSeekVoice = function(e, msgId) {
               <h3 class="m3h">Цвет темы</h3>
               <div class="flex flex-wrap items-center gap-3">
                 ${seeds.map(c => `<button type="button" onclick="m3Set('accent','${c}')" class="m3sw ${P.accent === c ? 'on' : ''}" style="background:${c}"></button>`).join('')}
-                <input type="color" value="${P.accent}" onchange="m3Set('accent',this.value)" class="m3col" title="Свой цвет">
+                ${(window.__hg && window.__hg.isPremium()) ? `<input type="color" value="${P.accent}" onchange="m3Set('accent',this.value)" class="m3col" title="Свой цвет">` : `<button type="button" class="m3col lock" onclick="openPremium()" title="Любой цвет — в Premium"><svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.5L9.75 6.25L14.5 8L9.75 9.75L8 14.5L6.25 9.75L1.5 8L6.25 6.25L8 1.5Z"/></svg></button>`}
               </div>
             </section>
             <section>
@@ -6582,17 +7087,27 @@ window.__hgSeekVoice = function(e, msgId) {
       reader.onload = function(ev) {
         const img = new Image();
         img.onload = async function() {
-          const canvas = document.createElement('canvas');
-          canvas.width = 680;
-          canvas.height = 240;
-          const ctx = canvas.getContext('2d');
-          const scale = Math.max(680 / img.width, 240 / img.height);
-          const w = img.width * scale, h = img.height * scale;
-          ctx.drawImage(img, (680 - w) / 2, (240 - h) / 2, w, h);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
-          localStorage.setItem('dc_banner_' + currentUserId, dataUrl);
-          await dbUpdate('hg_users', currentUserId, { bannerUrl: dataUrl, bannerColor: '' });
-          showToast('Баннер профиля обновлён!', 'success');
+          try {
+            const canvas = document.createElement('canvas');
+            canvas.width = 760;
+            canvas.height = 260;
+            const ctx = canvas.getContext('2d');
+            const scale = Math.max(760 / img.width, 260 / img.height);
+            const w = img.width * scale, h = img.height * scale;
+            ctx.drawImage(img, (760 - w) / 2, (260 - h) / 2, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+            try { localStorage.setItem('dc_banner_' + currentUserId, dataUrl); } catch (err) {}
+            if (usersMap[currentUserId]) {
+              usersMap[currentUserId].bannerUrl = dataUrl;
+              usersMap[currentUserId].bannerColor = '';
+            }
+            renderIfLoggedIn();
+            await dbUpdate('hg_users', currentUserId, { bannerUrl: dataUrl, bannerColor: '' });
+            showToast('Баннер профиля обновлён!', 'success');
+          } catch (err) {
+            console.warn('Banner save error:', err);
+            showToast('Не удалось сохранить баннер', 'error');
+          }
         };
         img.src = ev.target.result;
       };
@@ -6786,6 +7301,14 @@ window.__hgSeekVoice = function(e, msgId) {
                   <button onclick="adminToggleBadge('${u.id}','scam')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${b.scam ? 'bg-red-500 text-white border-red-500' : 'border-slate-300 dark:border-[#403b36]'}">⚠️ SCAM</button>
                 </div>
 
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[11px] font-semibold ${hgIsPremium(b) ? 'hg-accent-text' : ''}">✦ Premium${hgIsPremium(b) ? (b.premiumUntil ? ' до ' + new Date(b.premiumUntil).toLocaleDateString('ru-RU') : ' навсегда') : ''}</span>
+                  <button onclick="adminSetPremium('${u.id}',30)" class="adm-prem-b">+30 дней</button>
+                  <button onclick="adminSetPremium('${u.id}',365)" class="adm-prem-b">+1 год</button>
+                  <button onclick="adminSetPremium('${u.id}',0)" class="adm-prem-b">Навсегда</button>
+                  <button onclick="adminSetPremium('${u.id}',-1)" class="adm-prem-b off">Снять</button>
+                </div>
+
                 <div class="flex gap-2">
                   <input id="title_${u.id}" type="text" value="${escapeHtml(u.customTitle || '')}" placeholder="Кастомный титул (например: VIP Партнер)" class="flex-1 px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-[#1a1917] border border-slate-200 dark:border-[#36322e] focus:outline-none" />
                   <button onclick="adminSaveTitle('${u.id}')" class="px-3 py-1.5 rounded-xl hg-accent-bg text-white text-xs font-semibold">ОК</button>
@@ -6808,6 +7331,19 @@ window.__hgSeekVoice = function(e, msgId) {
       badges[badgeKey] = !badges[badgeKey];
       await dbUpdate('hg_chats', chatId, { badges });
       showToast('Значок чата обновлён', 'success');
+    };
+
+    window.adminSetPremium = async function(userId, days) {
+      if (!isAdmin() || !usersMap[userId]) return;
+      const badges = { ...(usersMap[userId].badges || {}) };
+      if (days === -1) { delete badges.premium; delete badges.premiumUntil; }
+      else {
+        badges.premium = true;
+        const base = (badges.premiumUntil && badges.premiumUntil > Date.now()) ? badges.premiumUntil : Date.now();
+        badges.premiumUntil = days === 0 ? 0 : base + days * 86400000;
+      }
+      await dbUpdate('hg_users', userId, { badges });
+      showToast(days === -1 ? 'Premium снят' : 'Premium выдан', 'success');
     };
 
     window.adminToggleBadge = async function(userId, badgeKey) {
@@ -6990,10 +7526,18 @@ window.__hgSeekVoice = function(e, msgId) {
       if (!e.target.closest('#emojiPopover') && !e.target.closest('#btnEmoji')) document.getElementById('emojiPopover').classList.add('hidden');
     });
 
+    let __lastAttachToggleAt = 0;
     window.toggleAttachPopover = function(e) {
-      e.stopPropagation();
+      if (e) {
+        if (typeof e.stopPropagation === 'function') e.stopPropagation();
+        if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+      }
+      const now = Date.now();
+      if (now - __lastAttachToggleAt < 120) return;
+      __lastAttachToggleAt = now;
       document.getElementById('emojiPopover')?.classList.add('hidden');
-      document.getElementById('attachPlusPopover')?.classList.toggle('hidden');
+      const pop = document.getElementById('attachPlusPopover');
+      if (pop) pop.classList.toggle('hidden');
     };
     window.closeAttachPopover = function() {
       document.getElementById('attachPlusPopover')?.classList.add('hidden');
@@ -7068,7 +7612,13 @@ window.__hgSeekVoice = function(e, msgId) {
     };
 
     window.openCodeSnippetModal = async function() {
-      const code = prompt('Вставьте фрагмент кода для отправки в чат:');
+      const code = await window.hgM3Prompt({
+        title: 'Вставить блок кода',
+        desc: 'Фрагмент будет отправлен с моноширинным форматированием',
+        placeholder: '// Вставьте код сюда...',
+        multiline: true,
+        confirmText: 'Отправить'
+      });
       if (!code || !code.trim() || !activeChatId || !currentUserId) return;
       const chat = chatsMap[activeChatId];
       const perm = canWriteToChat(chat);
@@ -7144,7 +7694,7 @@ window.__hgSeekVoice = function(e, msgId) {
 html,body{font-family:'Roboto Flex','Roboto',system-ui,sans-serif!important;background:var(--md-s)!important;color:var(--md-os);letter-spacing:0!important;-webkit-font-smoothing:antialiased}
 .font-display{font-family:'Roboto Flex',system-ui,sans-serif!important;letter-spacing:-.01em!important;font-weight:600!important}
 ::selection{background:var(--md-pc)!important;color:var(--md-opc)!important}
-*{clip-path:none!important}
+*{clip-path:none!important;background-image:none!important}
 .custom-scroll::-webkit-scrollbar{width:8px;height:8px}.custom-scroll::-webkit-scrollbar-thumb{background:var(--md-olv)!important;border-radius:99px;border:2px solid transparent;background-clip:content-box}
 /* surfaces */
 #app{background:var(--md-s)!important;color:var(--md-os)!important}
@@ -7153,7 +7703,7 @@ html,body{font-family:'Roboto Flex','Roboto',system-ui,sans-serif!important;back
 #chatArea,#activeChatContainer,#emptyChatState,#messagesContainer,#feedContainer,.chat-wallpaper-dark,.chat-wallpaper-light{background:var(--md-s)!important;background-image:none!important}
 #chatArea{border-radius:28px 0 0 28px;margin:0}
 @media(max-width:767px){#chatArea{border-radius:0}}
-[class*="bg-[#1a1917]"],[class*="bg-[#161513]"],[class*="bg-[#121110]"],[class*="bg-[#151412]"],[class*="bg-[#1e1f22]"],[class*="bg-[#18191c]"],[class*="bg-[#111214]"],[class*="bg-[#141517]"],[class*="bg-[#1e1c1a]"],.bg-white,[class*="bg-white/"]{background-color:var(--md-s1)!important}
+[class*="bg-[#1a1917]"]:not([style*="background-color"]),[class*="bg-[#161513]"]:not([style*="background-color"]),[class*="bg-[#121110]"]:not([style*="background-color"]),[class*="bg-[#151412]"]:not([style*="background-color"]),[class*="bg-[#1e1f22]"]:not([style*="background-color"]),[class*="bg-[#18191c]"]:not([style*="background-color"]),[class*="bg-[#111214]"]:not([style*="background-color"]),[class*="bg-[#141517]"]:not([style*="background-color"]),[class*="bg-[#1e1c1a]"]:not([style*="background-color"]),.bg-white:not([style*="background-color"]),[class*="bg-white/"]:not([style*="background-color"]){background-color:var(--md-s1)!important}
 [class*="bg-[#262421]"],[class*="bg-[#2b2d31]"],[class*="bg-[#2e2b28]"],[class*="bg-[#383a40]"],[class*="bg-[#313338]"],[class*="bg-[#232428]"],[class*="bg-[#211f1d]"],.bg-slate-100,.bg-slate-200{background-color:var(--md-s3)!important}
 [class*="hover:bg-"]:hover:not(.hg-accent-bg):not([class*="red"]):not([class*="sky"]){background-color:var(--md-s4)!important}
 header{background:var(--md-s)!important;border:0!important;backdrop-filter:none!important}
@@ -7204,6 +7754,7 @@ header button:hover{background:var(--md-s3)!important}
 .hg-bubble .hg-accent-text{color:var(--md-p)!important}.hg-bubble-out .hg-accent-text{color:var(--md-opc)!important}
 .hg-sig-sent{background-color:color-mix(in srgb,currentColor 50%,transparent)!important}.hg-sig-read{background-color:currentColor!important}
 #replyBanner,#mediaPreviewBar,#pinnedBanner,#inChatSearchBar{background:var(--md-s2)!important;border:0!important;border-radius:16px!important;margin:4px 12px!important}
+#voiceRecordingBar:not(.hidden){display:flex!important;align-items:center!important;background:var(--md-s3)!important;border-radius:28px!important}
 /* composer */
 #composerControls{padding:8px 12px 12px!important;background:transparent!important}
 #messageInput{background:var(--md-s3)!important;border-radius:28px!important;min-height:52px;padding:14px 20px!important;font-size:16px!important}
@@ -7317,29 +7868,6 @@ div:has(>#messageInput){background:var(--md-s3)!important;border:0!important;bor
 .m3sw.on{border-color:var(--md-os)!important;box-shadow:0 0 0 2px var(--md-s2) inset}
 .m3col{width:40px!important;height:40px;padding:0!important;border-radius:50%!important;overflow:hidden;cursor:pointer}
 
-/* --- android --- */
-html,body{height:100%;height:100dvh;overscroll-behavior:none}
-#app{height:100vh;height:100dvh}
-#leftSidebar>div:first-child{padding-top:max(10px,env(safe-area-inset-top))!important}
-#activeChatContainer>header,#feedContainer>header{height:auto!important;min-height:calc(68px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top)!important}
-#bottomProfileBar{padding-bottom:max(8px,env(safe-area-inset-bottom))!important}
-#composerControls{padding-bottom:max(12px,env(safe-area-inset-bottom))!important}
-#mainDrawer>div:first-child{padding-top:max(20px,env(safe-area-inset-top))!important;background:var(--md-s2)!important;color:var(--md-os)!important;border:0!important}
-#mainDrawer nav button{border-radius:999px!important;padding:12px 16px!important;min-height:48px}
-#mainDrawer nav button:hover{background:var(--md-s3)!important}
-[id$="Modal"],#authScreen,#pinLockScreen{padding-top:max(8px,env(safe-area-inset-top))!important;padding-bottom:max(8px,env(safe-area-inset-bottom))!important}
-#callOverlay{padding-top:env(safe-area-inset-top)!important;padding-bottom:env(safe-area-inset-bottom)!important}
-#androidAccountSwitcher{border:0!important;background:transparent!important}
-#androidAccountSwitcher>div{color:var(--md-p)!important;font-size:13px!important;font-weight:500!important;text-transform:none!important;letter-spacing:0!important;margin:0 4px 8px!important}
-#androidAccountSwitcher button{width:100%;display:flex!important;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px!important;margin-bottom:4px;border-radius:999px!important;border:0!important;background:var(--md-s3)!important;color:var(--md-os)!important;font-size:14px!important}
-#androidAccountSwitcher button span{color:inherit!important}
-#androidAccountSwitcher button[data-acc-id]:has(span:last-child:is([style*="a5b4fc"])){background:var(--md-sc)!important;color:var(--md-osc)!important}
-#androidAccountSwitcher #androidAddAccountBtn{background:transparent!important;border:1.5px dashed var(--md-ol)!important;color:var(--md-p)!important;justify-content:center}
-#leftSidebar{width:100%!important}
-@media(min-width:768px){#leftSidebar{width:340px!important}}
-button,[onclick]{touch-action:manipulation}
-#messagesContainer{-webkit-overflow-scrolling:touch}
-
 /* feed header on mobile */
 @media(max-width:767px){
 #feedContainer>header{flex-wrap:wrap!important;height:auto!important;min-height:0!important;row-gap:4px;padding:max(8px,env(safe-area-inset-top)) 12px 8px 4px!important}
@@ -7352,10 +7880,30 @@ button,[onclick]{touch-action:manipulation}
 #feedContainer>header>div:last-child button{flex:none;white-space:nowrap;height:36px!important;padding:0 16px!important;border-radius:10px!important;border:1px solid var(--md-ol)!important;background:transparent!important;color:var(--md-osv)!important;font-size:13px!important;font-weight:500}
 #feedContainer>header>div:last-child button.hg-accent-bg{background:var(--md-sc)!important;color:var(--md-osc)!important;border-color:transparent!important}
 }
+
+#chatArea{background:var(--md-s)!important;color:var(--md-os)}
+
+/* premium */
+.hg-prem-badge{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--md-p)!important;color:var(--md-op)!important;flex:none}
+.hg-pn{font-weight:600}
+.hg-pn-aurora{color:#7c4dff!important}.hg-pn-sunset{color:#ff5722!important}
+.hg-pn-ocean{color:#0288d1!important}.hg-pn-candy{color:#ab47bc!important}.hg-pn-gold{color:#d4a017!important}
+.hg-pn-em{margin-left:4px}
+.adm-prem-b{padding:4px 10px;border-radius:999px!important;font-size:11px;font-weight:600;background:var(--md-sc)!important;color:var(--md-osc)!important;border:0!important}.adm-prem-b.off{background:var(--md-ec)!important;color:var(--md-oec)!important}
+#pmModal{position:fixed;inset:0;z-index:420;background:color-mix(in srgb,#000 45%,transparent);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.pm-card{width:min(420px,100%);padding:24px;border-radius:28px;background:var(--md-s3);box-shadow:var(--md-sh3);color:var(--md-os);display:flex;flex-direction:column;gap:12px}
+.pm-hero{display:flex;align-items:center;gap:14px;padding:14px;border-radius:20px;background:var(--md-pc);color:var(--md-opc)}
+.pm-star{width:44px;height:44px;border-radius:14px;background:var(--md-p);color:var(--md-op);display:flex;align-items:center;justify-content:center}
+.pm-t{font-size:20px;font-weight:600}.pm-s{font-size:13px;opacity:.8}.pm-s.on{opacity:1;font-weight:600}
+.pm-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:14px}.pm-list li::before{content:'✓';margin-right:10px;color:var(--md-p);font-weight:700}
+.pm-h{font-size:13px;font-weight:500;color:var(--md-p);margin-top:6px}.pm-prev{padding:12px 16px;border-radius:16px;background:var(--md-s1);font-size:18px;font-weight:600}
+.pm-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pm-em{width:40px;height:40px;border-radius:12px!important;background:var(--md-s4)!important;font-size:20px}
+.pm-in{width:84px!important;height:40px;text-align:center}.pm-note{padding:14px;border-radius:16px;background:var(--md-s1);font-size:14px;color:var(--md-osv)}
+.m3col.lock{display:inline-flex;align-items:center;justify-content:center;background:var(--md-sc)!important;color:var(--md-osc)!important;font-size:18px}
 </style>
 
   <script id="dcAddon">(function(){
-const LS=localStorage,K='dc_accounts',S='hypergram_session_v1',P='dc_prefs';
+const LS=localStorage,K='dc_accounts',S='hyperchat_session_v1',P='dc_prefs';
 const J=(k,d)=>{try{return JSON.parse(LS.getItem(k))||d}catch(e){return d}};
 const prefs=Object.assign({theme:'',accent:'#6750a4',font:15,compact:false},J(P,{}));
 const $=s=>document.querySelector(s),el=(h)=>{const d=document.createElement('div');d.innerHTML=h.trim();return d.firstChild};
@@ -7389,18 +7937,33 @@ function switchTo(id){
   const s=J(S,{})||{};if(s.userId===id)return;
   const v=JSON.stringify({userId:id,loginAt:Date.now(),lastSeen:Date.now()});
   LS.setItem(S,v);try{sessionStorage.setItem(S,v)}catch(e){}
-  LS.setItem('hypergram_last_login_v1',id);location.reload();
+  LS.setItem('hyperchat_last_login_v1',id);location.reload();
 }
-function addAccount(){
-  if(J(K,[]).length>=3)return alert('Максимум 3 аккаунта');
-  if(!confirm('Откроется экран входа. Войдите во второй аккаунт — он появится в левой панели.'))return;
-  const u=uid();LS.setItem('dc_pending_add','1');
+async function addAccount(){
+  if(J(K,[]).length>=3){
+    if(window.hgM3Alert)return window.hgM3Alert({title:'Лимит аккаунтов',desc:'Можно добавить максимум 3 аккаунта для быстрого переключения.'});
+    return;
+  }
+  const ok = window.hgM3Confirm
+    ? await window.hgM3Confirm({title:'Добавить аккаунт',desc:'Откроется экран входа. Введите логин и пароль другого аккаунта — он сохранится в левой панели.',confirmText:'Продолжить'})
+    : true;
+  if(!ok)return;
+  track();
+  LS.setItem('dc_pending_add','1');
+  LS.removeItem('hyperchat_last_login_v1');
+  try{sessionStorage.removeItem('hyperchat_last_login_v1')}catch(e){}
   if(window.logout)window.logout();
-  const list=J(K,[]);if(!list.find(x=>x.userId===u))return;
+  const uInp=document.getElementById('authUsername');
+  const pInp=document.getElementById('authPassword');
+  if(uInp){uInp.value='';uInp.setAttribute('autocomplete','off');}
+  if(pInp){pInp.value='';pInp.setAttribute('autocomplete','new-password');}
 }
-function removeAccount(id){
-  if(id===uid())return alert('Нельзя убрать активный аккаунт — сначала переключитесь.');
-  LS.setItem(K,JSON.stringify(J(K,[]).filter(x=>x.userId!==id)));renderRail();
+async function removeAccount(id){
+  if(id===uid()){
+    if(window.hgM3Alert)return window.hgM3Alert({title:'Активный аккаунт',desc:'Нельзя убрать активный аккаунт — сначала переключитесь на другой.'});
+    return;
+  }
+  LS.setItem(K,JSON.stringify(J(K,[]).filter(x=>x.userId!==id)));renderRail(true);
 }
 let __lastRailSig='';
 function renderRail(force){
@@ -7414,7 +7977,7 @@ function renderRail(force){
   list.forEach(a=>{
     const b=el(`<button class="dcb ${a.userId===cur?'on':''}" title="${a.name} ${a.handle} (ПКМ — убрать)">${a.userId===cur?'<span class="dcpill"></span>':''}${avatarHtml(a)}</button>`);
     b.onclick=()=>switchTo(a.userId);
-    b.oncontextmenu=e=>{e.preventDefault();if(confirm('Убрать '+a.name+' из быстрого переключения?'))removeAccount(a.userId)};
+    b.oncontextmenu=async e=>{e.preventDefault();const ok=window.hgM3Confirm?await window.hgM3Confirm({title:'Убрать аккаунт?',desc:'Убрать '+a.name+' из списка быстрого переключения?',confirmText:'Убрать',danger:true}):true;if(ok)removeAccount(a.userId)};
     r.appendChild(b);
   });
   if(list.length<3){const b=el('<button class="dcb dcadd" title="Добавить аккаунт">'+svg('plus')+'</button>');b.onclick=addAccount;r.appendChild(b)}
@@ -7431,7 +7994,7 @@ function modal(html){
 function profileCard(){
   const n=($('#chatHeaderTitle')||{}).textContent||'',st=($('#chatHeaderStatus')||{}).textContent||'';
   const av=$('#chatHeaderAvatar'),u=uid(),bn=LS.getItem(bannerKey(u))||'';
-  const m=modal(`<div class="dcbanner" style="${bn.startsWith('data:')?`background-image:url(${bn})`:bn?`background:${bn}`:''}"></div>
+  const m=modal(`<div class="dcbanner relative overflow-hidden" style="${!bn.startsWith('data:') && bn ? `background-color:${bn} !important` : ''}">${bn.startsWith('data:') ? `<img src="${bn}" class="absolute inset-0 w-full h-full object-cover" />` : ''}</div>
   <div style="padding:0 20px 20px"><div style="width:84px;height:84px;margin-top:-42px;border:6px solid var(--dc-2);overflow:hidden;border-radius:50%" id="dcPAv"></div>
   <h2 style="font-size:20px;font-weight:800;margin-top:8px">${n}</h2><div style="color:var(--dc-m);font-size:13px">${st}</div>
   <div class="dcrow"><button class="dcbtn" id="dcMsg">Сообщение</button><button class="dcbtn g" id="dcCallBtn">Звонок</button></div></div>`);
@@ -7464,7 +8027,7 @@ function openDc(){
       else window.dbUpdate('hg_users',u,{bannerColor:v,bannerUrl:''}).catch(()=>{});
     }
     const p=m.querySelector('#dcBp');
-    p.style.cssText=v.startsWith('data:')?`background-image:url(${v});border-radius:8px`:`background:${v||prefs.accent};border-radius:8px`;
+    if(v.startsWith('data:')){p.style.cssText='position:relative;overflow:hidden;border-radius:12px;';p.innerHTML=`<img src="${v}" class="w-full h-full object-cover block" />`;}else{p.innerHTML='';p.style.cssText=`background-color:${v||prefs.accent}!important;border-radius:12px`;}
   };
   setB(LS.getItem(bannerKey(u))||'');
   cols.forEach(c=>{const s=el(`<div class="dcsw" style="background:${c}"></div>`);s.onclick=()=>setB(c);m.querySelector('#dcBc').appendChild(s)});
@@ -7486,7 +8049,7 @@ function init(){
   const mo=new MutationObserver(()=>{if(tm)return;tm=setTimeout(run,400)});
   mo.observe($('#app')||document.body,{attributes:true,attributeFilter:['class']});
   const nm=$('#bottomUserName');if(nm)mo.observe(nm,{childList:true,characterData:true,subtree:true});
-  setInterval(run,1500);
+  setInterval(run,4000);
 }
 document.readyState==='loading'?document.addEventListener('DOMContentLoaded',init):init();
 })();
@@ -7500,24 +8063,773 @@ const a=1.9779984951*l-2.428592205*m+.4505937099*s,B=.0259040371*l+.7827717662*m
 function T(h,C,t){const L=(t/100)**.85,H=h*Math.PI/180;for(;;C=Math.max(0,C-.004)){const a=C*Math.cos(H),b=C*Math.sin(H),l=(L+.3963377774*a+.2158037573*b)**3,m=(L-.1055613458*a-.0638541728*b)**3,s=(L-.0894841775*a-1.291485548*b)**3,
 x=[4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.707614701*s];
 if(C===0||x.every(v=>v>=-.002&&v<=1.002))return'#'+x.map(v=>Math.round(Math.min(1,Math.max(0,gam(v)))*255).toString(16).padStart(2,'0')).join('')}}
-function m3(){let p={};try{p=JSON.parse(LS.getItem('dc_prefs'))||{}}catch(e){}
+function m3(el,sh){const O=(el&&el.style)?el:R;sh=typeof sh==='string'?sh:'';let p={};try{p=JSON.parse(LS.getItem('dc_prefs'))||{}}catch(e){}
 const t=p.theme||'',light=t==='light'||(t==='auto'&&!mq.matches)||(t===''&&!R.classList.contains('dark')),
-sd=seed(/^#[0-9a-f]{6}$/i.test(p.accent||'')?p.accent:'#6750a4'),h=sd.h,C=Math.min(.2,Math.max(.12,sd.c)),
+sd=seed(/^#[0-9a-f]{6}$/i.test(sh||p.accent||'')?(sh||p.accent):'#6750a4'),h=sd.h,C=Math.min(.2,Math.max(.12,sd.c)),
 P=x=>T(h,C,x),S=x=>T(h,.045,x),Tr=x=>T(h+60,.07,x),N=x=>T(h,t==='ash'?0:.012,x),V=x=>T(h,t==='ash'?0:.02,x),E=x=>T(27,.16,x);
 const d=t==='onyx'?[0,0,5,9,14,19]:[6,4,10,12,17,22],v={};
 if(light)Object.assign(v,{p:P(40),op:'#fff',pc:P(90),opc:P(10),sc:S(90),osc:S(10),s:N(98),s0:N(100),s1:N(96),s2:N(94),s3:N(92),s4:N(90),os:N(10),osv:V(30),ol:V(50),olv:V(80),er:E(40),ec:E(90),oec:E(10),is:N(95),ios:N(20)});
 else Object.assign(v,{p:P(80),op:P(20),pc:P(30),opc:P(90),sc:S(30),osc:S(90),s:N(d[0]),s0:N(d[1]),s1:N(d[2]),s2:N(d[3]),s3:N(d[4]),s4:N(d[5]),os:N(90),osv:V(80),ol:V(60),olv:V(30),er:E(80),ec:E(30),oec:E(90),is:N(90),ios:N(20)});
-for(const k in v)R.style.setProperty('--md-'+k,v[k]);
-R.style.setProperty('--hg-accent',v.p);R.style.setProperty('--hg-accent-hover',v.p);R.style.setProperty('--hg-accent-soft',v.sc);
+for(const k in v)O.style.setProperty('--md-'+k,v[k]);
+O.style.setProperty('--hg-accent',v.p);O.style.setProperty('--hg-accent-hover',v.p);O.style.setProperty('--hg-accent-soft',v.sc);
+if(O!==R)return;
 R.style.colorScheme=light?'light':'dark';R.style.background=v.s;
-let mc=document.querySelector('meta[name=theme-color]');if(!mc){mc=document.createElement('meta');mc.name='theme-color';document.head.appendChild(mc)}mc.content=v.s1;try{const P=window.Capacitor&&Capacitor.Plugins;if(P&&P.StatusBar){P.StatusBar.setBackgroundColor({color:v.s});P.StatusBar.setStyle({style:light?'LIGHT':'DARK'})}}catch(e){}}
+let mc=document.querySelector('meta[name=theme-color]');if(!mc){mc=document.createElement('meta');mc.name='theme-color';document.head.appendChild(mc)}mc.content=v.s1}
 Storage.prototype.setItem=function(k,v){set.call(this,k,v);if(k==='dc_prefs')m3()};
 mq.addEventListener&&mq.addEventListener('change',m3);
 new MutationObserver(m3).observe(R,{attributes:true,attributeFilter:['class']});
-m3();document.addEventListener('DOMContentLoaded',m3);})();</script>
+let __lastM3Sig='';
+const __origM3=m3;
+function m3Stable(el,sh){
+  let p={};try{p=JSON.parse(LS.getItem('dc_prefs'))||{}}catch(e){}
+  const sig=(el?el.id||'el':'root')+'|'+(typeof sh==='string'?sh:'')+'|'+(p.theme||'')+'|'+(p.accent||'')+'|'+document.documentElement.className;
+  if(!el && sig===__lastM3Sig)return;
+  if(!el)__lastM3Sig=sig;
+  return __origM3(el,sh);
+}
+window.__m3=m3Stable;m3Stable();})();</script>
 <script id="m3Set">(function(){const g=()=>{try{return JSON.parse(localStorage.getItem('dc_prefs'))||{}}catch(e){return{}}},w=p=>localStorage.setItem('dc_prefs',JSON.stringify(p));
 window.m3Set=function(k,v){const p=g();p[k]=v;w(p);if(k==='theme'&&window.setSetting)window.setSetting('theme',v==='light'?'light':'dark');if(window.openSettingsModal)window.openSettingsModal('appearance')};
 window.m3Font=function(v){const p=g();p.font=+v;w(p);document.documentElement.style.setProperty('--hg-msg-font',v+'px');const e=document.getElementById('m3fv');if(e)e.textContent=v}})();</script>
+<script id="softDelivery">(function(){
+const MOODS={free:['На связи','#4ade80'],calm:['Спокойно','#60a5fa'],busy:['Занят','#f87171'],focus:['В фокусе','#fbbf24'],rest:['Отдыхаю','#c084fc']};
+const $=id=>document.getElementById(id),H=()=>window.__hg;
+const tzNow=tz=>{try{const p=new Intl.DateTimeFormat('ru-RU',{timeZone:tz,hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());const g=t=>+p.find(x=>x.type===t).value%24;return{h:g('hour'),m:g('minute'),txt:String(g('hour')).padStart(2,'0')+':'+String(g('minute')).padStart(2,'0')}}catch(e){return null}};
+const night=tz=>{const n=tz&&tzNow(tz);return !!n&&(n.h>=23||n.h<7)};
+function next8(tz){let t=Math.ceil(Date.now()/300000)*300000;for(let i=0;i<400;i++,t+=300000){const p=new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date(t));const h=+p.find(x=>x.type==='hour').value%24,m=+p.find(x=>x.type==='minute').value;if(h===8&&m===0)return t}return Date.now()+36e5}
+/* send gate */
+function sheet(peer,go){const old=$('nightSheet');if(old)old.remove();const el=document.createElement('div');el.id='nightSheet';
+ const name=(peer.displayName||'Собеседник').replace(/[<>&]/g,''),n=tzNow(peer.tz);
+ el.innerHTML=`<div class="ns-card"><div class="ns-t">У ${name} сейчас ${n.txt}</div><div class="ns-s">Похоже, ночь. Как доставить сообщение?</div><button class="ns-b f" data-m="at8">Доставить в 08:00</button><button class="ns-b t" data-m="quiet">Доставить тихо</button><button class="ns-b o" data-m="now">Отправить как обычно</button></div>`;
+ document.body.appendChild(el);
+ el.onclick=e=>{const b=e.target.closest('[data-m]');if(!b&&e.target!==el)return;el.remove();if(!b)return;const m=b.dataset.m;
+  if(m==='quiet')window.__sendMode={quiet:true};
+  if(m==='at8')window.__sendMode={quiet:true,deliverAt:next8(peer.tz)};
+  go()}}
+let orig=null,bypass=false;
+function wrap(){if(!window.sendMessage||window.sendMessage.__w)return;orig=window.sendMessage;
+ const w=function(){const inp=$('messageInput');const peer=H()&&H().peer();
+  if(!bypass&&peer&&peer.tz&&inp&&inp.value.trim()&&night(peer.tz)){sheet(peer,()=>{bypass=true;try{orig.apply(window,[])}finally{bypass=false}});return}
+  return orig.apply(this,arguments)};w.__w=1;window.sendMessage=w}
+/* own timezone sync only */
+let tzSent=false;
+function mine(){const u=H()&&H().user();if(!u)return;const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;if(!tzSent&&u.tz!==tz){tzSent=true;H().setTz(tz)}}
+setInterval(()=>{wrap();mine()},4000);})();</script>
+<script id="premiumUi">(function(){
+const NAME_COLORS = [
+  ['', 'Обычный'],
+  ['#8b5cf6', 'Фиолетовый'],
+  ['#ec4899', 'Малиновый'],
+  ['#f59e0b', 'Золотой'],
+  ['#10b981', 'Изумрудный'],
+  ['#38bdf8', 'Небесный'],
+  ['#f43f5e', 'Рубиновый']
+];
+const EM = ['✦','👑','💎','🚀','🔥','⚡','🌙','🛡️'];
+const $ = id => document.getElementById(id), H = () => window.__hg;
+const esc = t => String(t || '').replace(/[<>&"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+
+window.openPremium = function() {
+  const old = $('pmModal');
+  if (old) old.remove();
+  const u = (H() && H().user()) || {};
+  const b = u.badges || {};
+  const on = (H() && H().isPremium()) || ['hyperchat', 'hypergram', 'danya'].includes(u.id) || u.role === 'admin';
+  const st = u.premiumStyle || {};
+
+  let nameColor = st.nameColor || '';
+  let grad = st.grad || '';
+  let emoji = st.emoji || '';
+  let cardTheme = st.cardTheme || 'default';
+  let avatarRing = st.avatarRing || 'none';
+  let profileBadgeText = st.profileBadgeText || '';
+  let bannerPreset = st.bannerPreset || 'none';
+
+  const status = on
+    ? (b.premiumUntil ? 'Активен до ' + new Date(b.premiumUntil).toLocaleDateString('ru-RU') : 'Активен навсегда')
+    : 'Не активен';
+
+  const themes = window.PREMIUM_CARD_THEMES || {};
+  const rings = window.PREMIUM_AVATAR_RINGS || {};
+  const bPresets = window.PREMIUM_BANNER_PRESETS || {};
+
+  const el = document.createElement('div');
+  el.id = 'pmModal';
+  el.innerHTML = `
+    <div class="pm-card" style="width:min(480px, 100%); max-height:90vh; overflow-y:auto;">
+      <div class="pm-hero">
+        <div class="pm-star">
+          <svg class="w-6 h-6" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.5L9.75 6.25L14.5 8L9.75 9.75L8 14.5L6.25 9.75L1.5 8L6.25 6.25L8 1.5Z"/></svg>
+        </div>
+        <div style="flex:1;min-width:0">
+          <div class="pm-t">Hyperchat Premium</div>
+          <div class="pm-s ${on ? 'on' : ''}">${status}</div>
+        </div>
+        <button type="button" id="pmTopX" style="width:32px;height:32px;border-radius:999px;background:rgba(255,255,255,0.12);color:inherit;font-weight:700;cursor:pointer">✕</button>
+      </div>
+
+      <ul class="pm-list">
+        <li><b>Особый дизайн профиля:</b> эксклюзивные темы карточки (Обсидиан, Изумруд, Рубин, Золото)</li>
+        <li><b>Рамка вокруг аватара</b> в профиле, чатах и списке диалогов</li>
+        <li><b>Геометрические узоры баннера</b> и свой VIP-бейдж в карточке</li>
+        <li><b>Цветное имя и эмодзи-статус</b> после ника</li>
+        <li><b>Свой цвет</b> для каждого чата и всей темы приложения</li>
+      </ul>
+
+      <div class="pm-h">Предпросмотр карточки профиля</div>
+      <div id="pmLiveCard" style="border-radius:20px; overflow:hidden; border:1.5px solid #2b2d31; background:#1e1f22;"></div>
+
+      <div class="pm-h">1. Тема карточки профиля</div>
+      <div class="pm-row">
+        ${Object.entries(themes).map(([k, th]) => `<button type="button" class="m3chip" data-theme="${k}">${th.label}</button>`).join('')}
+      </div>
+
+      <div class="pm-h">2. Рамка аватара</div>
+      <div class="pm-row">
+        ${Object.entries(rings).map(([k, rg]) => `<button type="button" class="m3chip" data-ring="${k}">${rg.label}</button>`).join('')}
+      </div>
+
+      <div class="pm-h">3. Узор баннера (если не стоит своё фото)</div>
+      <div class="pm-row">
+        ${Object.entries(bPresets).map(([k, bp]) => `<button type="button" class="m3chip" data-bpreset="${k}">${bp.label}</button>`).join('')}
+      </div>
+
+      <div class="pm-h">4. VIP-бейдж в профиле</div>
+      <div class="pm-row">
+        <input id="pmBadgeTxt" class="pm-in" style="width:100% !important; text-align:left; padding:0 14px;" maxlength="24" placeholder="Например: VIP, FOUNDER, PRO..." value="${esc(profileBadgeText)}">
+      </div>
+
+      <div class="pm-h">5. Цвет имени и эмодзи</div>
+      <div class="pm-row">
+        ${NAME_COLORS.map(([hex, lbl]) => `<button type="button" class="m3chip" data-ncol="${hex}">${lbl}</button>`).join('')}
+        <input type="color" id="pmCustomCol" value="${/^#[0-9a-fA-F]{6}$/.test(nameColor) ? nameColor : '#8b5cf6'}" title="Свой цвет имени" style="width:40px;height:36px;border-radius:10px;padding:2px;cursor:pointer">
+      </div>
+      <div class="pm-row">
+        ${EM.map(e => `<button type="button" class="pm-em" data-e="${e}">${e}</button>`).join('')}
+        <input id="pmEmoji" class="pm-in" maxlength="4" placeholder="свой" value="${esc(emoji)}">
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <button type="button" id="pmSaveBtn" style="flex:1; padding:12px 16px; border-radius:14px; background:var(--hg-accent, #e2461f); color:#ffffff; font-weight:700; font-size:14px; border:none; cursor:pointer;">Сохранить</button>
+        <button type="button" id="pmClose" style="padding:12px 16px; border-radius:14px; background:#2b2d31; color:#e6e0e9; font-weight:600; font-size:14px; border:1px solid rgba(255,255,255,0.12); cursor:pointer;">Закрыть</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(el);
+
+  const renderPreview = () => {
+    const box = $('pmLiveCard');
+    if (!box) return;
+    const th = themes[cardTheme] || themes.default || { cardBg: '#1e1f22', border: '#2b2d31', bannerBg: '#4f46e5', badgeBg: 'rgba(99,102,241,0.2)', badgeText: '#a5b4fc' };
+    const rg = (rings[avatarRing] || rings.none || { css: '' }).css;
+    const previewUser = Object.assign({}, u, {
+      premiumStyle: { grad, nameColor, emoji, cardTheme, avatarRing, profileBadgeText, bannerPreset }
+    });
+    const bnHtml = window.renderUserBannerBoxHtml
+      ? window.renderUserBannerBoxHtml(previewUser, 'h-20')
+      : `<div class="h-20 w-full" style="background-color:${th.bannerBg}"></div>`;
+    const nameStyled = nameColor
+      ? `<span style="color:${nameColor};font-weight:700">${esc(u.displayName || 'Имя')}</span>`
+      : (grad ? `<span class="hg-pn hg-pn-${grad}">${esc(u.displayName || 'Имя')}</span>` : `<span style="font-weight:700">${esc(u.displayName || 'Имя')}</span>`);
+    const initials = esc(u.initials || 'HG');
+    const avInner = (u.avatarUrl && /^(data:image\/|https?:\/\/)/i.test(u.avatarUrl))
+      ? `<img src="${esc(u.avatarUrl)}" class="w-full h-full object-cover" />`
+      : initials;
+
+    box.style.backgroundColor = th.cardBg;
+    box.style.borderColor = th.border;
+    box.innerHTML = `
+      ${bnHtml}
+      <div style="padding:0 14px 14px; position:relative;">
+        <div style="width:52px;height:52px;border-radius:999px;margin-top:-26px;background:#4f46e5;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;overflow:hidden;border:3px solid ${th.cardBg};${rg}">${avInner}</div>
+        <div style="margin-top:6px;font-size:15px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#fff;">
+          ${nameStyled}
+          ${emoji ? `<span>${esc(emoji)}</span>` : ''}
+          <span class="hg-prem-badge">✦</span>
+        </div>
+        <div style="font-size:11px;color:#949ba4;">${esc(u.username || '@user')}</div>
+        ${profileBadgeText ? `<div style="margin-top:6px;"><span style="display:inline-block;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:700;background:${th.badgeBg};color:${th.badgeText};">✦ ${esc(profileBadgeText)}</span></div>` : ''}
+      </div>
+    `;
+
+    el.querySelectorAll('[data-theme]').forEach(x => x.classList.toggle('on', x.dataset.theme === cardTheme));
+    el.querySelectorAll('[data-ring]').forEach(x => x.classList.toggle('on', x.dataset.ring === avatarRing));
+    el.querySelectorAll('[data-bpreset]').forEach(x => x.classList.toggle('on', x.dataset.bpreset === bannerPreset));
+    el.querySelectorAll('[data-ncol]').forEach(x => x.classList.toggle('on', x.dataset.ncol === nameColor));
+    el.querySelectorAll('[data-e]').forEach(x => x.classList.toggle('on', x.dataset.e === emoji));
+  };
+  renderPreview();
+
+  window.__pmSaveNow = async function() {
+    const saveBtn = $('pmSaveBtn');
+    if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Сохранение...'; }
+    const curBadgeTxt = $('pmBadgeTxt') ? $('pmBadgeTxt').value : profileBadgeText;
+    const curEmojiTxt = $('pmEmoji') ? $('pmEmoji').value.trim() : emoji;
+    const payload = { grad, nameColor, emoji: curEmojiTxt, cardTheme, avatarRing, profileBadgeText: curBadgeTxt, bannerPreset };
+    const curU = (H() && H().user()) || u;
+    if (curU && curU.id) {
+      curU.premiumStyle = payload;
+      try { localStorage.setItem('hg_prem_style_' + curU.id, JSON.stringify(payload)); } catch (e) {}
+      if (typeof window.dbUpdate === 'function') {
+        try { await window.dbUpdate('hg_users', curU.id, { premiumStyle: payload }); } catch (e) {}
+      }
+    }
+    if (H() && H().saveStyle) {
+      try { await H().saveStyle(payload); } catch (e) {}
+    }
+    if (window.showToast) window.showToast('Настройки Premium сохранены!', 'success');
+    el.remove();
+  };
+
+  el.onclick = async e => {
+    if (e.target === el || e.target.closest('#pmClose') || e.target.closest('#pmTopX')) return el.remove();
+    const thBtn = e.target.closest('[data-theme]');
+    if (thBtn) { cardTheme = thBtn.dataset.theme; renderPreview(); return; }
+    const rgBtn = e.target.closest('[data-ring]');
+    if (rgBtn) { avatarRing = rgBtn.dataset.ring; renderPreview(); return; }
+    const bpBtn = e.target.closest('[data-bpreset]');
+    if (bpBtn) { bannerPreset = bpBtn.dataset.bpreset; renderPreview(); return; }
+    const ncBtn = e.target.closest('[data-ncol]');
+    if (ncBtn) { nameColor = ncBtn.dataset.ncol; grad = ''; renderPreview(); return; }
+    const emBtn = e.target.closest('[data-e]');
+    if (emBtn) { emoji = emBtn.dataset.e; if ($('pmEmoji')) $('pmEmoji').value = emoji; renderPreview(); return; }
+    if (e.target.closest('#pmSaveBtn')) {
+      await window.__pmSaveNow();
+    }
+  };
+  const inpEm = $('pmEmoji');
+  if (inpEm) inpEm.oninput = () => { emoji = inpEm.value.trim(); renderPreview(); };
+  const inpBadge = $('pmBadgeTxt');
+  if (inpBadge) inpBadge.oninput = () => { profileBadgeText = inpBadge.value.slice(0, 24); renderPreview(); };
+  const inpCol = $('pmCustomCol');
+  if (inpCol) inpCol.oninput = () => { nameColor = inpCol.value; grad = ''; renderPreview(); };
+};
+
+function drawer() {
+  const nav = document.querySelector('#mainDrawer nav');
+  if (!nav || $('drawerPremium')) return;
+  const f = nav.querySelector('button');
+  if (!f) return;
+  const b = document.createElement('button');
+  b.id = 'drawerPremium';
+  b.type = 'button';
+  b.className = f.className.replace('hidden', '');
+  b.innerHTML = '<span class="inline-flex items-center justify-center w-5"><svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.5L9.75 6.25L14.5 8L9.75 9.75L8 14.5L6.25 9.75L1.5 8L6.25 6.25L8 1.5Z"/></svg></span><span>Premium</span>';
+  b.onclick = () => {
+    if (window.closeDrawer) window.closeDrawer();
+    window.openPremium();
+  };
+  nav.insertBefore(b, nav.firstChild);
+}
+setInterval(drawer, 1500);
+})();</script>
+
+<style id="hgWebExpressiveAnim">
+  @keyframes hgBackdropFade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes hgModalSpring {
+    0%   { opacity: 0; transform: translateY(18px) scale(0.93); }
+    70%  { opacity: 1; transform: translateY(-2px) scale(1.006); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes hgMenuPop {
+    0%   { opacity: 0; transform: scale(0.86) translateY(8px); }
+    70%  { opacity: 1; transform: scale(1.02) translateY(-1px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  @keyframes hgDrawerSlideIn {
+    from { opacity: 0.4; transform: translateX(-100%); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes hgRightPanelSlideIn {
+    from { opacity: 0; transform: translateX(36px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes hgRippleSpread {
+    0%   { transform: translate(-50%, -50%) scale(0); opacity: 0.42; }
+    100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+  }
+  @keyframes hgTabSwitch {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 1. Every modal & dialog backdrop + spring card entrance */
+  body:not(.hg-no-anim) #settingsModal:not(.hidden),
+  body:not(.hg-no-anim) #adminModal:not(.hidden),
+  body:not(.hg-no-anim) #createChatModal:not(.hidden),
+  body:not(.hg-no-anim) #forwardModal:not(.hidden),
+  body:not(.hg-no-anim) #pollModal:not(.hidden),
+  body:not(.hg-no-anim) #confirmChatModal:not(.hidden),
+  body:not(.hg-no-anim) #mediaLightbox:not(.hidden),
+  body:not(.hg-no-anim) #callOverlay:not(.hidden),
+  body:not(.hg-no-anim) #pinLockScreen:not(.hidden),
+  body:not(.hg-no-anim) #drawerOverlay:not(.hidden),
+  body:not(.hg-no-anim) #pmModal,
+  body:not(.hg-no-anim) #nightSheet,
+  body:not(.hg-no-anim) .dcm {
+    animation: hgBackdropFade 0.2s cubic-bezier(0.2, 0, 0, 1) both !important;
+  }
+
+  body:not(.hg-no-anim) #settingsModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #adminModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #createChatModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #forwardModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #pollModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #confirmChatModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #mediaLightbox:not(.hidden) > div,
+  body:not(.hg-no-anim) #pinLockScreen:not(.hidden) > div,
+  body:not(.hg-no-anim) #pmModal > .pm-card,
+  body:not(.hg-no-anim) #nightSheet > .ns-card,
+  body:not(.hg-no-anim) .dcm > .dcc {
+    animation: hgModalSpring 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) both !important;
+  }
+
+  /* 2. Side Drawer & Right Profile/Info Panel slide animations */
+  body:not(.hg-no-anim) #mainDrawer:not(.-translate-x-full) {
+    animation: hgDrawerSlideIn 0.28s cubic-bezier(0.2, 0, 0, 1) both !important;
+  }
+  body:not(.hg-no-anim) #rightInfoPanel:not(.hidden) {
+    animation: hgRightPanelSlideIn 0.26s cubic-bezier(0.2, 0, 0, 1) both !important;
+  }
+
+  /* 3. Every dropdown, popover & context menu opening */
+  
+  body:not(.hg-no-anim) #emojiPopover:not(.hidden) {
+    transform-origin: bottom right;
+  }
+
+  /* 4. Interactive click & hover micro-animations on ALL buttons, rows, tabs and cards */
+  body:not(.hg-no-anim) button,
+  body:not(.hg-no-anim) [role="button"],
+  body:not(.hg-no-anim) .hg-chat-row,
+  body:not(.hg-no-anim) .cm-item,
+  body:not(.hg-no-anim) .dcb,
+  body:not(.hg-no-anim) .m3chip,
+  body:not(.hg-no-anim) .m3sw {
+    position: relative;
+    overflow: hidden;
+    transition:
+      transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+      background-color 0.18s cubic-bezier(0.2, 0, 0, 1),
+      box-shadow 0.2s cubic-bezier(0.2, 0, 0, 1),
+      border-radius 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+      filter 0.18s ease !important;
+  }
+
+  body:not(.hg-no-anim) button:hover:not(:disabled),
+  body:not(.hg-no-anim) .dcb:hover,
+  body:not(.hg-no-anim) .m3chip:hover,
+  body:not(.hg-no-anim) .m3sw:hover {
+    transform: translateY(-1px);
+  }
+
+  body:not(.hg-no-anim) button:active:not(:disabled),
+  body:not(.hg-no-anim) [role="button"]:active,
+  body:not(.hg-no-anim) .hg-chat-row:active,
+  body:not(.hg-no-anim) .cm-item:active,
+  body:not(.hg-no-anim) .dcb:active,
+  body:not(.hg-no-anim) .m3chip:active,
+  body:not(.hg-no-anim) .m3sw:active {
+    transform: scale(0.93) !important;
+  }
+
+
+  /* Material 3 Ripple wave inside clicked elements */
+  .hg-ripple-wave {
+    position: absolute;
+    border-radius: 50%;
+    background: currentColor;
+    pointer-events: none;
+    animation: hgRippleSpread 0.55s cubic-bezier(0.2, 0, 0, 1) forwards;
+    z-index: 5;
+  }
+
+  /* Smooth content fade when switching tabs or chats */
+  body:not(.hg-no-anim) #settingsBody > *,
+  body:not(.hg-no-anim) #adminModalBody > *,
+  body:not(.hg-no-anim) #createChatBody > *,
+  body:not(.hg-no-anim) #rightInfoContent > * {
+    animation: hgTabSwitch 0.22s cubic-bezier(0.2, 0, 0, 1) both;
+  }
+</style>
+<script id="hgWebRippleEngine">
+(function () {
+  function spawnRipple(target, clientX, clientY) {
+    if (!target || document.body.classList.contains('hg-no-anim')) return;
+    const rect = target.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const size = Math.max(rect.width, rect.height) * 2.1;
+    const x = (typeof clientX === 'number' && clientX > 0) ? (clientX - rect.left) : rect.width / 2;
+    const y = (typeof clientY === 'number' && clientY > 0) ? (clientY - rect.top) : rect.height / 2;
+    const wave = document.createElement('span');
+    wave.className = 'hg-ripple-wave';
+    wave.style.width = size + 'px';
+    wave.style.height = size + 'px';
+    wave.style.left = x + 'px';
+    wave.style.top = y + 'px';
+    target.appendChild(wave);
+    setTimeout(function () { wave.remove(); }, 580);
+  }
+
+  document.addEventListener('pointerdown', function (e) {
+    const el = e.target.closest('button, [role="button"], .hg-chat-row, .cm-item, .dcb, .m3chip, .m3sw, .hg-tg-wave');
+    if (!el || el.disabled) return;
+    // Avoid breaking overflow:visible containers
+    const id = el.id || '';
+    if (id.endsWith('Popover') || id.endsWith('Menu') || id === 'moodPop' || id === 'chatColorPop') return;
+    spawnRipple(el, e.clientX, e.clientY);
+  }, { passive: true });
+})();
+</script>
+
+
+  <!-- КОНТЕКСТНЫЕ МЕНЮ (ПОДНЯТЫ НАД ВСЕМИ СЛОЯМИ) -->
+  <div id="chatContextMenu" class="hidden fixed z-[9999] w-60 rounded-3xl p-2 shadow-2xl">
+    <div id="chatCtxTitle" class="px-3.5 py-2 text-[11px] font-semibold truncate border-b mb-1"></div>
+    <button type="button" onclick="ctxChatDelete()" class="hg-ctx-item hg-ctx-danger">
+      <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+      <span>Удалить чат</span>
+    </button>
+  </div>
+
+  <div id="msgContextMenu" class="hidden fixed z-[9999] w-60 rounded-3xl p-2 shadow-2xl">
+    <div class="hg-ctx-reacts">
+      <button type="button" onclick="ctxReact('❤️')" class="hg-ctx-react-btn">❤️</button>
+      <button type="button" onclick="ctxReact('🔥')" class="hg-ctx-react-btn">🔥</button>
+      <button type="button" onclick="ctxReact('👍')" class="hg-ctx-react-btn">👍</button>
+      <button type="button" onclick="ctxReact('😂')" class="hg-ctx-react-btn">😂</button>
+      <button type="button" onclick="ctxReact('⚡')" class="hg-ctx-react-btn">⚡</button>
+    </div>
+    <div class="hg-ctx-sep"></div>
+    <button type="button" onclick="ctxReply()" class="hg-ctx-item">
+      <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
+      <span>Ответить</span>
+    </button>
+    <button type="button" id="ctxBtnEdit" onclick="ctxEdit()" class="hidden hg-ctx-item">
+      <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+      <span>Редактировать</span>
+    </button>
+    <button type="button" onclick="ctxForward()" class="hg-ctx-item">
+      <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+      <span>Переслать</span>
+    </button>
+    <button type="button" onclick="ctxCopy()" class="hg-ctx-item">
+      <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+      <span>Копировать текст</span>
+    </button>
+    <button type="button" id="ctxBtnPin" onclick="ctxTogglePin()" class="hidden hg-ctx-item">
+      <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+      <span id="ctxBtnPinLabel">Закрепить</span>
+    </button>
+    <div class="hg-ctx-sep"></div>
+    <button type="button" id="ctxBtnDelete" onclick="ctxDelete()" class="hg-ctx-item hg-ctx-danger">
+      <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+      <span>Удалить</span>
+    </button>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО GOOGLE MATERIAL 3 ДЛЯ ВВОДА / ПОДТВЕРЖДЕНИЯ (ВМЕСТО БРАУЗЕРНЫХ PROMPT/CONFIRM/ALERT) -->
+  <div id="hgM3Dialog" onclick="closeHgM3Dialog(null)" class="hidden fixed inset-0 z-[10000] flex items-center justify-center p-4" style="background:rgba(0,0,0,0.52)">
+    <div onclick="event.stopPropagation()" class="hg-m3-dialog-card w-full max-w-md p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <h3 id="hgM3DialogTitle" class="text-lg font-semibold leading-snug">Заголовок</h3>
+          <p id="hgM3DialogDesc" class="hidden text-xs mt-1 leading-relaxed"></p>
+        </div>
+        <button type="button" onclick="closeHgM3Dialog(null)" class="w-8 h-8 rounded-full flex items-center justify-center text-xs opacity-75 hover:opacity-100">✕</button>
+      </div>
+      <div id="hgM3DialogInputWrap" class="hidden">
+        <textarea id="hgM3DialogTextarea" rows="5" class="w-full p-3.5 text-sm font-mono resize-y focus:outline-none"></textarea>
+        <input id="hgM3DialogInput" type="text" class="hidden w-full px-3.5 py-2.5 text-sm focus:outline-none" />
+      </div>
+      <div id="hgM3DialogActions" class="flex items-center justify-end gap-2 pt-1"></div>
+    </div>
+  </div>
+
+
+<style id="hgCtxAndM3DialogCss">
+  /* Redesigned Google Material 3 Context Menu — always above all chats & panels */
+  #msgContextMenu, #chatContextMenu {
+    position: fixed !important;
+    z-index: 99999 !important;
+    pointer-events: auto !important;
+    background: var(--md-s2, #211f26) !important;
+    color: var(--md-os, #e6e0e9) !important;
+    border: 1px solid var(--md-olv, #49454f) !important;
+    border-radius: 24px !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55) !important;
+    padding: 8px !important;
+    min-width: 224px !important;
+    overflow: visible !important;
+  }
+  #msgContextMenu.hidden, #chatContextMenu.hidden {
+    display: none !important;
+  }
+  #chatCtxTitle {
+    color: var(--md-osv, #cac4d0) !important;
+    border-color: var(--md-olv, #49454f) !important;
+  }
+  .hg-ctx-reacts {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 16px;
+    background: var(--md-s3, #2b2930);
+  }
+  .hg-ctx-react-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50% !important;
+    border: 0 !important;
+    background: transparent !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 18px !important;
+    cursor: pointer !important;
+    transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease !important;
+  }
+  .hg-ctx-react-btn:hover {
+    background: var(--md-s4, #36343b) !important;
+    transform: scale(1.16) !important;
+  }
+  .hg-ctx-sep {
+    height: 1px;
+    margin: 6px 4px;
+    background: var(--md-olv, #49454f);
+    opacity: 0.65;
+  }
+  .hg-ctx-item {
+    width: 100%;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 10px 12px !important;
+    border-radius: 14px !important;
+    border: 0 !important;
+    background: transparent !important;
+    color: var(--md-os, #e6e0e9) !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    text-align: left !important;
+    cursor: pointer !important;
+    transition: background-color 0.15s ease !important;
+  }
+  .hg-ctx-item:hover {
+    background: var(--md-s3, #2b2930) !important;
+  }
+  .hg-ctx-item.hg-ctx-danger {
+    color: var(--md-er, #f2b8b5) !important;
+  }
+  .hg-ctx-item.hg-ctx-danger:hover {
+    background: color-mix(in srgb, var(--md-ec, #8c1d18) 45%, transparent) !important;
+  }
+
+  /* Google Material 3 Modal Dialog (replaces browser prompt/confirm/alert) */
+  #hgM3Dialog {
+    z-index: 100000 !important;
+    pointer-events: auto !important;
+  }
+  .hg-m3-dialog-card {
+    background: var(--md-s2, #211f26) !important;
+    color: var(--md-os, #e6e0e9) !important;
+    border: 1px solid var(--md-olv, #49454f) !important;
+    border-radius: 28px !important;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6) !important;
+    animation: hgPopoverIn 0.18s cubic-bezier(0.2, 0, 0, 1) both;
+  }
+  #hgM3DialogDesc {
+    color: var(--md-osv, #cac4d0) !important;
+  }
+  #hgM3DialogTextarea, #hgM3DialogInput {
+    background: var(--md-s3, #2b2930) !important;
+    color: var(--md-os, #e6e0e9) !important;
+    border: 1px solid var(--md-olv, #49454f) !important;
+    border-radius: 16px !important;
+  }
+  .hg-m3-btn-text {
+    padding: 9px 18px !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    color: var(--md-p, #d0bcff) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+  }
+  .hg-m3-btn-text:hover {
+    background: var(--md-s3, #2b2930) !important;
+  }
+  .hg-m3-btn-fill {
+    padding: 9px 20px !important;
+    border-radius: 999px !important;
+    background: var(--md-p, #d0bcff) !important;
+    color: var(--md-op, #381e72) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+  }
+  .hg-m3-btn-danger {
+    padding: 9px 20px !important;
+    border-radius: 999px !important;
+    background: var(--md-ec, #8c1d18) !important;
+    color: var(--md-oec, #f9dedc) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+  }
+</style>
+<script id="hgM3DialogEngine">
+(function () {
+  let resolver = null;
+  let mode = 'alert';
+
+  window.closeHgM3Dialog = function (result) {
+    const modal = document.getElementById('hgM3Dialog');
+    if (modal) modal.classList.add('hidden');
+    if (resolver) {
+      const fn = resolver;
+      resolver = null;
+      fn(result);
+    }
+  };
+
+  function openDialog(opts) {
+    return new Promise((resolve) => {
+      if (resolver) { try { resolver(null); } catch (e) {} }
+      resolver = resolve;
+      mode = opts.mode || 'alert';
+
+      const modal = document.getElementById('hgM3Dialog');
+      const titleEl = document.getElementById('hgM3DialogTitle');
+      const descEl = document.getElementById('hgM3DialogDesc');
+      const wrapEl = document.getElementById('hgM3DialogInputWrap');
+      const taEl = document.getElementById('hgM3DialogTextarea');
+      const inEl = document.getElementById('hgM3DialogInput');
+      const actEl = document.getElementById('hgM3DialogActions');
+
+      titleEl.textContent = opts.title || 'Hyperchat';
+      if (opts.desc) {
+        descEl.textContent = opts.desc;
+        descEl.classList.remove('hidden');
+      } else {
+        descEl.textContent = '';
+        descEl.classList.add('hidden');
+      }
+
+      if (mode === 'prompt') {
+        wrapEl.classList.remove('hidden');
+        if (opts.multiline) {
+          taEl.classList.remove('hidden');
+          inEl.classList.add('hidden');
+          taEl.value = opts.defaultValue || '';
+          taEl.placeholder = opts.placeholder || '';
+          setTimeout(() => taEl.focus(), 30);
+        } else {
+          inEl.classList.remove('hidden');
+          taEl.classList.add('hidden');
+          inEl.value = opts.defaultValue || '';
+          inEl.placeholder = opts.placeholder || '';
+          setTimeout(() => inEl.focus(), 30);
+        }
+      } else {
+        wrapEl.classList.add('hidden');
+      }
+
+      actEl.innerHTML = '';
+      if (mode !== 'alert') {
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'hg-m3-btn-text';
+        cancelBtn.textContent = opts.cancelText || 'Отмена';
+        cancelBtn.onclick = () => window.closeHgM3Dialog(mode === 'confirm' ? false : null);
+        actEl.appendChild(cancelBtn);
+      }
+
+      const okBtn = document.createElement('button');
+      okBtn.type = 'button';
+      okBtn.className = opts.danger ? 'hg-m3-btn-danger' : 'hg-m3-btn-fill';
+      okBtn.textContent = opts.confirmText || 'ОК';
+      okBtn.onclick = () => {
+        if (mode === 'prompt') {
+          const val = opts.multiline ? taEl.value : inEl.value;
+          window.closeHgM3Dialog(val);
+        } else {
+          window.closeHgM3Dialog(true);
+        }
+      };
+      actEl.appendChild(okBtn);
+
+      modal.classList.remove('hidden');
+    });
+  }
+
+  window.hgM3Alert = (opts) => openDialog(Object.assign({ mode: 'alert' }, typeof opts === 'string' ? { desc: opts } : opts));
+  window.hgM3Confirm = (opts) => openDialog(Object.assign({ mode: 'confirm' }, typeof opts === 'string' ? { desc: opts } : opts));
+  window.hgM3Prompt = (opts) => openDialog(Object.assign({ mode: 'prompt' }, typeof opts === 'string' ? { title: opts } : opts));
+})();
+</script>
+
+
+  <div id="callMiniMenu" class="hidden">
+    <button type="button" onclick="closeCallMiniMenu(); callActiveChat(false, false);" class="hg-ctx-item">
+      <span class="cm-ic"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg></span>
+      <span>Голосовой звонок</span>
+    </button>
+    <button type="button" onclick="closeCallMiniMenu(); callActiveChat(true, false);" class="hg-ctx-item">
+      <span class="cm-ic"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg></span>
+      <span>Видеозвонок</span>
+    </button>
+  </div>
+
+
+<style id="hgTopLayerCallAndBanners">
+  #callMiniMenu, #msgContextMenu, #chatContextMenu {
+    position: fixed !important;
+    z-index: 2147483647 !important;
+    pointer-events: auto !important;
+    background: var(--md-s2, #211f26) !important;
+    color: var(--md-os, #e6e0e9) !important;
+    border: 1px solid var(--md-olv, #49454f) !important;
+    border-radius: 22px !important;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65) !important;
+    padding: 8px !important;
+    transform-origin: top right !important;
+  }
+  #callMiniMenu {
+    width: 232px !important;
+  }
+  #callMiniMenu.hidden, #msgContextMenu.hidden, #chatContextMenu.hidden {
+    display: none !important;
+  }
+  #callMiniMenu .cm-ic {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 12px !important;
+    background: var(--md-sc, #4a4458) !important;
+    color: var(--md-osc, #e8def8) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+  }
+  /* Ensure profile & preview banners always render their image */
+  .dcbanner[style*="background-image:"],
+  div[style*="--hg-bn-img"] {
+    background-image: var(--hg-bn-img) !important;
+    background-size: cover !important;
+    background-position: center !important;
+  }
+  html, body, #app, #leftSidebar, #chatArea, #messagesContainer, #chatList, #dcRail, #feedScrollArea {
+    transform: translateZ(0);
+  }
+</style>
+
+
 <script>
     (function () {
       var C = window.Capacitor;
@@ -7638,365 +8950,127 @@ window.m3Font=function(v){const p=g();p.font=+v;w(p);document.documentElement.st
   document.addEventListener('DOMContentLoaded', renderDrawerAccounts);
 })();
 </script>
+<style id="hgAndroidLayoutShield">
+  /* Safe-area insets for Android status bar & navigation bar */
+  #leftSidebar > div:first-child,
+  #activeChatContainer > header,
+  #feedContainer > header,
+  #mainDrawer > div:first-child {
+    padding-top: max(10px, env(safe-area-inset-top)) !important;
+  }
+  #bottomProfileBar {
+    padding-bottom: max(10px, env(safe-area-inset-bottom)) !important;
+  }
+  #composerControls {
+    padding-bottom: max(10px, env(safe-area-inset-bottom)) !important;
+  }
 
-<style id="hgPremiumSuiteCss">
-  .hg-prem-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 17px;
-    height: 17px;
-    border-radius: 999px;
-    font-size: 11px;
-    line-height: 1;
-    background: linear-gradient(135deg, #8b5cf6, #ec4899, #f59e0b);
-    color: #fff;
-    box-shadow: 0 2px 8px rgba(168, 85, 247, 0.45);
-    flex-shrink: 0;
+  /* Prevent Send button from overlapping Voice button or overflowing screen on mobile/Android */
+  #composerControls {
+    display: flex !important;
+    align-items: flex-end !important;
+    gap: 8px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
   }
-  .hg-pn {
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent !important;
-    font-weight: 800;
+  #composerNormalPill {
+    flex: 1 1 0% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: visible !important;
   }
-  .hg-pn-sunset { background-image: linear-gradient(90deg, #ff6b6b, #ffa94d, #f783ac); }
-  .hg-pn-aurora { background-image: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc); }
-  .hg-pn-emerald { background-image: linear-gradient(90deg, #34d399, #22d3ee, #60a5fa); }
-  .hg-pn-gold { background-image: linear-gradient(90deg, #fde047, #f59e0b, #fb7185); }
-  .hg-pn-em {
-    margin-left: 4px;
-    font-size: 0.95em;
-    display: inline-block;
+  #composerInputPill,
+  div:has(>#messageInput) {
+    flex: 1 1 0% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+    padding: 4px 6px !important;
+    gap: 2px !important;
   }
-  .hg-spoiler {
-    display: inline-block;
-    padding: 0 6px;
-    border-radius: 6px;
-    background: rgba(148, 163, 184, 0.25);
-    color: transparent;
-    text-shadow: 0 0 8px rgba(226, 232, 240, 0.85);
-    cursor: pointer;
-    user-select: none;
-    transition: background-color 0.2s ease, color 0.2s ease, text-shadow 0.2s ease;
+  #messageInput {
+    flex: 1 1 0% !important;
+    min-width: 0 !important;
+    width: 0 !important;
+    max-width: 100% !important;
+    padding: 8px 6px !important;
   }
-  .hg-spoiler.revealed {
-    background: rgba(139, 92, 246, 0.18);
-    color: inherit;
-    text-shadow: none;
-    user-select: text;
+  #btnAttachPlus, #btnEmoji, #btnVoiceRecord {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    flex: none !important;
+    padding: 0 !important;
   }
-  #pmModal {
-    position: fixed;
-    inset: 0;
-    z-index: 95;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 14px;
-    background: rgba(0, 0, 0, 0.65);
-    backdrop-filter: blur(6px);
+  .hg-voice-send-wrap {
+    flex: none !important;
+    width: 46px !important;
+    height: 46px !important;
+    margin-left: 0 !important;
   }
-  #pmModal .pm-card {
-    width: min(520px, 100%);
-    max-height: 88vh;
-    overflow-y: auto;
-    border-radius: 26px;
-    background: var(--md-s2, #211f26);
-    color: var(--md-os, #e6e0e9);
-    padding: 20px;
-    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+  #btnMainSend,
+  #composerControls .hg-accent-bg {
+    width: 46px !important;
+    height: 46px !important;
+    min-width: 46px !important;
+    flex: none !important;
   }
-  .pm-hero {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 14px;
-    border-radius: 20px;
-    background: linear-gradient(135deg, rgba(139, 92, 246, 0.24), rgba(236, 72, 153, 0.18));
-    margin-bottom: 14px;
+
+  /* Prevent any horizontal overflow on mobile screens */
+  @media (max-width: 767px) {
+    html, body, #app, #leftSidebar, #chatArea, #activeChatContainer, #feedContainer, #messagesContainer, #feedScrollArea {
+      max-width: 100vw !important;
+      overflow-x: hidden !important;
+    }
+    #activeChatContainer > header,
+    #feedContainer > header {
+      padding-left: 6px !important;
+      padding-right: 6px !important;
+      gap: 4px !important;
+    }
+    #activeChatContainer > header button {
+      width: 38px !important;
+      height: 38px !important;
+      padding: 0 !important;
+    }
+    #chatHeaderTitle {
+      font-size: 15px !important;
+    }
+    #emojiPopover {
+      width: min(292px, calc(100vw - 24px)) !important;
+      right: -46px !important;
+    }
+    #attachPlusPopover {
+      width: min(260px, calc(100vw - 24px)) !important;
+      left: 0 !important;
+    }
+    #msgContextMenu, #chatContextMenu {
+      max-width: calc(100vw - 24px) !important;
+    }
+    #settingsModal > div, #createChatModal > div, #adminModal > div, #forwardModal > div, #pollModal > div, #confirmChatModal > div {
+      max-width: calc(100vw - 16px) !important;
+      width: calc(100vw - 16px) !important;
+    }
+    .hg-voice-card {
+      min-width: 185px !important;
+      max-width: min(270px, calc(100vw - 96px)) !important;
+    }
+    .dc-msg-row pre {
+      max-width: calc(100vw - 88px) !important;
+    }
+    #callOverlay > div:first-child {
+      padding-left: 10px !important;
+      padding-right: 10px !important;
+      gap: 6px !important;
+    }
+    #callDiagBadge {
+      max-width: 135px !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: nowrap !important;
+    }
   }
-  .pm-star {
-    width: 48px;
-    height: 48px;
-    border-radius: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 22px;
-    color: #fff;
-    background: linear-gradient(135deg, #8b5cf6, #ec4899);
-    flex: none;
-  }
-  .pm-t { font-size: 18px; font-weight: 800; }
-  .pm-s { font-size: 12px; opacity: 0.85; margin-top: 2px; }
-  .pm-s.on { color: #86efac; font-weight: 700; }
-  .pm-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: 8px;
-    margin-bottom: 16px;
-    padding: 0;
-    list-style: none;
-  }
-  .pm-list li {
-    padding: 10px 12px;
-    border-radius: 14px;
-    background: var(--md-s3, #2b2930);
-    font-size: 12px;
-    line-height: 1.35;
-  }
-  .pm-h { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.75; margin: 14px 0 8px; }
-  .pm-prev {
-    padding: 12px 16px;
-    border-radius: 16px;
-    background: var(--md-s3, #2b2930);
-    font-size: 16px;
-    margin-bottom: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-  .pm-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
-  .pm-em {
-    width: 34px; height: 34px; border-radius: 10px; border: 0;
-    background: var(--md-s3, #2b2930); color: inherit; font-size: 16px; cursor: pointer;
-  }
-  .pm-em.on { outline: 2px solid var(--md-p, #d0bcff); background: var(--md-sc, #4a4458); }
-  .pm-in { width: 90px; padding: 7px 10px; border-radius: 12px; font-size: 12px; }
-  .pm-btn {
-    padding: 10px 16px; border-radius: 999px; border: 0; font-weight: 700; font-size: 13px; cursor: pointer;
-  }
-  .pm-btn.pri { background: var(--md-p, #d0bcff); color: var(--md-op, #381e72); }
-  .pm-btn.sec { background: var(--md-s3, #2b2930); color: var(--md-os, #e6e0e9); }
-  .pm-btn.ghost { background: transparent; color: var(--md-osv, #cac4d0); }
 </style>
-<script id="hgPremiumSuiteJs">
-(function () {
-  const $ = id => document.getElementById(id);
-  const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-
-  if (!window.hgIsPremium) {
-    window.hgIsPremium = function (b) {
-      return !!(b && b.premium && (!b.premiumUntil || b.premiumUntil > Date.now()));
-    };
-  }
-  if (!window.hgNameHtml) {
-    window.hgNameHtml = function (u) {
-      const n = esc((u && u.displayName) || '');
-      if (!u || !window.hgIsPremium(u.badges)) return n;
-      const st = u.premiumStyle || {};
-      const g = /^[a-z]{1,12}$/.test(st.grad || '') ? st.grad : '';
-      const em = String(st.emoji || '').slice(0, 4);
-      return (g ? `<span class="hg-pn hg-pn-${g}">${n}</span>` : n) + (em ? `<span class="hg-pn-em">${esc(em)}</span>` : '');
-    };
-  }
-
-  // Spoiler reveal on click for ||hidden text||
-  document.addEventListener('click', function (e) {
-    const sp = e.target.closest('.hg-spoiler');
-    if (sp) {
-      e.stopPropagation();
-      sp.classList.toggle('revealed');
-    }
-  });
-
-  // Format ||spoilers|| inside message bubbles
-  const origFmt = window.formatMessageBodyHtml;
-  if (typeof origFmt === 'function') {
-    window.formatMessageBodyHtml = function (rawText) {
-      let html = origFmt(rawText);
-      html = html.replace(/\|\|([^|
-]{1,300})\|\|/g, function (_, inner) {
-        return `<span class="hg-spoiler" title="Нажмите, чтобы открыть спойлер">${inner}</span>`;
-      });
-      return html;
-    };
-  }
-
-  // Apply saved bubble color & accent if user has premium or custom style
-  function applyPremiumVisuals() {
-    const u = (window.__hg && window.__hg.user && window.__hg.user()) || null;
-    if (!u || !window.hgIsPremium(u.badges)) return;
-    const st = u.premiumStyle || {};
-    let styleTag = $('hgPremDynamicStyle');
-    if (!styleTag) {
-      styleTag = document.createElement('style');
-      styleTag.id = 'hgPremDynamicStyle';
-      document.head.appendChild(styleTag);
-    }
-    const bubBg = /^#[0-9a-fA-F]{6}$/.test(st.bubbleHex || '') ? st.bubbleHex : '';
-    const accHex = /^#[0-9a-fA-F]{6}$/.test(st.accentHex || '') ? st.accentHex : '';
-    let css = '';
-    if (bubBg) {
-      css += `.hg-bubble-out { background: ${bubBg} !important; color: #fff !important; }
-`;
-    }
-    if (accHex) {
-      css += `:root { --hg-accent: ${accHex}; --hg-accent-hover: ${accHex}; }
-`;
-    }
-    styleTag.textContent = css;
-  }
-  setInterval(applyPremiumVisuals, 1500);
-
-  const GRADS = [
-    ['', 'Обычное'],
-    ['sunset', 'Закат'],
-    ['aurora', 'Аврора'],
-    ['emerald', 'Изумруд'],
-    ['gold', 'Золото']
-  ];
-  const EMOJIS = ['✦', '⚡', '🔥', '👑', '💎', '🚀', '🌙', '🎧'];
-  const BUBBLE_COLORS = ['', '#7c3aed', '#db2777', '#0284c7', '#059669', '#d97706'];
-
-  window.openPremium = function () {
-    const old = $('pmModal');
-    if (old) old.remove();
-    const u = (window.__hg && window.__hg.user && window.__hg.user()) || { displayName: 'Пользователь', badges: {} };
-    const isPrem = window.hgIsPremium(u.badges);
-    const curSt = Object.assign({ grad: 'aurora', emoji: '✦', bubbleHex: '#7c3aed', accentHex: '' }, u.premiumStyle || {});
-    let grad = curSt.grad || '';
-    let emoji = curSt.emoji || '';
-    let bubbleHex = curSt.bubbleHex || '';
-    let accentHex = curSt.accentHex || '';
-
-    const modal = document.createElement('div');
-    modal.id = 'pmModal';
-    modal.innerHTML = `
-      <div class="pm-card">
-        <div class="pm-hero">
-          <div class="pm-star">✦</div>
-          <div style="flex:1;min-width:0">
-            <div class="pm-t">Hyperchat Premium</div>
-            <div class="pm-s ${isPrem ? 'on' : ''}">${isPrem ? 'Активен • Все возможности открыты' : 'Статус не активен'}</div>
-          </div>
-          <button type="button" id="pmTopClose" class="pm-btn ghost" style="padding:6px 10px">✕</button>
-        </div>
-
-        <ul class="pm-list">
-          <li><b>✦ Значок и градиент имени</b> — переливающийся ник и эмодзи в чатах, ленте и профиле</li>
-          <li><b>||Спойлеры|| в сообщениях</b> — скрывайте текст под вуаль до нажатия</li>
-          <li><b>Свой цвет баблов и темы</b> — кастомизация исходящих пузырей и акцентов</li>
-          <li><b>Персональные темы чатов</b> — индивидуальная палитра для каждого диалога</li>
-        </ul>
-
-        <div class="pm-h">Предпросмотр имени и сообщения</div>
-        <div class="pm-prev">
-          <div id="pmPrevName"></div>
-          <span id="pmPrevBubble" class="hg-bubble hg-bubble-out" style="padding:6px 12px;font-size:12px;background:${bubbleHex || 'var(--md-pc)'}">Привет! ||Секрет||</span>
-        </div>
-
-        <div class="pm-h">Градиент имени</div>
-        <div class="pm-row">
-          ${GRADS.map(([k, lbl]) => `<button type="button" class="pm-btn sec" data-grad="${k}">${lbl}</button>`).join('')}
-        </div>
-
-        <div class="pm-h">Эмодзи рядом с именем</div>
-        <div class="pm-row">
-          ${EMOJIS.map(e => `<button type="button" class="pm-em" data-em="${e}">${e}</button>`).join('')}
-          <input id="pmCustomEm" type="text" maxlength="4" class="pm-in" placeholder="свой" value="${esc(emoji)}" />
-        </div>
-
-        <div class="pm-h">Цвет исходящих сообщений</div>
-        <div class="pm-row">
-          ${BUBBLE_COLORS.map(c => `<button type="button" class="pm-em" data-bub="${c}" style="background:${c || 'var(--md-s3)'}">${c ? '●' : '✕'}</button>`).join('')}
-          <input id="pmCustomBub" type="color" value="${bubbleHex || '#7c3aed'}" style="width:36px;height:34px;padding:2px;border-radius:10px;cursor:pointer" />
-        </div>
-
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
-          ${isPrem
-            ? `<button type="button" id="pmSaveBtn" class="pm-btn pri" style="flex:1">Сохранить стиль</button>`
-            : `<button type="button" id="pmEnableSelfBtn" class="pm-btn pri" style="flex:1">Активировать Premium</button>`}
-          <button type="button" id="pmCloseBtn" class="pm-btn sec">Закрыть</button>
-        </div>
-      </div>
-    `;
-    document.body.appendChild(modal);
-
-    const refreshPreview = () => {
-      const box = $('pmPrevName');
-      const bub = $('pmPrevBubble');
-      if (box) {
-        const namePart = grad ? `<span class="hg-pn hg-pn-${grad}">${esc(u.displayName || 'Имя')}</span>` : `<span>${esc(u.displayName || 'Имя')}</span>`;
-        const emPart = emoji ? `<span class="hg-pn-em">${esc(emoji)}</span>` : '';
-        box.innerHTML = `${namePart}${emPart} <span class="hg-prem-badge">✦</span>`;
-      }
-      if (bub) {
-        bub.style.background = bubbleHex || 'var(--md-pc)';
-      }
-      modal.querySelectorAll('[data-grad]').forEach(b => {
-        b.classList.toggle('pri', b.dataset.grad === grad);
-        b.classList.toggle('sec', b.dataset.grad !== grad);
-      });
-      modal.querySelectorAll('[data-em]').forEach(b => {
-        b.classList.toggle('on', b.dataset.em === emoji);
-      });
-    };
-    refreshPreview();
-
-    modal.addEventListener('click', e => {
-      if (e.target === modal || e.target.id === 'pmCloseBtn' || e.target.id === 'pmTopClose') {
-        modal.remove();
-        return;
-      }
-      const gBtn = e.target.closest('[data-grad]');
-      if (gBtn) { grad = gBtn.dataset.grad; refreshPreview(); return; }
-      const eBtn = e.target.closest('[data-em]');
-      if (eBtn) { emoji = eBtn.dataset.em; if ($('pmCustomEm')) $('pmCustomEm').value = emoji; refreshPreview(); return; }
-      const bBtn = e.target.closest('[data-bub]');
-      if (bBtn) { bubbleHex = bBtn.dataset.bub; if ($('pmCustomBub') && bubbleHex) $('pmCustomBub').value = bubbleHex; refreshPreview(); return; }
-
-      if (e.target.id === 'pmSaveBtn') {
-        const nextStyle = { grad, emoji, bubbleHex, accentHex };
-        if (window.__hg && window.__hg.saveStyle) {
-          window.__hg.saveStyle(nextStyle);
-        } else if (window.dbUpdate && u.id) {
-          window.dbUpdate('hg_users', u.id, { premiumStyle: nextStyle }).catch(() => {});
-        }
-        if (window.showToast) window.showToast('Стиль Premium сохранён!', 'success');
-        modal.remove();
-      }
-      if (e.target.id === 'pmEnableSelfBtn') {
-        if (window.dbUpdate && u.id) {
-          const nextBadges = Object.assign({}, u.badges || {}, { premium: true });
-          const nextStyle = { grad: grad || 'aurora', emoji: emoji || '✦', bubbleHex: bubbleHex || '#7c3aed', accentHex };
-          window.dbUpdate('hg_users', u.id, { badges: nextBadges, premiumStyle: nextStyle }).catch(() => {});
-          if (window.showToast) window.showToast('Hyperchat Premium активирован!', 'success');
-        }
-        modal.remove();
-      }
-    });
-
-    if ($('pmCustomEm')) {
-      $('pmCustomEm').oninput = e => { emoji = e.target.value.trim().slice(0, 4); refreshPreview(); };
-    }
-    if ($('pmCustomBub')) {
-      $('pmCustomBub').oninput = e => { bubbleHex = e.target.value; refreshPreview(); };
-    }
-  };
-
-  function injectDrawerPremium() {
-    const nav = document.querySelector('#mainDrawer nav');
-    if (!nav || $('drawerPremiumBtn')) return;
-    const first = nav.querySelector('button');
-    if (!first) return;
-    const btn = document.createElement('button');
-    btn.id = 'drawerPremiumBtn';
-    btn.type = 'button';
-    btn.className = first.className;
-    btn.innerHTML = '<span style="width:16px;text-align:center;font-size:15px">✦</span><span>Hyperchat Premium</span>';
-    btn.onclick = () => {
-      if (window.closeDrawer) window.closeDrawer();
-      window.openPremium();
-    };
-    nav.insertBefore(btn, nav.firstChild);
-  }
-  setInterval(injectDrawerPremium, 1000);
-})();
-</script>
-
 </body>
 </html>
