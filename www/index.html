@@ -598,7 +598,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       <div id="feedContainer" class="hidden flex-1 flex flex-col h-full min-h-0">
         <header class="min-h-16 px-3 sm:px-5 py-2 flex flex-col gap-2 bg-white/95 dark:bg-[#1a1917]/95 border-b border-slate-200 dark:border-[#2e2b28] flex-shrink-0">
           <div class="flex items-center justify-between gap-2 w-full">
-            <div class="w-9 flex-shrink-0"></div>
+            <div class="w-10 flex-shrink-0"></div>
             <div class="flex-1 min-w-0 text-center flex flex-col items-center">
               <div class="font-display font-extrabold text-base sm:text-lg leading-tight inline-flex items-center justify-center gap-1.5">
                 <span>Лента HYPERCHAT</span>
@@ -606,8 +606,8 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
               </div>
               <div class="text-[11px] text-slate-500 dark:text-[#8d887c] truncate max-w-full">Публикации, фото и хэштеги</div>
             </div>
-            <div class="w-9 flex items-center justify-end flex-shrink-0">
-              <button type="button" id="btnFeedSearchToggle" onclick="window.toggleFeedSearch && window.toggleFeedSearch()" title="Поиск по ленте" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] hg-accent-text flex items-center justify-center transition">
+            <div class="w-10 flex items-center justify-end flex-shrink-0">
+              <button type="button" id="btnFeedSearchToggle" onclick="window.toggleFeedSearch && window.toggleFeedSearch()" title="Поиск по ленте" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] hg-accent-text flex items-center justify-center transition relative z-10" style="touch-action:manipulation">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                 </svg>
@@ -615,8 +615,8 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
             </div>
           </div>
 
-          <div id="feedSearchBar" class="hidden w-full flex items-center gap-2 pb-0.5">
-            <input id="feedSearchInput" type="search" oninput="window.onFeedSearchInput && window.onFeedSearchInput(this.value)" placeholder="Поиск по словам, #хэштегам, @тегам и темам..." class="flex-1 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#262421] text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none" />
+          <div id="feedSearchBar" class="hidden w-full max-w-full min-w-0 overflow-hidden items-center gap-2 pb-0.5">
+            <input id="feedSearchInput" type="search" oninput="window.onFeedSearchInput && window.onFeedSearchInput(this.value)" placeholder="Поиск по ленте..." class="flex-1 min-w-0 w-0 px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#262421] text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none" />
             <button type="button" onclick="window.toggleFeedSearch && window.toggleFeedSearch(false)" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-[#262421] text-xs font-bold text-[#949ba4]">✕</button>
           </div>
 
@@ -630,45 +630,50 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         <div id="feedScrollArea" class="flex-1 overflow-y-auto custom-scroll px-3 sm:px-6 py-4 select-text">
           <div class="max-w-xl mx-auto space-y-4 pb-12">
             <!-- СОЗДАНИЕ ПОСТА -->
-            <div class="p-4 rounded-2xl bg-white dark:bg-[#1e1f22] border border-slate-200 dark:border-[#2e2b28] space-y-3">
-              <div class="flex items-start gap-3">
-                <div id="feedComposerAvatar" class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-white text-sm flex-shrink-0"></div>
-                <div class="flex-1 min-w-0 space-y-2.5">
+            <div class="rounded-3xl bg-white dark:bg-[#1e1f22] border border-slate-200 dark:border-[#2e2b28] shadow-sm overflow-hidden">
+              <div class="flex items-center gap-3 px-4 pt-4">
+                <div id="feedComposerAvatar" class="w-11 h-11 rounded-full flex items-center justify-center font-bold text-white text-sm flex-shrink-0"></div>
+                <div class="min-w-0 flex-1">
                   <div id="feedComposerName" class="text-sm font-bold truncate flex items-center gap-1"></div>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <select id="feedTopicSelect" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#141517] text-slate-900 dark:text-slate-100 text-xs font-semibold focus:outline-none">
-                      <option value="Общее">Тема: Общее</option>
-                      <option value="Технологии">Тема: Технологии</option>
-                      <option value="Игры и RP">Тема: Игры и RP</option>
-                      <option value="Жизнь и мысли">Тема: Жизнь и мысли</option>
-                      <option value="Новости">Тема: Новости</option>
-                      <option value="Юмор">Тема: Юмор</option>
-                    </select>
-                    <input id="feedHashtagsInput" type="text" maxlength="120" placeholder="#хэштеги (например: #android #hyperchat)" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#141517] text-slate-900 dark:text-slate-100 placeholder-slate-400 text-xs focus:outline-none" />
-                  </div>
-                  <textarea id="feedPostInput" rows="3" maxlength="500" oninput="updateFeedCharCount()" placeholder="Что нового? Поделитесь мыслями или фото..." class="w-full p-3 rounded-xl bg-slate-100 dark:bg-[#141517] text-slate-900 dark:text-slate-100 placeholder-slate-400 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-sky-500/50 transition"></textarea>
-                  
-                  <div id="feedImagePreviewWrap" class="hidden relative rounded-xl overflow-hidden border border-slate-200 dark:border-[#36322e] bg-black/20">
-                    <img id="feedImagePreview" src="" alt="" class="max-h-72 w-full object-contain mx-auto" />
-                    <button type="button" onclick="clearFeedPostImage()" title="Убрать фото" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/75 hover:bg-black text-white text-xs font-bold flex items-center justify-center transition">✕</button>
-                  </div>
-
-                  <div class="flex items-center justify-between gap-2 pt-1">
-                    <div class="flex items-center gap-2">
-                      <input id="feedImageInput" type="file" accept="image/*" class="hidden" onchange="handleFeedImageSelect(event)" />
-                      <button type="button" onclick="triggerFeedImageSelect()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#2b2d31] hover:bg-slate-200 dark:hover:bg-[#383a40] text-xs font-semibold flex items-center gap-1.5 transition">
-                        <svg class="w-4 h-4 hg-accent-text" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                        </svg>
-                        <span>Фото</span>
-                      </button>
-                      <span id="feedCharCounter" class="text-[11px] text-slate-400">0 / 500</span>
-                    </div>
-                    <button type="button" onclick="publishFeedPost()" class="px-5 py-2 rounded-xl hg-accent-bg text-white text-xs font-bold transition active:translate-y-px">
-                      Опубликовать
-                    </button>
-                  </div>
+                  <div class="text-[11px] text-slate-400">Новый пост</div>
                 </div>
+                <select id="feedTopicSelect" class="max-w-[46%] pl-3 pr-2 py-1.5 rounded-full hg-accent-soft hg-accent-text text-[11px] font-bold focus:outline-none border-0 truncate">
+                  <option value="Общее">Общее</option>
+                  <option value="Технологии">Технологии</option>
+                  <option value="Игры и RP">Игры и RP</option>
+                  <option value="Жизнь и мысли">Жизнь и мысли</option>
+                  <option value="Новости">Новости</option>
+                  <option value="Юмор">Юмор</option>
+                </select>
+              </div>
+
+              <div class="px-4 pt-3">
+                <textarea id="feedPostInput" rows="3" maxlength="500" oninput="updateFeedCharCount()" placeholder="Что нового?" class="w-full bg-transparent text-slate-900 dark:text-slate-100 placeholder-slate-400 text-[15px] leading-relaxed resize-none focus:outline-none"></textarea>
+
+                <div id="feedImagePreviewWrap" class="hidden relative rounded-2xl overflow-hidden border border-slate-200 dark:border-[#36322e] bg-black/20 mb-2">
+                  <img id="feedImagePreview" src="" alt="" class="max-h-72 w-full object-contain mx-auto" />
+                  <button type="button" onclick="clearFeedPostImage()" title="Убрать фото" class="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/75 hover:bg-black text-white text-xs font-bold flex items-center justify-center transition">✕</button>
+                </div>
+
+                <div class="flex items-center gap-2 px-3 py-2 rounded-2xl bg-slate-100 dark:bg-[#141517]">
+                  <span class="hg-accent-text font-bold text-sm">#</span>
+                  <input id="feedHashtagsInput" type="text" maxlength="120" placeholder="хэштеги: #android #hyperchat" class="flex-1 min-w-0 bg-transparent text-slate-900 dark:text-slate-100 placeholder-slate-400 text-xs focus:outline-none" />
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 px-4 py-3 mt-1">
+                <div class="flex items-center gap-2.5">
+                  <input id="feedImageInput" type="file" accept="image/*" class="hidden" onchange="handleFeedImageSelect(event)" />
+                  <button type="button" onclick="triggerFeedImageSelect()" title="Добавить фото" class="w-10 h-10 rounded-full hg-accent-soft hg-accent-text flex items-center justify-center transition active:scale-95">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
+                  </button>
+                  <span id="feedCharCounter" class="text-[11px] text-slate-400 tabular-nums">0 / 500</span>
+                </div>
+                <button type="button" onclick="publishFeedPost()" class="px-6 py-2.5 rounded-full hg-accent-bg text-white text-sm font-bold transition active:scale-95 shadow-sm">
+                  Опубликовать
+                </button>
               </div>
             </div>
 
@@ -3219,7 +3224,8 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     window.__takeSendMode = () => { const m = window.__sendMode; window.__sendMode = null; return m || {}; };
     const __isPending = m => !!(m.deliverAt && m.deliverAt > Date.now() && m.senderId !== currentUserId);
     window.__flushDeferred = () => {
-      const vis = (window.__rawMsgs || []).filter(m => !__isPending(m));
+      if (!Array.isArray(window.__rawMsgs)) return;
+      const vis = window.__rawMsgs.filter(m => !__isPending(m));
       if (vis.length !== messagesList.length) { messagesList = vis; renderChatList(); renderActiveChat(); }
     };
     setInterval(() => window.__flushDeferred && window.__flushDeferred(), 15000);
@@ -4345,35 +4351,42 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
 
     function renderIfLoggedIn() {
       if (!currentUserId || !usersMap[currentUserId]) return;
-      renderUserHeader();
-      renderChatList();
-      if (isFeedOpen) renderFeedView();
-      else renderActiveChat();
-      if (infoTarget) renderInfoPanel();
-      if (!document.getElementById('adminModal').classList.contains('hidden')) renderAdminModal();
-      if (!document.getElementById('settingsModal').classList.contains('hidden')) renderSettingsModal();
-
-      const cur = getCurrentUser();
-      document.getElementById('bannedBanner').classList.toggle('hidden', !cur?.banned);
+      const safe = (name, fn) => { try { fn(); } catch (e) { console.warn('render step failed:', name, e); } };
+      // Сначала главное — открытый чат/лента, чтобы сообщение появлялось мгновенно
+      if (isFeedOpen) safe('feed', renderFeedView);
+      else safe('chat', renderActiveChat);
+      safe('header', renderUserHeader);
+      safe('chatList', renderChatList);
+      safe('info', () => { if (infoTarget) renderInfoPanel(); });
+      safe('admin', () => { if (!document.getElementById('adminModal').classList.contains('hidden')) renderAdminModal(); });
+      safe('settings', () => { if (!document.getElementById('settingsModal').classList.contains('hidden')) renderSettingsModal(); });
+      safe('banner', () => {
+        const cur = getCurrentUser();
+        document.getElementById('bannedBanner')?.classList.toggle('hidden', !cur?.banned);
+      });
     }
+    window.renderIfLoggedIn = renderIfLoggedIn;
 
     function renderUserHeader() {
       const u = getCurrentUser();
       const admin = isAdmin();
       const st = STATUS_META[u.status || 'online'] || STATUS_META.online;
-      document.getElementById('sidebarUserSubtitle').textContent = `${u.username} • ${st.label}${admin ? ' • Админ' : ''}`;
-      document.getElementById('btnHeaderAdmin').classList.toggle('hidden', !admin);
-      document.getElementById('drawerBtnAdmin').classList.toggle('hidden', !admin);
+      const __el = (id) => document.getElementById(id);
+      const __txt = (id, v) => { const e = __el(id); if (e) e.textContent = v; };
+      __txt('sidebarUserSubtitle', `${u.username} • ${st.label}${admin ? ' • Админ' : ''}`);
+      __el('btnHeaderAdmin')?.classList.toggle('hidden', !admin);
+      __el('drawerBtnAdmin')?.classList.toggle('hidden', !admin);
 
       applyAvatarEl(document.getElementById('bottomUserAvatar'), u, 'w-9 h-9 rounded-xl flex items-center justify-center text-xs font-bold text-white flex-shrink-0');
-      document.getElementById('bottomStatusDot').className = `w-2.5 h-2.5 rounded-full ${st.dot} border-2 border-white dark:border-[#161513] absolute -bottom-0.5 -right-0.5`;
+      const __dot = document.getElementById('bottomStatusDot');
+      if (__dot) __dot.className = `w-2.5 h-2.5 rounded-full ${st.dot} border-2 border-white dark:border-[#161513] absolute -bottom-0.5 -right-0.5`;
       setHtmlIfChanged(document.getElementById('bottomUserName'), `<span class="truncate">${escapeHtml(u.displayName)}</span>${renderBadges(u.badges, true)}`);
-      document.getElementById('bottomUserHandle').textContent = u.username;
+      __txt('bottomUserHandle', u.username);
 
       applyAvatarEl(document.getElementById('drawerAvatar'), u, 'w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center text-xl font-bold mb-3');
       setHtmlIfChanged(document.getElementById('drawerName'), `<span>${escapeHtml(u.displayName)}</span>${renderBadges(u.badges, true)}`);
-      document.getElementById('drawerUsername').textContent = u.username;
-      document.getElementById('drawerTitle').textContent = u.customTitle || u.bio || (admin ? 'Главный администратор' : 'Пользователь HYPERCHAT');
+      __txt('drawerUsername', u.username);
+      __txt('drawerTitle', u.customTitle || u.bio || (admin ? 'Главный администратор' : 'Пользователь HYPERCHAT'));
     }
 
     function getChatMeta(chat) {
@@ -9975,7 +9988,7 @@ setInterval(drawer, 1500);
     syncBottomNavState();
   };
 
-  const origOpenSettingsModal = window.openSettingsModal;
+  let origOpenSettingsModal = window.openSettingsModal;
   window.openSettingsModal = function (tab) {
     if (isMobileAndroid()) {
       if (tab === 'profile') window.openMobileProfileTab(null);
@@ -9985,7 +9998,7 @@ setInterval(drawer, 1500);
     if (typeof origOpenSettingsModal === 'function') return origOpenSettingsModal(tab);
   };
 
-  const origOpenUserProfile = window.openUserProfile;
+  let origOpenUserProfile = window.openUserProfile;
   window.openUserProfile = function (userId) {
     if (isMobileAndroid()) {
       if (!userId) return;
@@ -9996,7 +10009,7 @@ setInterval(drawer, 1500);
     if (typeof origOpenUserProfile === 'function') return origOpenUserProfile(userId);
   };
 
-  const origSelectChat = window.selectChat;
+  let origSelectChat = window.selectChat;
   window.selectChat = function (chatId) {
     if (isMobileAndroid()) {
       activeMobileTab = 'chats';
@@ -10011,6 +10024,7 @@ setInterval(drawer, 1500);
     if (!bar) return;
     const willOpen = typeof force === 'boolean' ? force : bar.classList.contains('hidden');
     bar.classList.toggle('hidden', !willOpen);
+    bar.classList.toggle('flex', willOpen);
     if (!willOpen) {
       window.__hgFeedSearchQuery = '';
       if (inp) inp.value = '';
@@ -10028,13 +10042,13 @@ setInterval(drawer, 1500);
   window.setFeedSearchFilter = function (q) {
     const bar = document.getElementById('feedSearchBar');
     const inp = document.getElementById('feedSearchInput');
-    if (bar) bar.classList.remove('hidden');
+    if (bar) { bar.classList.remove('hidden'); bar.classList.add('flex'); }
     if (inp) inp.value = q || '';
     window.__hgFeedSearchQuery = q || '';
     if (window.renderIfLoggedIn) window.renderIfLoggedIn();
   };
 
-  const origOpenFeed = window.openFeedView;
+  let origOpenFeed = window.openFeedView;
   window.openFeedView = function () {
     activeMobileTab = 'feed';
     viewingPeerUserId = null;
@@ -10193,7 +10207,23 @@ setInterval(drawer, 1500);
     }, 200);
   }
 
+  // Основной модуль загружается ПОСЛЕ этого скрипта и затирал обёртки — ставим их заново
+  const __wraps = {
+    openFeedView: [window.openFeedView, f => { origOpenFeed = f; }],
+    selectChat: [window.selectChat, f => { origSelectChat = f; }],
+    openSettingsModal: [window.openSettingsModal, f => { origOpenSettingsModal = f; }],
+    openUserProfile: [window.openUserProfile, f => { origOpenUserProfile = f; }]
+  };
+  function reapplyWrappers() {
+    Object.keys(__wraps).forEach(name => {
+      const [wrapper, setOrig] = __wraps[name];
+      if (window[name] !== wrapper) { setOrig(window[name]); window[name] = wrapper; }
+    });
+  }
+  window.addEventListener('load', reapplyWrappers);
+
   function init() {
+    reapplyWrappers();
     bindUi();
     syncCurrentAccountIntoList();
     syncBottomNavState();
