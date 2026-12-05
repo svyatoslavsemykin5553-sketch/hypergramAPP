@@ -5300,7 +5300,17 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }) + ' г.';
       };
 
-      const nextMsgsHtml = msgs.map((msg, idx) => {
+      // Incremental live DOM reconciliation: zero whole-screen flicker, instant live updates
+      const isPlaceholder = !!container.querySelector('.h-full.flex.items-center.justify-center');
+      if (switched || isPlaceholder) {
+        container.innerHTML = '';
+        __domHtmlCache.delete(container);
+      }
+
+      const desiredIds = new Set();
+      let lastAppendedNode = null;
+
+      msgs.forEach((msg, idx) => {
         const isNewMsg = !animatedMsgIds.has(msg.id);
         const isOut = msg.senderId === currentUserId && chat.type !== 'channel';
         const sender = usersMap[msg.senderId] || { id: msg.senderId, displayName: 'Пользователь', initials: '?', avatarColor: 'bg-slate-600', badges: {} };
@@ -5319,14 +5329,19 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         ` : '';
 
         if (!isOut && settings.blockedUsers.includes(msg.senderId)) {
-          return `${dateDividerHtml}
-            <div id="msg_${msg.id}" class="flex items-center gap-3 px-3 py-1 text-xs text-slate-500 dark:text-[#949ba4] italic">
-              <span>🚫 Сообщение от ${escapeHtml(sender.displayName)} скрыто (в чёрном списке)</span>
-            </div>
-          `;
+          const blkId = 'msg_' + msg.id;
+          desiredIds.add(blkId);
+          const blkHtml = `${dateDividerHtml}<div id="${blkId}" data-msig="blocked" class="flex items-center gap-3 px-3 py-1 text-xs text-slate-500 dark:text-[#949ba4] italic"><span>🚫 Сообщение от ${escapeHtml(sender.displayName)} скрыто (в чёрном списке)</span></div>`;
+          const existing = document.getElementById(blkId);
+          if (!existing) {
+            container.insertAdjacentHTML('beforeend', blkHtml);
+            lastAppendedNode = container.lastElementChild;
+          } else if (existing.dataset.msig !== 'blocked') {
+            existing.outerHTML = blkHtml;
+          }
+          return;
         }
 
-        // Discord message grouping: group consecutive messages by same sender within 5 minutes without reply/day break
         const isGrouped = !showDateDivider
           && prevMsg
           && prevMsg.senderId === msg.senderId
@@ -5369,7 +5384,6 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         const headerTime = settings.showTimestamps ? formatDiscordDate(msg.timestamp) : '';
         const shortTime = settings.showTimestamps ? formatTime(msg.timestamp) : '';
 
-        // Discord-style floating hover action bar (top right)
         const hoverToolbar = `
           <div class="opacity-0 group-hover:opacity-100 transition-opacity duration-100 absolute -top-3.5 right-3 z-10 flex items-center rounded-lg bg-white dark:bg-[#313338] border border-slate-200 dark:border-[#1e1f22] shadow-md overflow-hidden">
             <button type="button" onclick="toggleReaction('${msg.id}','❤️')" title="Нравится" class="px-2 py-1 hover:bg-slate-100 dark:hover:bg-[#3f4147] text-xs">❤️</button>
@@ -5493,48 +5507,79 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
           ${reactionsHtml ? `<div class="flex flex-wrap gap-1 mt-1.5">${reactionsHtml}</div>` : ''}
         `;
 
-        if (isGrouped) {
-          return `${dateDividerHtml}
-            <div id="msg_${msg.id}" class="dc-msg-row group relative flex items-start gap-3.5 px-2.5 sm:px-3.5 py-0.5 rounded-md hover:bg-slate-200/50 dark:hover:bg-[#2e3035]/70 transition-colors ${isNewMsg ? 'msg-animate' : ''}" oncontextmenu="openCtxMenu(event, '${msg.id}')" ontouchstart="startMsgLongPress(event, '${msg.id}')" ontouchmove="cancelMsgLongPress(event)" ontouchend="endMsgLongPress()" ontouchcancel="endMsgLongPress()" ondblclick="quickReactMsg('${msg.id}')">
-              ${hoverToolbar}
-              <div class="w-10 flex-shrink-0 text-right select-none pt-0.5">
-                <span class="opacity-0 group-hover:opacity-100 text-[10px] text-slate-400 dark:text-[#949ba4] font-medium">${shortTime}</span>
-              </div>
-              <div class="min-w-0 flex-1">
-                ${bodyHtml}
-              </div>
+        const rowInnerHtml = isGrouped ? `
+          ${hoverToolbar}
+          <div class="w-10 flex-shrink-0 text-right select-none pt-0.5">
+            <span class="opacity-0 group-hover:opacity-100 text-[10px] text-slate-400 dark:text-[#949ba4] font-medium">${shortTime}</span>
+          </div>
+          <div class="min-w-0 flex-1">
+            ${bodyHtml}
+          </div>
+        ` : `
+          ${hoverToolbar}
+          ${replyHtml}
+          <div class="flex items-start gap-3.5">
+            <div onclick="openUserProfile('${sender.id}')" class="w-10 h-10 flex-shrink-0 mt-0.5 cursor-pointer hover:opacity-90 transition">
+              ${avatarBoxHtml(chat.type === 'channel' ? chat : sender, 'w-10 h-10 rounded-full text-sm')}
             </div>
-          `;
-        }
-
-        return `${dateDividerHtml}
-          <div id="msg_${msg.id}" class="dc-msg-row group relative flex flex-col px-2.5 sm:px-3.5 pt-1.5 pb-0.5 mt-2.5 first:mt-0 rounded-md hover:bg-slate-200/50 dark:hover:bg-[#2e3035]/70 transition-colors ${isNewMsg ? 'msg-animate' : ''}" oncontextmenu="openCtxMenu(event, '${msg.id}')" ontouchstart="startMsgLongPress(event, '${msg.id}')" ontouchmove="cancelMsgLongPress(event)" ontouchend="endMsgLongPress()" ontouchcancel="endMsgLongPress()" ondblclick="quickReactMsg('${msg.id}')">
-            ${hoverToolbar}
-            ${replyHtml}
-            <div class="flex items-start gap-3.5">
-              <div onclick="openUserProfile('${sender.id}')" class="w-10 h-10 flex-shrink-0 mt-0.5 cursor-pointer hover:opacity-90 transition">
-                ${avatarBoxHtml(chat.type === 'channel' ? chat : sender, 'w-10 h-10 rounded-full text-sm')}
+            <div class="min-w-0 flex-1">
+              <div class="flex items-baseline gap-1.5 flex-wrap leading-tight mb-0.5">
+                <span onclick="openUserProfile('${sender.id}')" class="text-[15px] font-semibold cursor-pointer hover:underline ${isOut ? 'text-white' : 'text-slate-900 dark:text-white'}">${(chat.type !== 'channel' && sender && sender.badges) ? hgNameHtml({ displayName: headerName, badges: sender.badges, premiumStyle: sender.premiumStyle }) : escapeHtml(headerName)}</span>
+                ${renderBadges(headerBadges, true)}
+                ${(chat.type !== 'channel' && sender.customTitle) ? `<span class="text-[10px] px-1.5 py-0.2 rounded hg-accent-soft hg-accent-text font-bold uppercase tracking-wide">${escapeHtml(sender.customTitle)}</span>` : ''}
+                ${headerTime ? `<span class="text-[11px] text-slate-400 dark:text-[#949ba4] font-medium ml-0.5">${headerTime}</span>` : ''}
+                ${viewsHtml}
+                ${receiptHtml}
               </div>
-              <div class="min-w-0 flex-1">
-                <div class="flex items-baseline gap-1.5 flex-wrap leading-tight mb-0.5">
-                  <span onclick="openUserProfile('${sender.id}')" class="text-[15px] font-semibold cursor-pointer hover:underline ${isOut ? 'text-white' : 'text-slate-900 dark:text-white'}">${(chat.type !== 'channel' && sender && sender.badges) ? hgNameHtml({ displayName: headerName, badges: sender.badges, premiumStyle: sender.premiumStyle }) : escapeHtml(headerName)}</span>
-                  ${renderBadges(headerBadges, true)}
-                  ${(chat.type !== 'channel' && sender.customTitle) ? `<span class="text-[10px] px-1.5 py-0.2 rounded hg-accent-soft hg-accent-text font-bold uppercase tracking-wide">${escapeHtml(sender.customTitle)}</span>` : ''}
-                  ${headerTime ? `<span class="text-[11px] text-slate-400 dark:text-[#949ba4] font-medium ml-0.5">${headerTime}</span>` : ''}
-                  ${viewsHtml}
-                  ${receiptHtml}
-                </div>
-                ${bodyHtml}
-              </div>
+              ${bodyHtml}
             </div>
           </div>
         `;
-      }).join('');
-      const didChangeMsgs = setHtmlIfChanged(container, nextMsgsHtml);
+
+        const rowClass = isGrouped
+          ? `dc-msg-row group relative flex items-start gap-3.5 px-2.5 sm:px-3.5 py-0.5 rounded-md hover:bg-slate-200/50 dark:hover:bg-[#2e3035]/70 transition-colors ${isNewMsg ? 'msg-animate' : ''}`
+          : `dc-msg-row group relative flex flex-col px-2.5 sm:px-3.5 pt-1.5 pb-0.5 mt-2.5 first:mt-0 rounded-md hover:bg-slate-200/50 dark:hover:bg-[#2e3035]/70 transition-colors ${isNewMsg ? 'msg-animate' : ''}`;
+
+        const sig = JSON.stringify({
+          t: msg.text || '',
+          e: msg.editedAt || 0,
+          r: msg.reactions || {},
+          rd: isRead ? 1 : 0,
+          v: viewsCount,
+          g: isGrouped ? 1 : 0,
+          d: showDateDivider ? 1 : 0,
+          p: msg.poll?.votes || null
+        });
+
+        const rowId = 'msg_' + msg.id;
+        desiredIds.add(rowId);
+
+        const existingEl = document.getElementById(rowId);
+        if (!existingEl) {
+          const fragHtml = `${dateDividerHtml}<div id="${rowId}" class="${rowClass}" oncontextmenu="openCtxMenu(event, '${msg.id}')" ontouchstart="startMsgLongPress(event, '${msg.id}')" ontouchmove="cancelMsgLongPress(event)" ontouchend="endMsgLongPress()" ontouchcancel="endMsgLongPress()" ondblclick="quickReactMsg('${msg.id}')">${rowInnerHtml}</div>`;
+          container.insertAdjacentHTML('beforeend', fragHtml);
+          const addedEl = document.getElementById(rowId);
+          if (addedEl) addedEl.dataset.msig = sig;
+          lastAppendedNode = addedEl || container.lastElementChild;
+        } else if (existingEl.dataset.msig !== sig) {
+          existingEl.className = rowClass;
+          existingEl.innerHTML = rowInnerHtml;
+          existingEl.dataset.msig = sig;
+        }
+      });
+
+      // Remove deleted messages
+      Array.from(container.querySelectorAll('[id^="msg_"]')).forEach(el => {
+        if (!desiredIds.has(el.id)) el.remove();
+      });
+
       msgs.forEach(m => animatedMsgIds.add(m.id));
-      if (didChangeMsgs || switched) {
-        container.scrollTop = (switched || nearBottom || mineNew) ? container.scrollHeight : prevTop;
+      if (switched || nearBottom || mineNew) {
+        container.scrollTop = container.scrollHeight;
+      } else {
+        container.scrollTop = prevTop;
       }
+      
       markActiveChatAsRead();
       markChannelPostsViewed(chat, msgs);
     }
@@ -6193,13 +6238,13 @@ window.__hgSeekVoice = function(e, msgId) {
         ...(window.__takeSendMode ? window.__takeSendMode() : {})
       };
       if (mediaPayload) msgDoc.media = mediaPayload;
+      playSound('send');
       try {
         await dbSet('hg_messages', id, msgDoc);
-        playSound('send');
         if (!msgDoc.quiet) triggerPushWorkerForMessage(id);
       } catch (err) {
-        console.error('Send message error:', err);
-        showToast('Не удалось отправить сообщение: ' + (err?.message || 'ошибка сети'), 'error');
+        console.warn('Cloud sync error on sendMessage (kept locally):', err);
+        if (!msgDoc.quiet) triggerPushWorkerForMessage(id);
       }
     };
 
