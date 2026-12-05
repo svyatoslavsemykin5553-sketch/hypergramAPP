@@ -596,90 +596,72 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
 
       <!-- ЛЕНТА ПОСТОВ (X / INSTAGRAM STYLE) -->
       <div id="feedContainer" class="hidden flex-1 flex flex-col h-full min-h-0">
-        <header class="min-h-16 px-3 sm:px-5 py-2 flex flex-col gap-2 bg-white/95 dark:bg-[#1a1917]/95 border-b border-slate-200 dark:border-[#2e2b28] flex-shrink-0">
-          <div class="flex items-center justify-between gap-2 w-full">
-            <div class="w-10 flex-shrink-0"></div>
-            <div class="flex-1 min-w-0 text-center flex flex-col items-center">
-              <div class="font-display font-extrabold text-base sm:text-lg leading-tight inline-flex items-center justify-center gap-1.5">
-                <span>Лента HYPERCHAT</span>
+        <header id="feedHeader" class="relative px-3 py-2 flex flex-col gap-2 bg-white/95 dark:bg-[#1a1917]/95 border-b border-slate-200 dark:border-[#2e2b28] flex-shrink-0 w-full max-w-full overflow-hidden">
+          <div id="feedTitleRow" class="flex items-center gap-2 w-full min-w-0 h-12">
+            <div class="flex-1 min-w-0">
+              <div class="font-display font-extrabold text-lg leading-tight flex items-center gap-2">
+                <span class="truncate">Лента</span>
                 <span id="feedTotalBadge" class="text-[11px] px-2 py-0.5 rounded-full hg-accent-soft hg-accent-text font-bold">0</span>
               </div>
-              <div class="text-[11px] text-slate-500 dark:text-[#8d887c] truncate max-w-full">Публикации, фото и хэштеги</div>
+              <div class="text-[11px] text-slate-500 dark:text-[#8d887c] truncate">Публикации, фото и хэштеги</div>
             </div>
-            <div class="w-10 flex items-center justify-end flex-shrink-0">
-              <button type="button" id="btnFeedSearchToggle" onclick="window.toggleFeedSearch && window.toggleFeedSearch()" title="Поиск по ленте" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] hg-accent-text flex items-center justify-center transition relative z-10" style="touch-action:manipulation">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                </svg>
-              </button>
-            </div>
+            <button type="button" id="btnFeedSearchToggle" onclick="window.toggleFeedSearch && window.toggleFeedSearch(true)" title="Поиск по ленте" class="w-12 h-12 rounded-full bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] hg-accent-text flex items-center justify-center flex-shrink-0 active:scale-95 transition" style="touch-action:manipulation">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            </button>
           </div>
 
-          <div id="feedSearchBar" class="hidden w-full max-w-full min-w-0 overflow-hidden items-center gap-2 pb-0.5">
-            <input id="feedSearchInput" type="search" oninput="window.onFeedSearchInput && window.onFeedSearchInput(this.value)" placeholder="Поиск по ленте..." class="flex-1 min-w-0 w-0 px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#262421] text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none" />
-            <button type="button" onclick="window.toggleFeedSearch && window.toggleFeedSearch(false)" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-[#262421] text-xs font-bold text-[#949ba4]">✕</button>
+          <div id="feedSearchBar" class="hidden w-full min-w-0 items-center gap-2 h-12">
+            <button type="button" onclick="window.toggleFeedSearch && window.toggleFeedSearch(false)" title="Закрыть поиск" class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 text-slate-500 dark:text-[#b5bac1] active:scale-95">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <input id="feedSearchInput" type="search" oninput="window.onFeedSearchInput && window.onFeedSearchInput(this.value)" placeholder="Поиск по ленте" class="flex-1 min-w-0 w-0 h-11 px-4 rounded-full bg-slate-100 dark:bg-[#262421] text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none" />
           </div>
 
-          <div class="flex items-center justify-center gap-1 flex-wrap">
-            <button onclick="setFeedFilter('all')" id="feedTabAll" class="px-2.5 sm:px-3 py-1 rounded-xl text-xs font-semibold hg-accent-bg text-white transition">Все</button>
-            <button onclick="setFeedFilter('verified')" id="feedTabVerified" class="px-2.5 sm:px-3 py-1 rounded-xl text-xs font-semibold text-slate-500 dark:text-[#8d887c] hover:bg-slate-100 dark:hover:bg-[#2a2724] transition">С галочкой</button>
-            <button onclick="setFeedFilter('mine')" id="feedTabMine" class="px-2.5 sm:px-3 py-1 rounded-xl text-xs font-semibold text-slate-500 dark:text-[#8d887c] hover:bg-slate-100 dark:hover:bg-[#2a2724] transition">Мои</button>
+          <div id="feedFilterRow" class="flex items-center gap-2 overflow-x-auto no-scrollbar -mx-1 px-1">
+            <button onclick="setFeedFilter('all')" id="feedTabAll" class="px-3.5 py-1.5 rounded-full text-xs font-semibold hg-accent-bg text-white transition whitespace-nowrap">Все</button>
+            <button onclick="setFeedFilter('verified')" id="feedTabVerified" class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-500 dark:text-[#8d887c] bg-slate-100 dark:bg-[#262421] transition whitespace-nowrap">С галочкой</button>
+            <button onclick="setFeedFilter('mine')" id="feedTabMine" class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-500 dark:text-[#8d887c] bg-slate-100 dark:bg-[#262421] transition whitespace-nowrap">Мои</button>
           </div>
         </header>
 
         <div id="feedScrollArea" class="flex-1 overflow-y-auto custom-scroll px-3 sm:px-6 py-4 select-text">
           <div class="max-w-xl mx-auto space-y-4 pb-12">
-            <!-- СОЗДАНИЕ ПОСТА -->
-            <div class="rounded-3xl bg-white dark:bg-[#1e1f22] border border-slate-200 dark:border-[#2e2b28] shadow-sm overflow-hidden">
-              <div class="flex items-center gap-3 px-4 pt-4">
-                <div id="feedComposerAvatar" class="w-11 h-11 rounded-full flex items-center justify-center font-bold text-white text-sm flex-shrink-0"></div>
-                <div class="min-w-0 flex-1">
-                  <div id="feedComposerName" class="text-sm font-bold truncate flex items-center gap-1"></div>
-                  <div class="text-[11px] text-slate-400">Новый пост</div>
-                </div>
-                <select id="feedTopicSelect" class="max-w-[46%] pl-3 pr-2 py-1.5 rounded-full hg-accent-soft hg-accent-text text-[11px] font-bold focus:outline-none border-0 truncate">
-                  <option value="Общее">Общее</option>
-                  <option value="Технологии">Технологии</option>
-                  <option value="Игры и RP">Игры и RP</option>
-                  <option value="Жизнь и мысли">Жизнь и мысли</option>
-                  <option value="Новости">Новости</option>
-                  <option value="Юмор">Юмор</option>
-                </select>
-              </div>
-
-              <div class="px-4 pt-3">
-                <textarea id="feedPostInput" rows="3" maxlength="500" oninput="updateFeedCharCount()" placeholder="Что нового?" class="w-full bg-transparent text-slate-900 dark:text-slate-100 placeholder-slate-400 text-[15px] leading-relaxed resize-none focus:outline-none"></textarea>
-
-                <div id="feedImagePreviewWrap" class="hidden relative rounded-2xl overflow-hidden border border-slate-200 dark:border-[#36322e] bg-black/20 mb-2">
-                  <img id="feedImagePreview" src="" alt="" class="max-h-72 w-full object-contain mx-auto" />
-                  <button type="button" onclick="clearFeedPostImage()" title="Убрать фото" class="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/75 hover:bg-black text-white text-xs font-bold flex items-center justify-center transition">✕</button>
-                </div>
-
-                <div class="flex items-center gap-2 px-3 py-2 rounded-2xl bg-slate-100 dark:bg-[#141517]">
-                  <span class="hg-accent-text font-bold text-sm">#</span>
-                  <input id="feedHashtagsInput" type="text" maxlength="120" placeholder="хэштеги: #android #hyperchat" class="flex-1 min-w-0 bg-transparent text-slate-900 dark:text-slate-100 placeholder-slate-400 text-xs focus:outline-none" />
-                </div>
-              </div>
-
-              <div class="flex items-center justify-between gap-2 px-4 py-3 mt-1">
-                <div class="flex items-center gap-2.5">
-                  <input id="feedImageInput" type="file" accept="image/*" class="hidden" onchange="handleFeedImageSelect(event)" />
-                  <button type="button" onclick="triggerFeedImageSelect()" title="Добавить фото" class="w-10 h-10 rounded-full hg-accent-soft hg-accent-text flex items-center justify-center transition active:scale-95">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                    </svg>
-                  </button>
-                  <span id="feedCharCounter" class="text-[11px] text-slate-400 tabular-nums">0 / 500</span>
-                </div>
-                <button type="button" onclick="publishFeedPost()" class="px-6 py-2.5 rounded-full hg-accent-bg text-white text-sm font-bold transition active:scale-95 shadow-sm">
-                  Опубликовать
-                </button>
-              </div>
-            </div>
-
             <!-- СПИСОК ПОСТОВ -->
-            <div id="feedPostsList" class="space-y-3.5"></div>
+            <div id="feedPostsList" class="space-y-2.5"></div>
           </div>
+        </div>
+
+        <!-- СОЗДАНИЕ ПОСТА (Telegram-style панель) -->
+        <div id="feedComposerBar" class="flex-shrink-0 border-t border-slate-200 dark:border-[#2e2b28] bg-white/95 dark:bg-[#1a1917]/95 px-2.5 pt-2">
+          <div id="feedImagePreviewWrap" class="hidden relative mb-2 mx-1 w-24 h-24 rounded-2xl overflow-hidden border border-slate-200 dark:border-[#36322e] bg-black/20">
+            <img id="feedImagePreview" src="" alt="" class="w-full h-full object-cover" />
+            <button type="button" onclick="clearFeedPostImage()" title="Убрать фото" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/75 text-white text-[11px] font-bold flex items-center justify-center">✕</button>
+          </div>
+          <div class="fc-meta items-center gap-2 mb-2 px-1 min-w-0">
+            <div id="feedComposerAvatar" class="w-6 h-6 rounded-full flex items-center justify-center font-bold text-white text-[9px] flex-shrink-0"></div>
+            <div id="feedComposerName" class="hidden"></div>
+            <select id="feedTopicSelect" class="flex-shrink-0 pl-3 pr-2 py-1.5 rounded-full hg-accent-soft hg-accent-text text-[11px] font-bold focus:outline-none border-0">
+              <option value="Общее">Общее</option>
+              <option value="Технологии">Технологии</option>
+              <option value="Игры и RP">Игры и RP</option>
+              <option value="Жизнь и мысли">Жизнь и мысли</option>
+              <option value="Новости">Новости</option>
+              <option value="Юмор">Юмор</option>
+            </select>
+            <input id="feedHashtagsInput" type="text" maxlength="120" placeholder="#хэштеги" class="flex-1 min-w-0 w-0 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-[#262421] text-slate-900 dark:text-slate-100 placeholder-slate-400 text-xs focus:outline-none" />
+            <span id="feedCharCounter" class="text-[10px] text-slate-400 tabular-nums flex-shrink-0">0 / 500</span>
+          </div>
+          <div class="flex items-end gap-2">
+            <input id="feedImageInput" type="file" accept="image/*" class="hidden" onchange="handleFeedImageSelect(event)" />
+            <button type="button" onclick="triggerFeedImageSelect()" title="Добавить фото" class="w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0 text-slate-500 dark:text-[#b5bac1] hover:hg-accent-text active:scale-95 transition">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
+            </button>
+            <textarea id="feedPostInput" rows="1" maxlength="500" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,128)+'px';updateFeedCharCount();this.closest('#feedComposerBar').classList.toggle('has-text',!!this.value)" placeholder="Написать пост…" class="flex-1 min-w-0 px-4 py-2.5 rounded-3xl bg-slate-100 dark:bg-[#262421] text-slate-900 dark:text-slate-100 placeholder-slate-400 text-[15px] leading-snug resize-none focus:outline-none" style="max-height:128px"></textarea>
+            <button type="button" onclick="publishFeedPost()" title="Опубликовать" class="w-11 h-11 rounded-full hg-accent-bg text-white flex items-center justify-center flex-shrink-0 active:scale-90 transition shadow">
+              <svg class="w-5 h-5 translate-x-px" viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.45-7.48a1 1 0 000-1.84L3.4 3.6a.993.993 0 00-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .71.73 1.2 1.39.91z"/></svg>
+            </button>
+          </div>
+          <div class="h-2"></div>
         </div>
       </div>
 
@@ -4327,26 +4309,37 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     });
 
     window.logout = function() {
-      if (call) endCall();
-      stopCallListeners();
-      notifyTyping(false);
-      resetReadCursorsCache();
       const uid = currentUserId;
-      saveLastChat();
-      if (uid && usersMap[uid]) {
-        lastPresenceSentAt = 0;
-        dbUpdate('hg_users', uid, { isOnline: false, isAppForeground: false, activePushChatId: '', lastSeenAt: Date.now(), lastLogoutAt: Date.now() }).catch(() => {});
-      }
-      clearSession();
+      const safe = (fn) => { try { fn(); } catch (e) { console.warn('logout step failed:', e); } };
+      // 1) Мгновенно переключаем интерфейс — без ожидания остальной очистки
+      safe(() => { document.getElementById('hgAccSheetOverlay')?.classList.add('hidden'); });
+      safe(() => { document.getElementById('hgProfilePage')?.classList.add('hidden'); });
+      safe(() => { document.getElementById('hgSettingsPage')?.classList.add('hidden'); });
+      safe(() => { document.getElementById('feedContainer')?.classList.add('hidden'); });
+      safe(() => { document.getElementById('app').classList.add('hidden'); });
+      safe(() => { document.getElementById('authScreen').classList.remove('hidden'); });
+      safe(() => saveLastChat());
+      safe(() => clearSession());
       currentUserId = null;
-      closeInfoPanel();
-      closeAdminModal();
-      closeSettingsModal();
-      closeDrawer();
-      document.getElementById('app').classList.add('hidden');
-      document.getElementById('authScreen').classList.remove('hidden');
-      prefillLastLogin();
-      showToast('Вы вышли из аккаунта');
+      isFeedOpen = false;
+      safe(() => prefillLastLogin());
+      safe(() => showToast('Вы вышли из аккаунта'));
+      // 2) Остальное — фоном, любой сбой не мешает выходу
+      setTimeout(() => {
+        safe(() => { if (call) endCall(); });
+        safe(() => stopCallListeners());
+        safe(() => notifyTyping(false));
+        safe(() => resetReadCursorsCache());
+        safe(() => closeInfoPanel());
+        safe(() => closeAdminModal());
+        safe(() => closeSettingsModal());
+        safe(() => closeDrawer());
+        if (uid && usersMap[uid]) {
+          lastPresenceSentAt = 0;
+          const prev = currentUserId;
+          Promise.resolve().then(() => dbUpdate('hg_users', uid, { isOnline: false, isAppForeground: false, activePushChatId: '', lastSeenAt: Date.now(), lastLogoutAt: Date.now() })).catch(() => {});
+        }
+      }, 0);
     };
 
     function renderIfLoggedIn() {
@@ -5002,8 +4995,8 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         const el = document.getElementById(id);
         if (!el) return;
         el.className = feedFilter === key
-          ? 'px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold hg-accent-bg text-white transition'
-          : 'px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-500 dark:text-[#8d887c] hover:bg-slate-100 dark:hover:bg-[#2a2724] transition';
+          ? 'px-3.5 py-1.5 rounded-full text-xs font-semibold hg-accent-bg text-white transition whitespace-nowrap'
+          : 'px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-500 dark:text-[#8d887c] bg-slate-100 dark:bg-[#262421] transition whitespace-nowrap';
       });
 
       const fq = (window.__hgFeedSearchQuery || '').trim().toLowerCase();
@@ -5049,7 +5042,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
 
       if (!filtered.length) {
         listEl.innerHTML = `
-          <div class="p-8 rounded-2xl bg-white dark:bg-[#1e1f22] border border-slate-200 dark:border-[#2e2b28] text-center space-y-2">
+          <div class="p-8 rounded-2xl bg-white/80 dark:bg-[#1e1f22]/80 text-center space-y-2 mx-auto max-w-xs">
             <div class="text-sm font-bold">Постов пока нет</div>
             <div class="text-xs text-slate-500 dark:text-[#8d887c]">Станьте первым, кто опубликует запись в ленте!</div>
           </div>
@@ -5073,72 +5066,44 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         const canDelete = post.authorId === currentUserId || isAdmin();
 
         return `
-          <article class="rounded-2xl bg-white dark:bg-[#1e1f22] border border-slate-200 dark:border-[#2e2b28] overflow-hidden msg-animate">
-            <!-- Шапка поста -->
-            <div class="px-4 pt-3.5 pb-2.5 flex items-center justify-between gap-2">
-              <div onclick="openUserProfile('${author.id}')" class="flex items-center gap-2.5 min-w-0 cursor-pointer group">
-                ${avatarBoxHtml(author, 'w-10 h-10 rounded-full text-xs')}
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1 flex-wrap">
-                    <span class="text-sm font-bold truncate group-hover:underline">${hgNameHtml(author)}</span>
-                    ${renderBadges(author.badges, true)}
-                    ${author.customTitle ? `<span class="text-[10px] px-1.5 py-0.2 rounded hg-accent-soft hg-accent-text font-semibold">${escapeHtml(author.customTitle)}</span>` : ''}
-                  </div>
-                  <div class="text-[11px] text-slate-500 dark:text-[#8d887c] truncate">
-                    ${escapeHtml(author.username)} • ${formatPostRelativeTime(post.timestamp)}
-                  </div>
-                </div>
+          <article class="flex items-end gap-2 msg-animate">
+            <div onclick="openUserProfile('${author.id}')" class="flex-shrink-0 cursor-pointer self-start">${avatarBoxHtml(author, 'w-9 h-9 rounded-full text-xs')}</div>
+            <div class="hg-post-bubble min-w-0 flex-1 max-w-full rounded-2xl rounded-tl-md bg-white dark:bg-[#1e1f22] shadow-sm overflow-hidden">
+            <div class="px-3 pt-2 flex items-center justify-between gap-2">
+              <div onclick="openUserProfile('${author.id}')" class="flex items-center gap-1 min-w-0 cursor-pointer">
+                <span class="text-[13px] font-bold hg-accent-text truncate">${hgNameHtml(author)}</span>
+                ${renderBadges(author.badges, true)}
+                ${author.customTitle ? `<span class="text-[10px] px-1.5 rounded hg-accent-soft hg-accent-text font-semibold">${escapeHtml(author.customTitle)}</span>` : ''}
               </div>
-
-              ${canDelete ? `
-                <button onclick="deleteFeedPost('${post.id}')" title="Удалить пост" class="p-1.5 rounded-lg hover:bg-red-500/15 text-slate-400 hover:text-red-500 transition text-xs">
-                  🗑
-                </button>
-              ` : ''}
+              ${canDelete ? `<button onclick="deleteFeedPost('${post.id}')" title="Удалить пост" class="p-1 -mr-1 rounded-lg text-slate-400 hover:text-red-500 text-xs">🗑</button>` : ''}
             </div>
 
-            <!-- Тема и хэштеги поста -->
-            ${(post.topic || (Array.isArray(post.hashtags) && post.hashtags.length)) ? `
-              <div class="px-4 pb-2 flex items-center gap-1.5 flex-wrap">
-                ${post.topic ? `<span onclick="window.setFeedSearchFilter && window.setFeedSearchFilter('${escapeHtml(post.topic)}')" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold hg-accent-soft hg-accent-text cursor-pointer">${escapeHtml(post.topic)}</span>` : ''}
-                ${(Array.isArray(post.hashtags) ? post.hashtags : []).map(tag => `<span onclick="window.setFeedSearchFilter && window.setFeedSearchFilter('#${escapeHtml(tag)}')" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-[#2b2d31] text-sky-400 cursor-pointer">#${escapeHtml(tag)}</span>`).join('')}
-              </div>
-            ` : ''}
-
-            <!-- Текст поста -->
-            ${post.text ? `
-              <div class="px-4 pb-3 text-sm leading-relaxed whitespace-pre-wrap break-words">${formatMessageBodyHtml(post.text)}</div>
-            ` : ''}
-
-            <!-- Картинка поста (Instagram style) -->
             ${post.imageUrl ? `
-              <div class="bg-black/30 border-y border-slate-200/70 dark:border-[#2b2d31]">
-                <img src="${escapeHtml(post.imageUrl)}" alt="" loading="lazy" onclick="openFeedPostMedia('${post.id}')" class="w-full max-h-[460px] object-contain mx-auto cursor-pointer hover:opacity-95 transition" />
+              <div class="mt-1.5 bg-black/20">
+                <img src="${escapeHtml(post.imageUrl)}" alt="" loading="lazy" onclick="openFeedPostMedia('${post.id}')" class="w-full max-h-[420px] object-cover cursor-pointer" />
               </div>
             ` : ''}
 
-            <!-- Панель действий (Лайк, Комментарии, Поделиться) -->
-            <div class="px-4 py-2.5 flex items-center gap-5 border-t border-slate-200/70 dark:border-[#2b2d31] text-xs font-semibold">
-              <button onclick="togglePostLike('${post.id}')" class="flex items-center gap-1.5 transition ${isLiked ? 'text-rose-500' : 'text-slate-500 dark:text-[#949ba4] hover:text-rose-500'}">
-                <svg class="w-4 h-4" fill="${isLiked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
-                </svg>
-                <span>${likes.length}</span>
-              </button>
+            ${post.text ? `<div class="px-3 pt-1.5 text-[15px] leading-snug whitespace-pre-wrap break-words">${formatMessageBodyHtml(post.text)}</div>` : ''}
 
-              <button onclick="togglePostComments('${post.id}')" class="flex items-center gap-1.5 transition ${commentsExpanded ? 'hg-accent-text' : 'text-slate-500 dark:text-[#949ba4] hover:text-slate-900 dark:hover:text-white'}">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
-                </svg>
-                <span>${comments.length}</span>
-              </button>
+            ${(post.topic || (Array.isArray(post.hashtags) && post.hashtags.length)) ? `
+              <div class="px-3 pt-1 flex items-center gap-x-2 flex-wrap text-[13px] hg-accent-text">
+                ${post.topic ? `<span onclick="window.setFeedSearchFilter && window.setFeedSearchFilter('${escapeHtml(post.topic)}')" class="cursor-pointer">#${escapeHtml(String(post.topic).replace(/\s+/g, '_'))}</span>` : ''}
+                ${(Array.isArray(post.hashtags) ? post.hashtags : []).map(tag => `<span onclick="window.setFeedSearchFilter && window.setFeedSearchFilter('#${escapeHtml(tag)}')" class="cursor-pointer">#${escapeHtml(String(tag).replace(/^#+/, ''))}</span>`).join('')}
+              </div>
+            ` : ''}
 
-              <button onclick="shareFeedPost('${post.id}')" class="flex items-center gap-1.5 text-slate-500 dark:text-[#949ba4] hover:text-slate-900 dark:hover:text-white transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
-                </svg>
-                <span>Поделиться</span>
-              </button>
+            <div class="px-3 pt-1.5 pb-2 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <button onclick="togglePostLike('${post.id}')" class="h-7 px-2.5 rounded-full flex items-center gap-1 text-xs font-semibold transition active:scale-95 ${isLiked ? 'bg-rose-500/15 text-rose-500' : 'bg-slate-100 dark:bg-[#2a2c31] text-slate-500 dark:text-[#b5bac1]'}">
+                  <span>${isLiked ? '❤️' : '🤍'}</span><span>${likes.length}</span>
+                </button>
+                <button onclick="togglePostComments('${post.id}')" class="h-7 px-2.5 rounded-full flex items-center gap-1 text-xs font-semibold transition active:scale-95 ${commentsExpanded ? 'hg-accent-soft hg-accent-text' : 'bg-slate-100 dark:bg-[#2a2c31] text-slate-500 dark:text-[#b5bac1]'}">
+                  <span>💬</span><span>${comments.length}</span>
+                </button>
+                <button onclick="shareFeedPost('${post.id}')" title="Поделиться" class="h-7 w-8 rounded-full flex items-center justify-center text-xs bg-slate-100 dark:bg-[#2a2c31] text-slate-500 dark:text-[#b5bac1] active:scale-95">↗</button>
+              </div>
+              <span class="text-[11px] text-slate-400 whitespace-nowrap">${formatPostRelativeTime(post.timestamp)}</span>
             </div>
 
             <!-- Комментарии -->
@@ -5177,6 +5142,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
                 </div>
               </div>
             ` : ''}
+            </div>
           </article>
         `;
       }).join('');
@@ -5185,6 +5151,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
 
     window.selectChat = function(chatId) {
       isFeedOpen = false;
+      lastRenderedChatId = null; // при каждом открытии чата — перерисовка и прокрутка в конец
       document.getElementById('feedContainer')?.classList.add('hidden');
       if (window.dcUpdateRailActive) window.dcUpdateRailActive();
       if (activeChatId !== chatId) {
@@ -5593,6 +5560,14 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         container.scrollTop = prevTop;
       }
       
+      if (switched) {
+        const stick = () => { container.scrollTop = container.scrollHeight; };
+        requestAnimationFrame(stick);
+        setTimeout(stick, 120);
+        setTimeout(stick, 450);
+        container.querySelectorAll('img').forEach(im => { if (!im.complete) im.addEventListener('load', stick, { once: true }); });
+      }
+
       markActiveChatAsRead();
       markChannelPostsViewed(chat, msgs);
     }
@@ -6228,11 +6203,13 @@ window.__hgSeekVoice = function(e, msgId) {
       const id = 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
       delete chatDraftsMap[activeChatId];
       notifyTyping(false);
-      const keepKeyboardOpen = document.activeElement === input;
+      const keepKeyboardOpen = document.activeElement === input || (window.__hgKbWanted && Date.now() - window.__hgKbWanted < 2000);
       input.value = '';
       input.style.height = 'auto';
       if (keepKeyboardOpen) {
+        try { input.focus({ preventScroll: true }); } catch (e) {}
         requestAnimationFrame(() => input.focus({ preventScroll: true }));
+        setTimeout(() => { if (document.activeElement !== input) input.focus({ preventScroll: true }); }, 60);
       }
       const replyId = replyToMsgId;
       cancelReply();
@@ -6434,6 +6411,7 @@ window.__hgSeekVoice = function(e, msgId) {
     window.closeInfoPanel = function() {
       infoTarget = null;
       const p = document.getElementById('rightInfoPanel');
+      if (!p) return;
       p.classList.add('hidden');
       p.classList.remove('flex');
     };
@@ -7351,7 +7329,7 @@ window.__hgSeekVoice = function(e, msgId) {
     };
 
     window.closeAdminModal = function() {
-      document.getElementById('adminModal').classList.add('hidden');
+      document.getElementById('adminModal')?.classList.add('hidden');
     };
 
     window.setAdminTab = function(tab) {
@@ -7537,8 +7515,8 @@ window.__hgSeekVoice = function(e, msgId) {
     };
 
     window.closeDrawer = function() {
-      document.getElementById('drawerOverlay').classList.add('hidden');
-      document.getElementById('mainDrawer').classList.add('-translate-x-full');
+      document.getElementById('drawerOverlay')?.classList.add('hidden');
+      document.getElementById('mainDrawer')?.classList.add('-translate-x-full');
     };
 
     window.toggleEmojiPopover = function(e) {
@@ -10020,17 +9998,19 @@ setInterval(drawer, 1500);
 
   window.toggleFeedSearch = function (force) {
     const bar = document.getElementById('feedSearchBar');
+    const title = document.getElementById('feedTitleRow');
     const inp = document.getElementById('feedSearchInput');
     if (!bar) return;
     const willOpen = typeof force === 'boolean' ? force : bar.classList.contains('hidden');
     bar.classList.toggle('hidden', !willOpen);
     bar.classList.toggle('flex', willOpen);
+    if (title) title.classList.toggle('hidden', willOpen);
     if (!willOpen) {
       window.__hgFeedSearchQuery = '';
       if (inp) inp.value = '';
       if (window.renderIfLoggedIn) window.renderIfLoggedIn();
     } else if (inp) {
-      inp.focus();
+      setTimeout(() => inp.focus(), 30);
     }
   };
 
@@ -10043,6 +10023,7 @@ setInterval(drawer, 1500);
     const bar = document.getElementById('feedSearchBar');
     const inp = document.getElementById('feedSearchInput');
     if (bar) { bar.classList.remove('hidden'); bar.classList.add('flex'); }
+    document.getElementById('feedTitleRow')?.classList.add('hidden');
     if (inp) inp.value = q || '';
     window.__hgFeedSearchQuery = q || '';
     if (window.renderIfLoggedIn) window.renderIfLoggedIn();
@@ -10180,6 +10161,14 @@ setInterval(drawer, 1500);
     const mainSend = document.getElementById('btnMainSend');
     if (mainSend && !mainSend.dataset.hgClickBound) {
       mainSend.dataset.hgClickBound = '1';
+      // Запоминаем, что клавиатура была открыта, и не даём кнопке забрать фокус у поля
+      const rememberKb = () => {
+        const mi = document.getElementById('messageInput');
+        if (mi && document.activeElement === mi) window.__hgKbWanted = Date.now();
+      };
+      mainSend.addEventListener('touchstart', rememberKb, { passive: true });
+      mainSend.addEventListener('pointerdown', rememberKb, { passive: true });
+      mainSend.addEventListener('mousedown', (e) => { rememberKb(); e.preventDefault(); });
       mainSend.addEventListener('click', function (e) {
         e.preventDefault();
         e.stopPropagation();
@@ -10245,5 +10234,22 @@ setInterval(drawer, 1500);
 })();
 </script>
 
+
+<style id="hgFeedTg">
+  #feedScrollArea { background: var(--hg-feed-bg, rgba(127,127,127,.07)); }
+  #feedScrollArea > div { max-width: 100% !important; }
+  #feedComposerBar .fc-meta { display: none; }
+  #feedComposerBar:focus-within .fc-meta, #feedComposerBar.has-text .fc-meta { display: flex; }
+  #feedSearchBar.flex { display: flex; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { scrollbar-width: none; }
+  @media (max-width: 767px) {
+    body.hg-show-bnav #feedScrollArea { padding-bottom: 12px !important; }
+    body.hg-show-bnav #feedComposerBar { padding-bottom: calc(56px + env(safe-area-inset-bottom)); }
+    body.hg-show-bnav:has(#feedPostInput:focus) #hgBottomNav { display: none !important; }
+    body.hg-show-bnav:has(#feedPostInput:focus) #feedComposerBar { padding-bottom: 0; }
+    #feedScrollArea { padding-left: 8px !important; padding-right: 8px !important; }
+  }
+</style>
 </body>
 </html>
