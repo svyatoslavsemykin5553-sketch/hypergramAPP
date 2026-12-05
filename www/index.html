@@ -517,11 +517,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     <!-- ЛЕВАЯ ПАНЕЛЬ -->
     <aside id="leftSidebar" class="w-full md:w-[340px] lg:w-[360px] flex-shrink-0 h-full flex flex-col bg-white dark:bg-[#1a1917] border-r border-slate-200 dark:border-[#2e2b28] z-20">
       <div class="px-3 pt-3 pb-2 flex items-center gap-1.5">
-        <button onclick="openDrawer()" title="Меню" class="p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-[#2a2724] text-slate-600 dark:text-slate-300 transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
-          </svg>
-        </button>
+        
 
         <div class="flex items-center gap-2 flex-1 min-w-0">
           <div class="truncate">
@@ -541,6 +537,11 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
           <span class="uppercase tracking-wider text-[10px] font-bold">Админ</span>
         </button>
 
+        <button onclick="openSavedMessagesChat()" title="Избранное" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-[#2a2724] text-slate-500 dark:text-[#949ba4] hover:text-amber-400 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+          </svg>
+        </button>
         <button onclick="openCreateChatModal()" title="Создать чат или канал" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-[#2a2724] hg-accent-text transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
@@ -560,7 +561,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       <div id="chatFilterTabs" class="px-3 pb-2 flex items-center gap-1 overflow-x-auto custom-scroll"></div>
       <div id="chatList" class="flex-1 overflow-y-auto custom-scroll p-2 space-y-1"></div>
 
-      <div id="bottomProfileBar" class="p-2.5 border-t border-[#1e1f22] flex items-center justify-between gap-2">
+      <div id="bottomProfileBar" class="hidden" style="display:none !important;">
         <div onclick="openSettingsModal('profile')" title="Редактировать профиль" class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer p-1.5 rounded-lg hover:bg-white/5 transition">
           <div class="relative flex-shrink-0">
             <div id="bottomUserAvatar" class="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold text-white"></div>
@@ -866,39 +867,6 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       </div>
       <div id="rightInfoContent" class="flex-1 overflow-y-auto custom-scroll p-4 space-y-4"></div>
     </aside>
-
-    <!-- БОКОВОЕ МЕНЮ (DRAWER) -->
-    <div id="drawerOverlay" class="hidden fixed inset-0 bg-black/50 backdrop-blur-[2px] z-40" onclick="closeDrawer()"></div>
-    <div id="mainDrawer" class="fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-white dark:bg-[#1a1917] border-r border-slate-200 dark:border-[#2e2b28] z-50 transform -translate-x-full transition-transform duration-200 flex flex-col shadow-2xl">
-      <div class="p-5 bg-[#1e1f22] border-b border-white/5 text-white">
-        <div id="drawerAvatar" class="w-14 h-14 rounded-full bg-[#2b2d31] flex items-center justify-center text-xl font-bold mb-3"></div>
-        <div id="drawerName" class="font-bold text-base flex items-center gap-1.5 text-white"></div>
-        <div id="drawerUsername" class="text-xs text-[#949ba4] mt-0.5"></div>
-        <div id="drawerTitle" class="text-[11px] text-[#949ba4] mt-1"></div>
-      </div>
-      <div id="androidAccountSwitcher" class="px-3 py-2.5 border-b border-white/5 space-y-1.5"></div>
-      <nav class="flex-1 p-3 space-y-1 text-[#dbdee1]">
-        <button onclick="closeDrawer(); openSavedMessagesChat();" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-sm text-[#dbdee1] transition">
-          <span class="w-4 text-center text-[#949ba4]">★</span>
-          <span>Избранное</span>
-        </button>
-        <button id="drawerBtnLock" onclick="closeDrawer(); lockScreenNow();" class="hidden w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-sm text-[#dbdee1] transition">
-          <svg class="w-4 h-4 text-[#949ba4]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-          <span>Заблокировать экран</span>
-        </button>
-        <button id="drawerBtnAdmin" onclick="closeDrawer(); openAdminModal();" class="hidden w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-sm text-[#dbdee1] transition">
-          <svg class="w-4 h-4 text-[#949ba4]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
-          <span>Админ-панель</span>
-        </button>
-        <div class="my-2 border-t border-white/10"></div>
-        <button onclick="closeDrawer(); logout();" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-sm text-[#949ba4] hover:text-rose-400 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-          <span>Выйти из аккаунта</span>
-        </button>
-      </nav>
-    </div>
-
-
 
     <!-- МОДАЛЬНОЕ ОКНО: НАСТРОЙКИ HYPERCHAT -->
     <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/60  flex items-center justify-center p-2 sm:p-4">
@@ -3077,7 +3045,6 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
               persistHiddenChats((settings.hiddenChats || []).filter(id => id !== latest.chatId));
             }
             if (hadMore && latest && !latest.quiet && !(latest.deliverAt && latest.deliverAt > Date.now()) && latest.senderId !== currentUserId && !settings.blockedUsers.includes(latest.senderId) && !isChatMutedByUser(latest.chatId)) {
-              if (typeof window.hgNotifyIncomingMessage === 'function') { window.hgNotifyIncomingMessage(latest); }
               playSound('receive');
               if ((latest.chatId !== activeChatId || document.hidden) && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
                 const sName = usersMap[latest.senderId]?.displayName || latest.senderId;
@@ -3567,369 +3534,6 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         pushUpdatedAt: Date.now()
       }).catch(() => {});
     }
-
-    
-    // === RICH NOTIFICATIONS WITH AVATAR, INLINE REPLY & MARK READ ===
-    (function () {
-      const __hgNotifiedMsgIds = new Set();
-      let __hgActiveNotifCard = null;
-
-      function buildSenderAvatarPng(sender) {
-        try {
-          const s = sender || {};
-          if (s.avatarUrl && /^(data:image\/|https?:\/\/)/i.test(s.avatarUrl)) {
-            return s.avatarUrl;
-          }
-          const canvas = document.createElement('canvas');
-          canvas.width = 128;
-          canvas.height = 128;
-          const ctx = canvas.getContext('2d');
-          const bgHex = (typeof pickSolidAvatarHex === 'function') ? pickSolidAvatarHex(s) : '#4f46e5';
-          ctx.fillStyle = bgHex;
-          ctx.beginPath();
-          ctx.arc(64, 64, 64, 0, Math.PI * 2);
-          ctx.fill();
-
-          const initials = String(s.initials || s.displayName || '?').trim().slice(0, 2).toUpperCase();
-          ctx.fillStyle = '#ffffff';
-          ctx.font = 'bold 50px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(initials, 64, 66);
-          return canvas.toDataURL('image/png');
-        } catch (e) {
-          return '';
-        }
-      }
-
-      window.hgMarkMessageRead = async function (chatId, messageId, timestamp) {
-        try {
-          if (!currentUserId || !chatId) return;
-          const msg = messageId ? messagesList.find(m => m.id === messageId) : null;
-          const msgTs = Number(timestamp || msg?.timestamp || Date.now()) || Date.now();
-          const curUser = usersMap[currentUserId];
-          if (curUser) {
-            const prevCursor = Number(curUser.readChats?.[chatId] || 0);
-            const nextCursor = Math.max(prevCursor, msgTs);
-            const nextReadChats = { ...(curUser.readChats || {}), [chatId]: nextCursor };
-            if (typeof lastSentReadCursor !== 'undefined') {
-              lastSentReadCursor[chatId] = Math.max(Number(lastSentReadCursor[chatId] || 0), nextCursor);
-            }
-            await dbUpdate('hg_users', currentUserId, { readChats: nextReadChats }).catch(() => {});
-          }
-          if (msg && typeof dbUpdate === 'function') {
-            const readers = Array.isArray(msg.readBy) ? msg.readBy : [];
-            if (!readers.includes(currentUserId)) {
-              await dbUpdate('hg_messages', msg.id, { readBy: [...readers, currentUserId] }).catch(() => {});
-            }
-          }
-          if (typeof renderIfLoggedIn === 'function') renderIfLoggedIn();
-          if (typeof showToast === 'function') showToast('Отмечено прочитанным', 'info');
-        } catch (err) {
-          console.warn('hgMarkMessageRead error:', err);
-        }
-      };
-
-      window.hgReplyFromNotification = async function (chatId, messageId, replyText) {
-        try {
-          const cleanText = String(replyText || '').trim();
-          if (!cleanText || !currentUserId || !chatId) return false;
-          const chat = chatsMap[chatId];
-          if (chat && typeof canWriteToChat === 'function') {
-            const perm = canWriteToChat(chat);
-            if (!perm.ok && perm.reason !== 'NOT_MEMBER') {
-              if (typeof showToast === 'function') showToast(perm.reason, 'error');
-              return false;
-            }
-          }
-          const finalText = typeof applyEmoticons === 'function' ? applyEmoticons(cleanText) : cleanText;
-          const id = 'm_nrep_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-          const msgDoc = {
-            id,
-            chatId,
-            senderId: currentUserId,
-            text: finalText,
-            replyToId: messageId || null,
-            reactions: {},
-            timestamp: Date.now(),
-            readBy: [currentUserId],
-            views: chat?.type === 'channel' ? [currentUserId] : []
-          };
-          await dbSet('hg_messages', id, msgDoc);
-          await window.hgMarkMessageRead(chatId, messageId, msgDoc.timestamp);
-          if (typeof triggerPushWorkerForMessage === 'function' && !msgDoc.quiet) {
-            triggerPushWorkerForMessage(id);
-          }
-          if (typeof playSound === 'function') playSound('send');
-          if (typeof showToast === 'function') showToast('Ответ отправлен', 'success');
-          return true;
-        } catch (err) {
-          console.warn('hgReplyFromNotification error:', err);
-          return false;
-        }
-      };
-
-      function dismissInAppNotifCard() {
-        if (__hgActiveNotifCard && __hgActiveNotifCard.parentNode) {
-          __hgActiveNotifCard.remove();
-        }
-        __hgActiveNotifCard = null;
-      }
-
-      function renderInAppNotifCard(payload) {
-        if (settings && settings.toastEnabled === false) return;
-        if (settings && settings.dndMode) return;
-        dismissInAppNotifCard();
-
-        const container = document.getElementById('toastContainer') || document.body;
-        const card = document.createElement('div');
-        card.className = 'pointer-events-auto w-80 max-w-[calc(100vw-24px)] rounded-2xl bg-[#1e1f22] border border-white/15 text-white shadow-2xl p-3.5 space-y-2.5 msg-animate';
-        card.style.zIndex = '2147483647';
-
-        const avHtml = typeof avatarBoxHtml === 'function'
-          ? avatarBoxHtml(payload.senderEntity, 'w-10 h-10 rounded-full text-xs')
-          : `<img src="${escapeHtml(payload.avatarUrl)}" class="w-10 h-10 rounded-full object-cover" />`;
-
-        card.innerHTML = `
-          <div class="flex items-start gap-2.5">
-            <div onclick="window.selectChat && window.selectChat('${escapeHtml(payload.chatId)}')" class="cursor-pointer flex-shrink-0">
-              ${avHtml}
-            </div>
-            <div onclick="window.selectChat && window.selectChat('${escapeHtml(payload.chatId)}')" class="min-w-0 flex-1 cursor-pointer">
-              <div class="text-xs font-bold truncate">${escapeHtml(payload.senderName)}</div>
-              <div class="text-[10px] text-[#949ba4] truncate">${escapeHtml(payload.chatTitle)}</div>
-              <div class="text-xs text-[#dbdee1] mt-1 line-clamp-2 break-words">${escapeHtml(payload.body)}</div>
-            </div>
-            <button type="button" data-action="close" class="text-[#949ba4] hover:text-white text-xs px-1">✕</button>
-          </div>
-
-          <div data-role="reply-box" class="hidden flex items-center gap-1.5 pt-1">
-            <input type="text" data-role="reply-input" placeholder="Написать ответ..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-[#121110] border border-white/10 text-xs text-white focus:outline-none" />
-            <button type="button" data-action="send-reply" class="px-3 py-1.5 rounded-xl hg-accent-bg text-white text-xs font-bold flex-shrink-0">→</button>
-          </div>
-
-          <div class="flex items-center gap-2 pt-1 border-t border-white/10">
-            <button type="button" data-action="open-reply" class="flex-1 py-1.5 px-2.5 rounded-xl hg-accent-bg text-white text-[11px] font-bold transition">Ответить</button>
-            <button type="button" data-action="mark-read" class="flex-1 py-1.5 px-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-[11px] font-semibold transition">Пометить прочитанным</button>
-          </div>
-        `;
-
-        const replyBox = card.querySelector('[data-role="reply-box"]');
-        const replyInput = card.querySelector('[data-role="reply-input"]');
-        const openReplyBtn = card.querySelector('[data-action="open-reply"]');
-        const sendReplyBtn = card.querySelector('[data-action="send-reply"]');
-        const markReadBtn = card.querySelector('[data-action="mark-read"]');
-        const closeBtn = card.querySelector('[data-action="close"]');
-
-        const submitInline = async () => {
-          const val = (replyInput?.value || '').trim();
-          if (!val) return;
-          const ok = await window.hgReplyFromNotification(payload.chatId, payload.messageId, val);
-          if (ok) dismissInAppNotifCard();
-        };
-
-        openReplyBtn?.addEventListener('click', (ev) => {
-          ev.stopPropagation();
-          replyBox?.classList.remove('hidden');
-          replyInput?.focus();
-        });
-        sendReplyBtn?.addEventListener('click', (ev) => {
-          ev.stopPropagation();
-          submitInline();
-        });
-        replyInput?.addEventListener('keydown', (ev) => {
-          if (ev.key === 'Enter') {
-            ev.preventDefault();
-            submitInline();
-          }
-        });
-        markReadBtn?.addEventListener('click', async (ev) => {
-          ev.stopPropagation();
-          await window.hgMarkMessageRead(payload.chatId, payload.messageId, payload.timestamp);
-          dismissInAppNotifCard();
-        });
-        closeBtn?.addEventListener('click', (ev) => {
-          ev.stopPropagation();
-          dismissInAppNotifCard();
-        });
-
-        container.prepend(card);
-        __hgActiveNotifCard = card;
-
-        setTimeout(() => {
-          if (card.parentNode) card.remove();
-          if (__hgActiveNotifCard === card) __hgActiveNotifCard = null;
-        }, 12000);
-      }
-
-      async function registerRichServiceWorker() {
-        try {
-          if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
-          const swCode = `
-            self.addEventListener('notificationclick', (event) => {
-              const data = (event.notification && event.notification.data) || {};
-              const action = event.action || '';
-              const replyText = event.reply || '';
-              event.notification.close();
-
-              event.waitUntil((async () => {
-                if (action === 'mark-read') {
-                  const allClients = await clients.matchAll({ type: 'window', includeUncontrolled: true });
-                  for (const c of allClients) {
-                    c.postMessage({ type: 'HG_NOTIF_MARK_READ', payload: data });
-                  }
-                  return;
-                }
-                if (action === 'reply' && replyText) {
-                  const allClients = await clients.matchAll({ type: 'window', includeUncontrolled: true });
-                  for (const c of allClients) {
-                    c.postMessage({ type: 'HG_NOTIF_REPLY', payload: { ...data, replyText } });
-                  }
-                  return;
-                }
-                const allClients = await clients.matchAll({ type: 'window', includeUncontrolled: true });
-                if (allClients.length > 0) {
-                  await allClients[0].focus();
-                  allClients[0].postMessage({ type: 'HG_NOTIF_OPEN', payload: data });
-                } else if (clients.openWindow) {
-                  await clients.openWindow('./');
-                }
-              })());
-            });
-          `;
-          const blob = new Blob([swCode], { type: 'application/javascript' });
-          const swUrl = URL.createObjectURL(blob);
-          await navigator.serviceWorker.register(swUrl);
-          navigator.serviceWorker.addEventListener('message', (ev) => {
-            const msg = ev.data || {};
-            if (msg.type === 'HG_NOTIF_MARK_READ' && msg.payload) {
-              window.hgMarkMessageRead(msg.payload.chatId, msg.payload.messageId, msg.payload.timestamp);
-            } else if (msg.type === 'HG_NOTIF_REPLY' && msg.payload) {
-              window.hgReplyFromNotification(msg.payload.chatId, msg.payload.messageId, msg.payload.replyText);
-            } else if (msg.type === 'HG_NOTIF_OPEN' && msg.payload?.chatId && typeof window.selectChat === 'function') {
-              window.selectChat(msg.payload.chatId);
-            }
-          });
-        } catch (e) {}
-      }
-
-      registerRichServiceWorker();
-
-      window.hgNotifyIncomingMessage = async function (msg) {
-        try {
-          if (!msg || !msg.id || !currentUserId) return;
-          if (__hgNotifiedMsgIds.has(msg.id)) return;
-          __hgNotifiedMsgIds.add(msg.id);
-
-          if (msg.senderId === currentUserId) return;
-          if (msg.quiet || (msg.deliverAt && msg.deliverAt > Date.now())) return;
-          if (settings?.blockedUsers?.includes(msg.senderId)) return;
-          if (typeof isChatMutedByUser === 'function' && isChatMutedByUser(msg.chatId)) return;
-          if (settings?.dndMode) return;
-
-          const chat = chatsMap[msg.chatId] || { id: msg.chatId, title: 'Чат' };
-          const sender = usersMap[msg.senderId] || {
-            id: msg.senderId,
-            displayName: msg.senderId || 'Пользователь',
-            username: '@' + (msg.senderId || 'user'),
-            initials: (msg.senderId || '?').slice(0, 2).toUpperCase(),
-            avatarColor: 'bg-indigo-500'
-          };
-          const avatarUrl = buildSenderAvatarPng(sender);
-          const chatMeta = typeof getChatMeta === 'function' ? getChatMeta(chat) : { title: chat.title || 'Чат' };
-          const bodyText = settings?.hidePreviews
-            ? 'Новое сообщение'
-            : ((typeof getMessagePreviewText === 'function' ? getMessagePreviewText(msg) : msg.text) || 'Новое сообщение');
-
-          const payload = {
-            chatId: msg.chatId,
-            messageId: msg.id,
-            timestamp: msg.timestamp || Date.now(),
-            senderId: msg.senderId,
-            senderName: sender.displayName || sender.username || 'Пользователь',
-            chatTitle: chatMeta.title || chat.title || 'HYPERCHAT',
-            body: bodyText,
-            avatarUrl,
-            senderEntity: sender
-          };
-
-          // 1. Android / Capacitor / Native bridge if present
-          const androidBridge = window.AndroidBridge || window.Android || window.HyperchatAndroid || null;
-          if (androidBridge && typeof androidBridge.showMessageNotification === 'function') {
-            try {
-              androidBridge.showMessageNotification(JSON.stringify({
-                chatId: payload.chatId,
-                messageId: payload.messageId,
-                timestamp: payload.timestamp,
-                senderId: payload.senderId,
-                senderName: payload.senderName,
-                chatTitle: payload.chatTitle,
-                body: payload.body,
-                avatarUrl: payload.avatarUrl,
-                actions: [
-                  { id: 'reply', label: 'Ответить', hasInput: true },
-                  { id: 'mark-read', label: 'Пометить прочитанным', hasInput: false }
-                ]
-              }));
-            } catch (e) {}
-          }
-
-          // 2. Web / Service Worker Notification with avatar + actions
-          if ('Notification' in window) {
-            if (Notification.permission === 'default') {
-              try { await Notification.requestPermission(); } catch (e) {}
-            }
-            if (Notification.permission === 'granted') {
-              const nOpts = {
-                body: payload.body,
-                icon: payload.avatarUrl || undefined,
-                badge: payload.avatarUrl || undefined,
-                image: (sender.avatarUrl && /^https?:\/\//i.test(sender.avatarUrl)) ? sender.avatarUrl : undefined,
-                tag: 'hg_msg_' + payload.chatId,
-                renotify: true,
-                data: payload,
-                actions: [
-                  { action: 'reply', title: 'Ответить', type: 'text', placeholder: 'Ваш ответ...' },
-                  { action: 'mark-read', title: 'Пометить прочитанным' }
-                ]
-              };
-              let shownViaSw = false;
-              if ('serviceWorker' in navigator) {
-                try {
-                  const reg = await navigator.serviceWorker.ready;
-                  if (reg && typeof reg.showNotification === 'function') {
-                    await reg.showNotification(payload.senderName, nOpts);
-                    shownViaSw = true;
-                  }
-                } catch (e) {}
-              }
-              if (!shownViaSw) {
-                try {
-                  const n = new Notification(payload.senderName, {
-                    body: payload.body,
-                    icon: payload.avatarUrl || undefined,
-                    tag: 'hg_msg_' + payload.chatId,
-                    data: payload
-                  });
-                  n.onclick = () => {
-                    window.focus();
-                    if (typeof window.selectChat === 'function') window.selectChat(payload.chatId);
-                    n.close();
-                  };
-                } catch (e) {}
-              }
-            }
-          }
-
-          // 3. In-app quick notification card with inline "Ответить" input & "Пометить прочитанным" button
-          if (payload.chatId !== activeChatId || document.hidden) {
-            renderInAppNotifCard(payload);
-          }
-        } catch (err) {
-          console.warn('hgNotifyIncomingMessage error:', err);
-        }
-      };
-    })();
 
     function triggerPushWorkerForMessage(messageId) {
       if (!messageId || !PUSH_WORKER_URL) return;
@@ -9262,58 +8866,6 @@ setInterval(drawer, 1500);
       } catch (e) { console.warn('Push init error:', e); }
     })();
   </script>
-<script id="androidDrawerAccounts">
-(function () {
-  function getList() {
-    try { return JSON.parse(localStorage.getItem('dc_accounts') || '[]') || []; } catch (e) { return []; }
-  }
-  function getCurId() {
-    try { return (JSON.parse(localStorage.getItem('hypergram_session_v1') || 'null') || {}).userId || ''; } catch (e) { return ''; }
-  }
-  function switchAcc(targetId) {
-    if (!targetId || targetId === getCurId()) return;
-    const v = JSON.stringify({ userId: targetId, loginAt: Date.now(), lastSeen: Date.now() });
-    localStorage.setItem('hypergram_session_v1', v);
-    try { sessionStorage.setItem('hypergram_session_v1', v); } catch (e) {}
-    localStorage.setItem('hypergram_last_login_v1', targetId);
-    location.reload();
-  }
-  function renderDrawerAccounts() {
-    const box = document.getElementById('androidAccountSwitcher');
-    if (!box) return;
-    const cur = getCurId();
-    const list = getList();
-    if (!cur) return;
-    box.innerHTML = `
-      <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:currentColor;margin-bottom:4px">Аккаунты (${list.length}/3)</div>
-      ${list.map(acc => {
-        const active = acc.userId === cur;
-        return `
-          <button type="button" data-acc-id="${acc.userId}" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:8px;border:0;cursor:pointer;text-align:left;background:${active ? 'rgba(88,101,242,.24)' : 'rgba(255,255,255,.04)'};color:#dbdee1;font-size:12px;font-weight:${active ? '700' : '500'}">
-            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${acc.name || acc.userId} <span style="color:currentColor;font-size:11px">${acc.handle || ''}</span></span>
-            <span style="font-size:10px;font-weight:800;color:${active ? '#a5b4fc' : 'currentColor'}">${active ? 'АКТИВЕН' : 'ВОЙТИ'}</span>
-          </button>
-        `;
-      }).join('')}
-      ${list.length < 3 ? `
-        <button type="button" id="androidAddAccountBtn" style="width:100%;margin-top:2px;padding:7px 9px;border-radius:8px;border:1px dashed rgba(255,255,255,.16);background:transparent;color:currentColor;font-size:11px;font-weight:700;cursor:pointer">+ Добавить аккаунт</button>
-      ` : ''}
-    `;
-    box.querySelectorAll('[data-acc-id]').forEach(btn => {
-      btn.onclick = () => switchAcc(btn.dataset.accId);
-    });
-    const addBtn = box.querySelector('#androidAddAccountBtn');
-    if (addBtn) {
-      addBtn.onclick = () => {
-        if (window.closeDrawer) window.closeDrawer();
-        if (window.logout) window.logout();
-      };
-    }
-  }
-  setInterval(renderDrawerAccounts, 1200);
-  document.addEventListener('DOMContentLoaded', renderDrawerAccounts);
-})();
-</script>
 <style id="hgAndroidLayoutShield">
   /* Safe-area insets for Android status bar & navigation bar */
   #leftSidebar > div:first-child,
@@ -9436,5 +8988,382 @@ setInterval(drawer, 1500);
     }
   }
 </style>
+
+<style id="hgAndroidTgNavAndPerf">
+  /* === ANDROID PERFORMANCE OPTIMIZATIONS === */
+  #chatList, #messagesContainer, #feedScrollArea {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    will-change: scroll-position;
+  }
+  .hg-chat-row, .dc-msg-row, #feedPostsList > article {
+    contain: layout style paint;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 68px;
+  }
+  .dc-msg-row {
+    contain-intrinsic-size: auto 56px;
+  }
+  #feedPostsList > article {
+    contain-intrinsic-size: auto 260px;
+  }
+  /* Lighter compositing on Android WebView */
+  header, #bottomProfileBar, #leftSidebar, #chatArea, #hgBottomNav, #hgAccSheet {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  @media (prefers-reduced-motion: reduce), (max-width: 767px) {
+    .msg-animate, .dc-msg-row.msg-animate {
+      animation-duration: 0.14s !important;
+    }
+  }
+
+  /* Hide side drawer & bottom profile bar globally */
+  #bottomProfileBar, #mainDrawer, #drawerOverlay, #btnHeaderFeed {
+    display: none !important;
+  }
+
+  /* === TELEGRAM-STYLE ICON-ONLY BOTTOM NAVIGATION BAR === */
+  #hgBottomNav {
+    display: none;
+  }
+  @media (max-width: 767px) {
+    #leftSidebar {
+      padding-bottom: calc(56px + env(safe-area-inset-bottom)) !important;
+    }
+    /* Show bottom bar when on chat list OR feed, hide when inside an open chat so keyboard/composer has full space */
+    body.hg-show-bnav #hgBottomNav {
+      display: flex !important;
+    }
+    body.hg-show-bnav #feedScrollArea {
+      padding-bottom: calc(74px + env(safe-area-inset-bottom)) !important;
+    }
+    #hgBottomNav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: calc(56px + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: var(--md-s1, #1a1917);
+      border-top: 1px solid var(--border-subtle, #2e2b28);
+      z-index: 45;
+      align-items: center;
+      justify-content: space-around;
+      transform: translateZ(0);
+    }
+    #hgBottomNav .hg-bnav-btn {
+      position: relative;
+      flex: 1;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: 0;
+      color: var(--text-muted, #949ba4);
+      cursor: pointer;
+      transition: color 0.14s ease, transform 0.12s ease;
+    }
+    #hgBottomNav .hg-bnav-btn:active {
+      transform: scale(0.88);
+    }
+    #hgBottomNav .hg-bnav-btn.active {
+      color: var(--hg-accent, #e2461f);
+    }
+    #hgBottomNav .hg-bnav-btn.active::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      width: 28px;
+      height: 3px;
+      border-radius: 0 0 4px 4px;
+      background: var(--hg-accent, #e2461f);
+    }
+    #hgBottomNav .hg-bnav-av {
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #fff;
+      border: 2px solid transparent;
+    }
+    #hgBottomNav .hg-bnav-btn.active .hg-bnav-av {
+      border-color: var(--hg-accent, #e2461f);
+    }
+  }
+
+  /* Account Switcher Bottom Sheet */
+  #hgAccSheetOverlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.58);
+    z-index: 80;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  #hgAccSheetOverlay.hidden {
+    display: none !important;
+  }
+  #hgAccSheet {
+    width: 100%;
+    max-width: 480px;
+    background: var(--md-s1, #1a1917);
+    color: var(--md-os, #e6e0e9);
+    border-top: 1px solid var(--border-subtle, #36322e);
+    border-radius: 24px 24px 0 0;
+    padding: 12px 16px calc(18px + env(safe-area-inset-bottom));
+    box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.5);
+    animation: hgMsgIn 0.18s cubic-bezier(0.2, 0, 0, 1) both;
+  }
+</style>
+
+<!-- TELEGRAM-STYLE ICON-ONLY BOTTOM BAR FOR ANDROID / MOBILE -->
+<nav id="hgBottomNav" aria-label="Навигация">
+  <!-- 1. Чаты -->
+  <button type="button" class="hg-bnav-btn active" data-bnav="chats" aria-label="Чаты">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+    </svg>
+  </button>
+
+  <!-- 2. Лента -->
+  <button type="button" class="hg-bnav-btn" data-bnav="feed" aria-label="Лента">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="3" width="18" height="18" rx="4"/>
+      <line x1="7" y1="8" x2="17" y2="8"/>
+      <line x1="7" y1="12" x2="17" y2="12"/>
+      <line x1="7" y1="16" x2="13" y2="16"/>
+    </svg>
+  </button>
+
+  <!-- 3. Профиль -->
+  <button type="button" class="hg-bnav-btn" data-bnav="profile" aria-label="Профиль">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="8" r="4"/>
+      <path d="M4 20c0-3.8 3.6-6.5 8-6.5s8 2.7 8 6.5"/>
+    </svg>
+  </button>
+
+  <!-- 4. Настройки -->
+  <button type="button" class="hg-bnav-btn" data-bnav="settings" aria-label="Настройки">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </svg>
+  </button>
+
+  <!-- 5. Смена аккаунта -->
+  <button type="button" class="hg-bnav-btn" data-bnav="accounts" aria-label="Смена аккаунта">
+    <span id="hgBnavAccWrap" style="position:relative;display:inline-flex;align-items:center;justify-content:center;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <polyline points="16 11 18 13 22 9"/>
+      </svg>
+    </span>
+  </button>
+</nav>
+
+<!-- ШТОРКА СМЕНЫ АККАУНТОВ -->
+<div id="hgAccSheetOverlay" class="hidden" onclick="if(event.target===this)window.closeHgAccSheet()">
+  <div id="hgAccSheet" onclick="event.stopPropagation()">
+    <div style="width:36px;height:4px;border-radius:999px;background:rgba(255,255,255,.22);margin:0 auto 12px;"></div>
+    <div id="hgAccSheetBody" class="space-y-2"></div>
+  </div>
+</div>
+
+<script id="hgAndroidTgBottomScript">
+(function () {
+  const LS = localStorage;
+  const K = 'dc_accounts';
+  const S = 'hyperchat_session_v1';
+
+  function getAccounts() {
+    try { return JSON.parse(LS.getItem(K) || '[]') || []; } catch (e) { return []; }
+  }
+  function getCurSessionId() {
+    try { return (JSON.parse(LS.getItem(S) || 'null') || {}).userId || ''; } catch (e) { return ''; }
+  }
+  function switchAccountTo(targetId) {
+    if (!targetId || targetId === getCurSessionId()) {
+      window.closeHgAccSheet();
+      return;
+    }
+    const v = JSON.stringify({ userId: targetId, loginAt: Date.now(), lastSeen: Date.now() });
+    LS.setItem(S, v);
+    try { sessionStorage.setItem(S, v); } catch (e) {}
+    LS.setItem('hyperchat_last_login_v1', targetId);
+    location.reload();
+  }
+
+  window.openHgAccSheet = function () {
+    const ov = document.getElementById('hgAccSheetOverlay');
+    const body = document.getElementById('hgAccSheetBody');
+    if (!ov || !body) return;
+    const list = getAccounts();
+    const cur = getCurSessionId();
+
+    body.innerHTML = `
+      <div class="flex items-center justify-between px-1 pb-1">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-[#949ba4]">Аккаунты (${list.length}/3)</span>
+        <button type="button" onclick="window.closeHgAccSheet()" class="p-1.5 rounded-lg text-xs text-[#949ba4] hover:text-white">✕</button>
+      </div>
+      ${list.map(acc => {
+        const active = acc.userId === cur;
+        const av = acc.img
+          ? `<img src="${acc.img}" class="w-10 h-10 rounded-full object-cover flex-shrink-0" />`
+          : `<div class="w-10 h-10 rounded-full flex items-center justify-center text-xs font-bold text-white flex-shrink-0" style="background:${acc.bg || '#4f46e5'}">${acc.ini || '?'}</div>`;
+        return `
+          <div data-switch-uid="${acc.userId}" class="flex items-center justify-between gap-3 p-2.5 rounded-2xl cursor-pointer transition ${active ? 'hg-accent-soft border hg-accent-border' : 'bg-[#262421] hover:bg-[#322f2b]'}">
+            <div class="flex items-center gap-3 min-w-0">
+              ${av}
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-white truncate">${acc.name || acc.userId}</div>
+                <div class="text-xs text-[#949ba4] truncate">${acc.handle || '@' + acc.userId}</div>
+              </div>
+            </div>
+            <span class="text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full ${active ? 'hg-accent-bg text-white' : 'bg-white/10 text-[#dbdee1]'}">${active ? 'Активен' : 'Войти'}</span>
+          </div>
+        `;
+      }).join('')}
+      <div class="grid ${list.length < 3 ? 'grid-cols-2' : 'grid-cols-1'} gap-2 pt-2">
+        ${list.length < 3 ? `
+          <button type="button" id="hgSheetAddAccBtn" class="py-2.5 px-3 rounded-xl hg-accent-bg text-white text-xs font-bold transition">+ Добавить аккаунт</button>
+        ` : ''}
+        <button type="button" id="hgSheetLogoutBtn" class="py-2.5 px-3 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-400 text-xs font-bold transition">Выйти из аккаунта</button>
+      </div>
+    `;
+
+    body.querySelectorAll('[data-switch-uid]').forEach(row => {
+      row.onclick = () => switchAccountTo(row.dataset.switchUid);
+    });
+    const addBtn = body.querySelector('#hgSheetAddAccBtn');
+    if (addBtn) {
+      addBtn.onclick = () => {
+        window.closeHgAccSheet();
+        LS.setItem('dc_pending_add', '1');
+        LS.removeItem('hyperchat_last_login_v1');
+        try { sessionStorage.removeItem('hyperchat_last_login_v1'); } catch (e) {}
+        if (window.logout) window.logout();
+      };
+    }
+    const outBtn = body.querySelector('#hgSheetLogoutBtn');
+    if (outBtn) {
+      outBtn.onclick = () => {
+        window.closeHgAccSheet();
+        if (window.logout) window.logout();
+      };
+    }
+
+    ov.classList.remove('hidden');
+  };
+
+  window.closeHgAccSheet = function () {
+    document.getElementById('hgAccSheetOverlay')?.classList.add('hidden');
+  };
+
+  function syncBottomNavState() {
+    const app = document.getElementById('app');
+    const leftSide = document.getElementById('leftSidebar');
+    const feedEl = document.getElementById('feedContainer');
+    const settingsModal = document.getElementById('settingsModal');
+    const nav = document.getElementById('hgBottomNav');
+    if (!app || !nav) return;
+
+    const loggedIn = !app.classList.contains('hidden');
+    const feedOpen = feedEl && !feedEl.classList.contains('hidden');
+    const listOpen = leftSide && !leftSide.classList.contains('hidden');
+    const shouldShow = loggedIn && (listOpen || feedOpen);
+
+    document.body.classList.toggle('hg-show-bnav', shouldShow);
+
+    const settingsOpen = settingsModal && !settingsModal.classList.contains('hidden');
+    const activeTabBtn = settingsModal?.querySelector('#settingsTabs button.hg-accent-bg');
+    const isProfileTab = settingsOpen && activeTabBtn && activeTabBtn.textContent.includes('Профиль');
+
+    let activeKey = 'chats';
+    if (isProfileTab) activeKey = 'profile';
+    else if (settingsOpen) activeKey = 'settings';
+    else if (feedOpen) activeKey = 'feed';
+
+    nav.querySelectorAll('.hg-bnav-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.bnav === activeKey);
+    });
+  }
+
+  function bindBottomNav() {
+    const nav = document.getElementById('hgBottomNav');
+    if (!nav || nav.dataset.bound) return;
+    nav.dataset.bound = '1';
+
+    nav.addEventListener('click', (e) => {
+      const btn = e.target.closest('.hg-bnav-btn');
+      if (!btn) return;
+      const tab = btn.dataset.bnav;
+
+      if (tab === 'chats') {
+        if (window.closeSettingsModal) window.closeSettingsModal();
+        const feedEl = document.getElementById('feedContainer');
+        if (feedEl) {
+          feedEl.classList.add('hidden');
+          feedEl.classList.remove('flex');
+        }
+        if (window.innerWidth < 768) {
+          document.getElementById('leftSidebar')?.classList.remove('hidden');
+          const ca = document.getElementById('chatArea');
+          if (ca) { ca.classList.add('hidden'); ca.classList.remove('flex'); }
+        }
+        syncBottomNavState();
+      } else if (tab === 'feed') {
+        if (window.closeSettingsModal) window.closeSettingsModal();
+        if (window.openFeedView) window.openFeedView();
+        syncBottomNavState();
+      } else if (tab === 'profile') {
+        if (window.openSettingsModal) window.openSettingsModal('profile');
+        syncBottomNavState();
+      } else if (tab === 'settings') {
+        if (window.openSettingsModal) window.openSettingsModal('appearance');
+        syncBottomNavState();
+      } else if (tab === 'accounts') {
+        window.openHgAccSheet();
+      }
+    });
+  }
+
+  // Hook into backButton on Android to close account sheet if open
+  try {
+    const C = window.Capacitor;
+    if (C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.App) {
+      C.Plugins.App.addListener('backButton', function () {
+        const sheet = document.getElementById('hgAccSheetOverlay');
+        if (sheet && !sheet.classList.contains('hidden')) {
+          window.closeHgAccSheet();
+        }
+      });
+    }
+  } catch (e) {}
+
+  function boot() {
+    bindBottomNav();
+    syncBottomNavState();
+    const mo = new MutationObserver(() => syncBottomNavState());
+    ['app', 'leftSidebar', 'feedContainer', 'settingsModal', 'settingsTabs'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) mo.observe(el, { attributes: true, attributeFilter: ['class'], childList: true });
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+
 </body>
 </html>
