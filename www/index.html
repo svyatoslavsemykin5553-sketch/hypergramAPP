@@ -598,11 +598,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       <div id="feedContainer" class="hidden flex-1 flex flex-col h-full min-h-0">
         <header class="h-16 px-3 sm:px-5 flex items-center justify-between gap-2 bg-white/95 dark:bg-[#1a1917]/95  border-b border-slate-200 dark:border-[#2e2b28] flex-shrink-0">
           <div class="flex items-center gap-2.5 min-w-0">
-            <button onclick="mobileBackToList()" class="md:hidden p-2 -ml-1 rounded-xl hover:bg-slate-100 dark:hover:bg-[#2a2724]">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
-              </svg>
-            </button>
+            
             <div>
               <div class="font-display font-extrabold text-base sm:text-lg leading-tight flex items-center gap-2">
                 <span>Лента HYPERCHAT</span>
@@ -6578,6 +6574,25 @@ window.__hgSeekVoice = function(e, msgId) {
       { id: 'data',          label: 'Данные',       icon: 'M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4' }
     ];
 
+    window.__hgExposeApi = function() {
+      return {
+        getCurrentUser,
+        usersMap,
+        chatsMap,
+        settings,
+        getSettingsTab: () => settingsTab,
+        setSettingsTabVar: (t) => { settingsTab = t; },
+        renderSettingsModal,
+        renderUserBannerBoxHtml,
+        renderBadges,
+        hgNameHtml,
+        hgIsPremium,
+        STATUS_META,
+        getUserDisplayStatus,
+        avatarBoxHtml,
+        escapeHtml
+      };
+    };
     window.openSettingsModal = function(tab) {
       if (tab) settingsTab = tab;
       document.getElementById('settingsModal').classList.remove('hidden');
@@ -9007,29 +9022,28 @@ setInterval(drawer, 1500);
 </style>
 
 
+
 <style id="hgAndroidTgNavAndPerf">
-  /* === ANDROID PERFORMANCE OPTIMIZATIONS (NO FLICKER) === */
-  #chatList, #messagesContainer, #feedScrollArea, #hgSettingsPageBody {
+  /* === ANDROID PERFORMANCE & ZERO-FLICKER === */
+  #chatList, #messagesContainer, #feedScrollArea, #hgSettingsPageBody, #hgProfilePageBody {
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-y: contain;
   }
   .hg-chat-row {
     contain: layout style;
   }
-  /* Lighter compositing on Android WebView */
-  header, #bottomProfileBar, #leftSidebar, #chatArea, #hgBottomNav, #hgAccSheet, #hgSettingsPage {
+  header, #bottomProfileBar, #leftSidebar, #chatArea, #hgBottomNav, #hgAccSheet, #hgSettingsPage, #hgProfilePage {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
   }
 
-  /* Hide side drawer, bottom profile bar, and old modal settings/right panel on mobile */
   #bottomProfileBar, #mainDrawer, #drawerOverlay, #btnHeaderFeed {
     display: none !important;
   }
 
   /* === TELEGRAM-LIKE TRANSITIONS === */
   @keyframes hgTgInRight {
-    0% { opacity: 0.4; transform: translate3d(24px, 0, 0); }
+    0% { opacity: 0.45; transform: translate3d(22px, 0, 0); }
     100% { opacity: 1; transform: translate3d(0, 0, 0); }
   }
   @keyframes hgTgInLeft {
@@ -9049,18 +9063,16 @@ setInterval(drawer, 1500);
   body:not(.hg-no-anim) #leftSidebar.hg-tg-back-anim {
     animation: hgTgInLeft 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
-  body:not(.hg-no-anim) #hgSettingsPage:not(.hidden) {
-    animation: hgTgInRight 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  body:not(.hg-no-anim) #hgSettingsPage:not(.hidden),
+  body:not(.hg-no-anim) #hgProfilePage:not(.hidden) {
+    animation: hgTgInRight 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
   body:not(.hg-no-anim) #hgAccSheet {
     animation: hgTgSheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   /* === BOTTOM NAVIGATION BAR (4 ICON-ONLY SVG TABS: ЧАТЫ, ЛЕНТА, ПРОФИЛЬ, НАСТРОЙКИ) === */
-  #hgBottomNav {
-    display: none;
-  }
-  #hgSettingsPage {
+  #hgBottomNav, #hgSettingsPage, #hgProfilePage {
     display: none;
   }
 
@@ -9075,9 +9087,6 @@ setInterval(drawer, 1500);
       display: flex !important;
     }
     body.hg-show-bnav #feedScrollArea {
-      padding-bottom: calc(76px + env(safe-area-inset-bottom)) !important;
-    }
-    body.hg-show-bnav #hgSettingsPageBody {
       padding-bottom: calc(76px + env(safe-area-inset-bottom)) !important;
     }
 
@@ -9124,7 +9133,36 @@ setInterval(drawer, 1500);
       background: var(--hg-accent);
     }
 
-    /* Fullscreen Settings / Profile Page inside #chatArea / #app */
+    /* === SEPARATE PROFILE TAB PAGE (TELEGRAM STYLE, NO BACK ARROW) === */
+    #hgProfilePage:not(.hidden) {
+      display: flex !important;
+      position: fixed;
+      inset: 0;
+      bottom: calc(56px + env(safe-area-inset-bottom));
+      z-index: 36;
+      flex-direction: column;
+      background: var(--md-s0, #121110);
+      color: var(--md-os, #e6e0e9);
+    }
+    #hgProfilePageHeader {
+      padding-top: max(12px, env(safe-area-inset-top)) !important;
+      padding-left: 16px;
+      padding-right: 16px;
+      padding-bottom: 12px;
+      background: var(--md-s1, #1a1917);
+      border-bottom: 1px solid var(--border-subtle, #2e2b28);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    #hgProfilePageBody {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 0 calc(24px + env(safe-area-inset-bottom)) 0;
+    }
+
+    /* === SEPARATE SETTINGS TAB PAGE WITH PAGER / CAROUSEL TABS (NO BACK ARROW) === */
     #hgSettingsPage:not(.hidden) {
       display: flex !important;
       position: fixed;
@@ -9137,51 +9175,48 @@ setInterval(drawer, 1500);
     }
     #hgSettingsPageHeader {
       padding-top: max(12px, env(safe-area-inset-top)) !important;
-      padding-left: 14px;
-      padding-right: 14px;
+      padding-left: 16px;
+      padding-right: 16px;
       padding-bottom: 10px;
       background: var(--md-s1, #1a1917);
       border-bottom: 1px solid var(--border-subtle, #2e2b28);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
       flex-shrink: 0;
     }
-    #hgSettingsPageTabs {
+    /* Pager bar: shows current tab with prev/next flip buttons and dots instead of crowding all tabs */
+    #hgSettingsPagerBar {
       display: flex;
-      gap: 6px;
-      padding: 8px 12px;
-      overflow-x: auto;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
       background: var(--md-s1, #1a1917);
       border-bottom: 1px solid var(--border-subtle, #2e2b28);
-      scrollbar-width: none;
       flex-shrink: 0;
     }
-    #hgSettingsPageTabs::-webkit-scrollbar {
-      display: none;
-    }
-    #hgSettingsPageTabs button {
-      padding: 7px 14px;
+    #hgSettingsPagerBar .hg-pg-arrow {
+      width: 34px;
+      height: 34px;
       border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      white-space: nowrap;
       border: 0;
-      cursor: pointer;
       background: var(--md-s2, #211f26);
-      color: var(--text-muted, #949ba4);
-      transition: background-color 0.14s ease, color 0.14s ease;
+      color: var(--md-os, #e6e0e9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
     }
-    #hgSettingsPageTabs button.active {
-      background: var(--hg-accent);
-      color: #ffffff;
+    #hgSettingsPagerBar .hg-pg-arrow:active {
+      transform: scale(0.9);
     }
     #hgSettingsPageBody {
       flex: 1;
       overflow-y: auto;
-      padding: 14px;
-      space-y: 16px;
+      padding: 14px 14px calc(24px + env(safe-area-inset-bottom)) 14px;
+      touch-action: pan-y;
     }
     #hgSettingsPageBody input,
     #hgSettingsPageBody textarea,
@@ -9215,16 +9250,14 @@ setInterval(drawer, 1500);
   }
 </style>
 
-<!-- 4 ICON-ONLY SVG TABS FOR ANDROID / MOBILE (NO ACCOUNTS TAB, NO TEXT) -->
+<!-- 4 ICON-ONLY SVG TABS FOR ANDROID / MOBILE (ЧАТЫ, ЛЕНТА, ПРОФИЛЬ, НАСТРОЙКИ) -->
 <nav id="hgBottomNav" aria-label="Навигация">
-  <!-- 1. Чаты -->
   <button type="button" class="hg-bnav-btn active" data-bnav="chats" aria-label="Чаты">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
       <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
     </svg>
   </button>
 
-  <!-- 2. Лента -->
   <button type="button" class="hg-bnav-btn" data-bnav="feed" aria-label="Лента">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
       <rect x="3" y="3" width="18" height="18" rx="4"/>
@@ -9234,7 +9267,6 @@ setInterval(drawer, 1500);
     </svg>
   </button>
 
-  <!-- 3. Профиль -->
   <button type="button" class="hg-bnav-btn" data-bnav="profile" aria-label="Профиль">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="12" cy="8" r="4"/>
@@ -9242,29 +9274,44 @@ setInterval(drawer, 1500);
     </svg>
   </button>
 
-  <!-- 4. Настройки -->
   <button type="button" class="hg-bnav-btn" data-bnav="settings" aria-label="Настройки">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="12" cy="12" r="3"/>
-      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06-.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
     </svg>
   </button>
 </nav>
 
-<!-- TELEGRAM-LIKE SETTINGS & PROFILE PAGE FOR ANDROID (NOT A MODAL WINDOW) -->
-<section id="hgSettingsPage" class="hidden" aria-label="Настройки и профиль">
-  <div id="hgSettingsPageHeader">
-    <div class="flex items-center gap-2 min-w-0">
-      <button type="button" id="hgSettingsBackToChatsBtn" class="p-2 -ml-1 rounded-xl hover:bg-white/10 transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
-        </svg>
-      </button>
-      <div id="hgSettingsPageTitle" class="font-display font-extrabold text-base truncate">Настройки</div>
+<!-- SEPARATE PROFILE TAB PAGE (TELEGRAM STYLE, NO BACK ARROW) -->
+<section id="hgProfilePage" class="hidden" aria-label="Профиль">
+  <div id="hgProfilePageHeader">
+    <div id="hgProfilePageTitle" class="font-display font-extrabold text-lg">Профиль</div>
+    <div class="flex items-center gap-2">
+      <button type="button" id="hgProfileEditToggleBtn" class="px-3 py-1.5 rounded-xl hg-accent-bg text-white text-xs font-bold transition">Изменить</button>
+      <button type="button" id="hgProfileLogoutBtn" class="px-3 py-1.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-400 text-xs font-bold transition">Выйти</button>
     </div>
-    <button type="button" id="hgSettingsLogoutBtn" class="px-3 py-1.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-400 text-xs font-bold transition">Выйти</button>
   </div>
-  <div id="hgSettingsPageTabs"></div>
+  <div id="hgProfilePageBody" class="custom-scroll"></div>
+</section>
+
+<!-- SEPARATE SETTINGS TAB PAGE WITH SWIPEABLE PAGER TABS (NO BACK ARROW) -->
+<section id="hgSettingsPage" class="hidden" aria-label="Настройки">
+  <div id="hgSettingsPageHeader">
+    <div class="font-display font-extrabold text-lg">Настройки</div>
+    <div id="hgSettingsStepCounter" class="text-xs font-bold hg-accent-text">1 / 5</div>
+  </div>
+  <div id="hgSettingsPagerBar">
+    <button type="button" id="hgSettingsPrevBtn" class="hg-pg-arrow" aria-label="Предыдущий раздел">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+    </button>
+    <div class="flex-1 min-w-0 flex flex-col items-center justify-center text-center">
+      <div id="hgSettingsCurTabName" class="text-sm font-bold text-white truncate">Оформление</div>
+      <div id="hgSettingsDots" class="flex items-center gap-1.5 mt-1.5"></div>
+    </div>
+    <button type="button" id="hgSettingsNextBtn" class="hg-pg-arrow" aria-label="Следующий раздел">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </div>
   <div id="hgSettingsPageBody" class="custom-scroll"></div>
 </section>
 
@@ -9276,19 +9323,34 @@ setInterval(drawer, 1500);
   </div>
 </div>
 
-<script id="hgAndroidTgV3Controller">
+<script id="hgAndroidTgV4Controller">
 (function () {
   const LS = localStorage;
   const K = 'dc_accounts';
   const S = 'hyperchat_session_v1';
 
-  let currentPageTab = null; // null | 'profile' | 'appearance' | 'chats' | 'notifications' | 'privacy' | 'data'
-  let viewingOtherUserId = null;
-  let lastSettingsBodyHtml = '';
-  let lastSettingsTabsSig = '';
+  const SETTINGS_SECTIONS = [
+    { id: 'appearance',    label: 'Оформление' },
+    { id: 'chats',         label: 'Чаты и ввод' },
+    { id: 'notifications', label: 'Уведомления' },
+    { id: 'privacy',       label: 'Приватность' },
+    { id: 'data',          label: 'Данные' }
+  ];
+
+  let activeMobileTab = 'chats'; // 'chats' | 'feed' | 'profile' | 'settings'
+  let settingsSectionIdx = 0;
+  let profileEditMode = false;
+  let viewingPeerUserId = null;
+
+  let lastProfileHtml = '';
+  let lastSettingsHtml = '';
 
   function isMobileAndroid() {
     return window.innerWidth < 768;
+  }
+
+  function api() {
+    return window.__hgExposeApi ? window.__hgExposeApi() : null;
   }
 
   function readAccounts() {
@@ -9306,26 +9368,18 @@ setInterval(drawer, 1500);
     } catch (e) { return ''; }
   }
 
-  // Always include current logged-in user in dc_accounts so count is never 0
   function syncCurrentAccountIntoList() {
     const uid = getCurUserId();
     if (!uid) return readAccounts();
+    const a = api();
+    const u = a && a.usersMap ? a.usersMap[uid] : null;
     const nameEl = document.getElementById('bottomUserName');
     const handleEl = document.getElementById('bottomUserHandle');
-    const avEl = document.getElementById('bottomUserAvatar');
 
-    let name = (nameEl && nameEl.textContent ? nameEl.textContent.trim() : '') || uid;
-    let handle = (handleEl && handleEl.textContent ? handleEl.textContent.trim() : '') || ('@' + uid);
-    let bg = '#4f46e5';
-    let img = '';
-    if (avEl) {
-      const cs = getComputedStyle(avEl);
-      if (cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent') {
-        bg = cs.backgroundColor;
-      }
-      const im = avEl.querySelector('img');
-      if (im && im.src) img = im.src;
-    }
+    const name = (u && u.displayName) || (nameEl && nameEl.textContent.trim()) || uid;
+    const handle = (u && u.username) || (handleEl && handleEl.textContent.trim()) || ('@' + uid);
+    const img = (u && u.avatarUrl && /^(data:image\/|https?:\/\/)/i.test(u.avatarUrl)) ? u.avatarUrl : '';
+    const bg = '#4f46e5';
 
     const list = [...readAccounts()];
     const rec = {
@@ -9376,7 +9430,7 @@ setInterval(drawer, 1500);
         const active = acc.userId === cur;
         const av = acc.img
           ? `<img src="${acc.img}" class="w-10 h-10 rounded-full object-cover flex-shrink-0" />`
-          : `<div class="w-10 h-10 rounded-full flex items-center justify-center text-xs font-bold text-white flex-shrink-0" style="background:${acc.bg || '#4f46e5'}">${acc.ini || '?'}</div>`;
+          : `<div class="w-10 h-10 rounded-full flex items-center justify-center text-xs font-bold text-white flex-shrink-0" style="background:${acc.bg || 'var(--hg-accent)'}">${acc.ini || '?'}</div>`;
         return `
           <div data-switch-uid="${acc.userId}" class="flex items-center justify-between gap-3 p-2.5 rounded-2xl cursor-pointer transition ${active ? 'hg-accent-soft border hg-accent-border' : 'bg-[#262421] hover:bg-[#322f2b]'}">
             <div class="flex items-center gap-3 min-w-0">
@@ -9426,221 +9480,305 @@ setInterval(drawer, 1500);
     document.getElementById('hgAccSheetOverlay')?.classList.add('hidden');
   };
 
-  function renderMobileSettingsPage(forceRender = false) {
-    if (!isMobileAndroid() || !currentPageTab) return;
-    const page = document.getElementById('hgSettingsPage');
-    const tabsBox = document.getElementById('hgSettingsPageTabs');
+  /* === RENDER TELEGRAM-STYLE PROFILE TAB === */
+  function renderMobileProfilePage(force = false) {
+    if (!isMobileAndroid() || activeMobileTab !== 'profile') return;
+    const bodyBox = document.getElementById('hgProfilePageBody');
+    const titleEl = document.getElementById('hgProfilePageTitle');
+    const editBtn = document.getElementById('hgProfileEditToggleBtn');
+    const logoutBtn = document.getElementById('hgProfileLogoutBtn');
+    const a = api();
+    if (!bodyBox || !a) return;
+
+    const myId = getCurUserId();
+    const targetId = viewingPeerUserId || myId;
+    const isMe = targetId === myId;
+    const u = (a.usersMap && a.usersMap[targetId]) || (isMe ? a.getCurrentUser() : null);
+
+    if (!u) {
+      bodyBox.innerHTML = `<div class="p-6 text-center text-xs text-[#949ba4]">Загрузка профиля...</div>`;
+      return;
+    }
+
+    if (titleEl) titleEl.textContent = isMe ? 'Мой профиль' : (u.displayName || 'Профиль');
+    if (editBtn) {
+      editBtn.classList.toggle('hidden', !isMe);
+      editBtn.textContent = profileEditMode ? 'Готово' : 'Изменить';
+    }
+    if (logoutBtn) {
+      logoutBtn.classList.toggle('hidden', !isMe);
+    }
+
+    const st = a.getUserDisplayStatus ? a.getUserDisplayStatus(u) : { label: 'В сети', dot: 'bg-emerald-500' };
+    const bannerHtml = a.renderUserBannerBoxHtml
+      ? a.renderUserBannerBoxHtml(u, 'h-32', '', isMe && profileEditMode
+        ? `<button type="button" onclick="window.triggerBannerUpload && window.triggerBannerUpload()" class="absolute top-3 right-3 z-10 px-3 py-1.5 rounded-full bg-black/70 text-white text-xs font-semibold">Сменить баннер</button>`
+        : '')
+      : `<div class="h-32 w-full" style="background:var(--hg-accent)"></div>`;
+
+    const avHtml = a.avatarBoxHtml
+      ? a.avatarBoxHtml(u, 'w-24 h-24 rounded-full text-3xl border-4 border-[#121110]')
+      : `<div class="w-24 h-24 rounded-full flex items-center justify-center text-3xl font-bold text-white border-4 border-[#121110]" style="background:var(--hg-accent)">${a.escapeHtml(u.initials || '?')}</div>`;
+
+    const badgesHtml = a.renderBadges ? a.renderBadges(u.badges || {}, false) : '';
+    const nameHtml = a.hgNameHtml ? a.hgNameHtml(u) : a.escapeHtml(u.displayName || u.id);
+    const curStatus = u.status || 'online';
+    const isPremUser = a.hgIsPremium ? a.hgIsPremium(u.badges) : false;
+
+    let nextHtml = '';
+    if (!isMe) {
+      // Viewing another user's profile (zero flicker, no modal)
+      const isBlocked = (a.settings?.blockedUsers || []).includes(u.id);
+      nextHtml = `
+        <div class="relative">
+          ${bannerHtml}
+          <div class="px-4 flex items-end justify-between -mt-12 relative z-10">
+            <div class="relative inline-block">
+              ${avHtml}
+              <span class="w-5 h-5 rounded-full ${st.dot} border-[3px] border-[#121110] absolute bottom-1 right-1"></span>
+            </div>
+            <div class="flex items-center gap-2 pb-1">
+              <button type="button" id="hgPeerMsgBtn" class="px-4 py-2 rounded-full hg-accent-bg text-white text-xs font-bold">Написать</button>
+              <button type="button" id="hgPeerCallBtn" class="p-2 rounded-full bg-[#262421] text-white text-sm">📞</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="px-4 pt-3 space-y-4">
+          <div>
+            <div class="font-display font-extrabold text-xl text-white flex items-center gap-1.5 flex-wrap">${nameHtml}${badgesHtml}</div>
+            <div class="text-xs text-[#949ba4] mt-0.5">${a.escapeHtml(u.username || '@' + u.id)} • ${st.label}</div>
+            ${u.customTitle ? `<div class="mt-2 inline-block px-2.5 py-0.5 rounded-full hg-accent-soft hg-accent-text text-xs font-semibold">${a.escapeHtml(u.customTitle)}</div>` : ''}
+          </div>
+
+          <div class="rounded-2xl bg-[#1a1917] border border-[#2e2b28] divide-y divide-[#2e2b28]">
+            <div class="p-3.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-[#949ba4]">Имя пользователя</div>
+              <div class="text-sm font-semibold text-white mt-0.5">${a.escapeHtml(u.username || '@' + u.id)}</div>
+            </div>
+            ${u.bio ? `
+              <div class="p-3.5">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-[#949ba4]">О себе</div>
+                <div class="text-sm text-[#e6e0e9] mt-0.5 whitespace-pre-wrap break-words">${a.escapeHtml(u.bio)}</div>
+              </div>
+            ` : ''}
+            ${u.customStatusText ? `
+              <div class="p-3.5">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-[#949ba4]">Статус</div>
+                <div class="text-sm text-[#e6e0e9] mt-0.5">${a.escapeHtml(u.customStatusText)}</div>
+              </div>
+            ` : ''}
+          </div>
+
+          <button type="button" onclick="window.toggleBlockUser && window.toggleBlockUser('${u.id}')" class="w-full py-3 px-4 rounded-2xl bg-[#1a1917] border border-[#2e2b28] text-xs font-bold flex items-center justify-between ${isBlocked ? 'text-emerald-400' : 'text-rose-400'}">
+            <span>${isBlocked ? 'Разблокировать пользователя' : 'Заблокировать пользователя'}</span>
+            <span>${isBlocked ? '✓' : '✕'}</span>
+          </button>
+        </div>
+      `;
+    } else if (!profileEditMode) {
+      // Telegram-style View Mode for My Profile
+      nextHtml = `
+        <div class="relative">
+          ${bannerHtml}
+          <div class="px-4 flex items-end justify-between -mt-12 relative z-10">
+            <div onclick="window.triggerAvatarUpload && window.triggerAvatarUpload()" class="relative inline-block cursor-pointer">
+              ${avHtml}
+              <span class="w-5 h-5 rounded-full ${st.dot} border-[3px] border-[#121110] absolute bottom-1 right-1"></span>
+            </div>
+            <button type="button" onclick="window.triggerAvatarUpload && window.triggerAvatarUpload()" class="px-3.5 py-1.5 rounded-full bg-[#262421] border border-[#36322e] text-white text-xs font-semibold mb-1">Сменить фото</button>
+          </div>
+          <input id="avatarFileInput" type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)" />
+          <input id="bannerFileInput" type="file" accept="image/*" class="hidden" onchange="handleBannerUpload(event)" />
+        </div>
+
+        <div class="px-4 pt-3 space-y-4">
+          <div>
+            <div class="font-display font-extrabold text-xl text-white flex items-center gap-1.5 flex-wrap">${nameHtml}${badgesHtml}</div>
+            <div class="text-xs text-[#949ba4] mt-0.5">${a.escapeHtml(u.username || '@' + u.id)} • ${st.label}</div>
+            ${u.customTitle ? `<div class="mt-2 inline-block px-2.5 py-0.5 rounded-full hg-accent-soft hg-accent-text text-xs font-semibold">${a.escapeHtml(u.customTitle)}</div>` : ''}
+          </div>
+
+          <!-- Quick status selector -->
+          <div class="grid grid-cols-2 gap-2">
+            ${Object.entries(a.STATUS_META || {}).map(([k, meta]) => `
+              <button type="button" onclick="window.saveUserStatus && window.saveUserStatus('${k}')" class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold border transition ${curStatus === k ? 'hg-accent-border hg-accent-soft text-white' : 'bg-[#1a1917] border-[#2e2b28] text-[#949ba4]'}">
+                <span class="w-2.5 h-2.5 rounded-full ${meta.dot}"></span>
+                <span class="truncate">${meta.label}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Telegram-style Info Card -->
+          <div class="rounded-2xl bg-[#1a1917] border border-[#2e2b28] divide-y divide-[#2e2b28]">
+            <div class="p-3.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-[#949ba4]">Никнейм</div>
+              <div class="text-sm font-semibold text-white mt-0.5">${a.escapeHtml(u.username || '@' + u.id)}</div>
+            </div>
+            <div class="p-3.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-[#949ba4]">О себе</div>
+              <div class="text-sm text-[#e6e0e9] mt-0.5 whitespace-pre-wrap break-words">${u.bio ? a.escapeHtml(u.bio) : '<span class="text-[#949ba4]">Нажмите «Изменить», чтобы добавить описание</span>'}</div>
+            </div>
+            <div class="p-3.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-[#949ba4]">Статус-подпись</div>
+              <div class="text-sm text-[#e6e0e9] mt-0.5">${u.customStatusText ? a.escapeHtml(u.customStatusText) : '<span class="text-[#949ba4]">Не указана</span>'}</div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-[#1a1917] border border-[#2e2b28] p-3.5 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-white">HYPERCHAT Premium</div>
+              <div class="text-[11px] text-[#949ba4]">${isPremUser ? 'Активен • Оформление карточки' : 'Уникальный стиль имени и карточки'}</div>
+            </div>
+            <button type="button" onclick="window.openPremium && window.openPremium()" class="px-3.5 py-2 rounded-xl hg-accent-bg text-white text-xs font-bold">${isPremUser ? 'Настроить' : 'Открыть'}</button>
+          </div>
+        </div>
+      `;
+    } else {
+      // Telegram-style Edit Mode for My Profile
+      const bannerColors = ['#5865f2', '#0d9488', '#eb459e', '#23a559', '#f0b132', '#00a8fc', '#9b59b6', '#18181b'];
+      nextHtml = `
+        <div class="relative">
+          ${bannerHtml}
+          <div class="px-4 flex items-end justify-between -mt-12 relative z-10">
+            <div onclick="window.triggerAvatarUpload && window.triggerAvatarUpload()" class="relative inline-block cursor-pointer">
+              ${avHtml}
+            </div>
+            <div class="flex gap-1.5 pb-1">
+              <button type="button" onclick="window.triggerAvatarUpload && window.triggerAvatarUpload()" class="px-3 py-1.5 rounded-xl hg-accent-bg text-white text-xs font-bold">Аватар</button>
+              <button type="button" onclick="window.triggerBannerUpload && window.triggerBannerUpload()" class="px-3 py-1.5 rounded-xl bg-[#262421] text-white text-xs font-semibold">Баннер</button>
+            </div>
+          </div>
+          <input id="avatarFileInput" type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)" />
+          <input id="bannerFileInput" type="file" accept="image/*" class="hidden" onchange="handleBannerUpload(event)" />
+        </div>
+
+        <div class="px-4 pt-4 space-y-4">
+          <div class="rounded-2xl bg-[#1a1917] border border-[#2e2b28] p-4 space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-[#949ba4] mb-1">Отображаемое имя</label>
+              <input id="setProfName" type="text" value="${a.escapeHtml(u.displayName || '')}" class="w-full px-3.5 py-2.5 rounded-xl bg-[#262421] border border-[#36322e] text-sm text-white focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#949ba4] mb-1">Инициалы (до 2 символов)</label>
+              <input id="setProfInitials" type="text" maxlength="2" value="${a.escapeHtml(u.initials || '')}" class="w-full px-3.5 py-2.5 rounded-xl bg-[#262421] border border-[#36322e] text-sm text-white uppercase focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#949ba4] mb-1">О себе (био)</label>
+              <textarea id="setProfBio" rows="3" maxlength="160" class="w-full px-3.5 py-2.5 rounded-xl bg-[#262421] border border-[#36322e] text-sm text-white resize-none focus:outline-none">${a.escapeHtml(u.bio || '')}</textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#949ba4] mb-1">Статус-подпись</label>
+              <input id="setProfStatusText" type="text" maxlength="60" value="${a.escapeHtml(u.customStatusText || '')}" placeholder="Например: На учёбе" class="w-full px-3.5 py-2.5 rounded-xl bg-[#262421] border border-[#36322e] text-sm text-white focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#949ba4] mb-1.5">Цвет баннера</label>
+              <div class="flex flex-wrap gap-2">
+                ${bannerColors.map(col => `
+                  <button type="button" onclick="window.saveProfileBannerColor && window.saveProfileBannerColor('${col}')" class="w-7 h-7 rounded-full border ${u.bannerColor === col && !u.bannerUrl ? 'border-white scale-110' : 'border-transparent'}" style="background:${col}"></button>
+                `).join('')}
+              </div>
+            </div>
+            <button type="button" id="hgProfileSaveAllBtn" class="w-full py-3 rounded-xl hg-accent-bg text-white text-xs font-bold">Сохранить изменения</button>
+          </div>
+        </div>
+      `;
+    }
+
+    if (!force && nextHtml === lastProfileHtml) return;
+    const activeId = document.activeElement && document.activeElement.id;
+    if (!force && activeId && (activeId === 'setProfName' || activeId === 'setProfInitials' || activeId === 'setProfBio' || activeId === 'setProfStatusText')) {
+      return;
+    }
+
+    lastProfileHtml = nextHtml;
+    bodyBox.innerHTML = nextHtml;
+
+    const peerMsgBtn = bodyBox.querySelector('#hgPeerMsgBtn');
+    if (peerMsgBtn) {
+      peerMsgBtn.onclick = () => {
+        const uid = viewingPeerUserId;
+        viewingPeerUserId = null;
+        window.openMobileChatsTab();
+        if (window.startDm && uid) window.startDm(uid);
+      };
+    }
+    const peerCallBtn = bodyBox.querySelector('#hgPeerCallBtn');
+    if (peerCallBtn) {
+      peerCallBtn.onclick = () => {
+        if (window.startCall && viewingPeerUserId) window.startCall(viewingPeerUserId);
+      };
+    }
+    const saveAllBtn = bodyBox.querySelector('#hgProfileSaveAllBtn');
+    if (saveAllBtn) {
+      saveAllBtn.onclick = async () => {
+        if (window.saveProfileDetails) await window.saveProfileDetails();
+        if (window.saveCustomStatusText) await window.saveCustomStatusText();
+        profileEditMode = false;
+        lastProfileHtml = '';
+        renderMobileProfilePage(true);
+      };
+    }
+  }
+
+  /* === RENDER SWIPEABLE SETTINGS PAGE (1 SECTION AT A TIME) === */
+  function renderMobileSettingsPage(force = false) {
+    if (!isMobileAndroid() || activeMobileTab !== 'settings') return;
     const bodyBox = document.getElementById('hgSettingsPageBody');
-    const titleEl = document.getElementById('hgSettingsPageTitle');
-    if (!page || !tabsBox || !bodyBox) return;
+    const nameEl = document.getElementById('hgSettingsCurTabName');
+    const stepEl = document.getElementById('hgSettingsStepCounter');
+    const dotsEl = document.getElementById('hgSettingsDots');
+    const srcModalBody = document.getElementById('settingsBody');
+    const a = api();
+    if (!bodyBox || !srcModalBody || !a) return;
 
-    const tabDefs = [
-      ['profile', 'Профиль'],
-      ['appearance', 'Оформление'],
-      ['chats', 'Чаты и ввод'],
-      ['notifications', 'Уведомления'],
-      ['privacy', 'Приватность'],
-      ['data', 'Данные']
-    ];
+    const total = SETTINGS_SECTIONS.length;
+    settingsSectionIdx = ((settingsSectionIdx % total) + total) % total;
+    const sec = SETTINGS_SECTIONS[settingsSectionIdx];
 
-    const curTabLabel = (tabDefs.find(x => x[0] === currentPageTab) || ['settings', 'Настройки'])[1];
-    if (titleEl) titleEl.textContent = viewingOtherUserId ? 'Профиль пользователя' : curTabLabel;
-
-    const tabsSig = currentPageTab + '|' + (viewingOtherUserId || '');
-    if (tabsSig !== lastSettingsTabsSig) {
-      lastSettingsTabsSig = tabsSig;
-      tabsBox.innerHTML = tabDefs.map(([k, lbl]) => `
-        <button type="button" data-sp-tab="${k}" class="${currentPageTab === k && !viewingOtherUserId ? 'active' : ''}">${lbl}</button>
+    if (nameEl) nameEl.textContent = sec.label;
+    if (stepEl) stepEl.textContent = `${settingsSectionIdx + 1} / ${total}`;
+    if (dotsEl) {
+      dotsEl.innerHTML = SETTINGS_SECTIONS.map((s, i) => `
+        <span data-dot-idx="${i}" style="width:${i === settingsSectionIdx ? '16px' : '6px'};height:6px;border-radius:999px;background:${i === settingsSectionIdx ? 'var(--hg-accent)' : 'rgba(255,255,255,0.22)'};transition:all 0.18s ease;cursor:pointer;"></span>
       `).join('');
-      tabsBox.querySelectorAll('[data-sp-tab]').forEach(btn => {
-        btn.onclick = () => {
-          viewingOtherUserId = null;
-          currentPageTab = btn.dataset.spTab;
-          lastSettingsBodyHtml = '';
+      dotsEl.querySelectorAll('[data-dot-idx]').forEach(d => {
+        d.onclick = () => {
+          settingsSectionIdx = Number(d.dataset.dotIdx) || 0;
+          lastSettingsHtml = '';
           renderMobileSettingsPage(true);
-          syncBottomNavState();
         };
       });
     }
 
-    // Mirror to desktop modal source if needed
-    const srcModalBody = document.getElementById('settingsBody');
-    if (window.setSettingsTab && typeof settingsTab !== 'undefined') {
-      settingsTab = currentPageTab;
-    }
+    // Render target section into hidden #settingsBody using exposed module function
+    const prevTab = a.getSettingsTab ? a.getSettingsTab() : 'appearance';
+    if (a.setSettingsTabVar) a.setSettingsTabVar(sec.id);
+    if (a.renderSettingsModal) a.renderSettingsModal();
+    if (a.setSettingsTabVar) a.setSettingsTabVar(prevTab);
 
-    // If viewing another user's profile on Android, render their profile cleanly without flicker
-    if (viewingOtherUserId) {
-      const targetUser = (typeof usersMap !== 'undefined' && usersMap[viewingOtherUserId]) ? usersMap[viewingOtherUserId] : null;
-      if (targetUser) {
-        const avHtml = (targetUser.avatarUrl && /^(data:image\/|https?:\/\/)/i.test(targetUser.avatarUrl))
-          ? `<img src="${targetUser.avatarUrl}" class="w-20 h-20 rounded-full object-cover" />`
-          : `<div class="w-20 h-20 rounded-full flex items-center justify-center text-2xl font-bold text-white" style="background:var(--hg-accent)">${targetUser.initials || '?'}</div>`;
-        const nextHtml = `
-          <div class="rounded-2xl overflow-hidden bg-[#1e1f22] border border-[#2b2d31] p-4 space-y-4">
-            <div class="flex items-center gap-3.5">
-              ${avHtml}
-              <div class="min-w-0 flex-1">
-                <div class="font-bold text-lg text-white truncate">${targetUser.displayName || targetUser.id}</div>
-                <div class="text-xs text-[#949ba4] truncate">${targetUser.username || '@' + targetUser.id}</div>
-                ${targetUser.customTitle ? `<div class="mt-1 inline-block px-2 py-0.5 rounded-full hg-accent-soft hg-accent-text text-[11px] font-semibold">${targetUser.customTitle}</div>` : ''}
-              </div>
-            </div>
-            ${targetUser.bio ? `<div class="pt-3 border-t border-white/10 text-xs text-[#dbdee1] whitespace-pre-wrap">${targetUser.bio}</div>` : ''}
-            <div class="flex gap-2 pt-2">
-              <button type="button" id="hgSpDmBtn" class="flex-1 py-2.5 px-4 rounded-xl hg-accent-bg text-white text-xs font-bold">Написать</button>
-              <button type="button" id="hgSpBackMyProfileBtn" class="py-2.5 px-4 rounded-xl bg-[#2b2d31] text-white text-xs font-semibold">Мой профиль</button>
-            </div>
-          </div>
-        `;
-        if (forceRender || nextHtml !== lastSettingsBodyHtml) {
-          lastSettingsBodyHtml = nextHtml;
-          bodyBox.innerHTML = nextHtml;
-          const dmBtn = bodyBox.querySelector('#hgSpDmBtn');
-          if (dmBtn) dmBtn.onclick = () => {
-            const uid = viewingOtherUserId;
-            viewingOtherUserId = null;
-            window.openMobileChatsTab();
-            if (window.startDm) window.startDm(uid);
-          };
-          const myPBtn = bodyBox.querySelector('#hgSpBackMyProfileBtn');
-          if (myPBtn) myPBtn.onclick = () => {
-            viewingOtherUserId = null;
-            currentPageTab = 'profile';
-            lastSettingsBodyHtml = '';
-            renderMobileSettingsPage(true);
-          };
-        }
-        return;
-      }
-    }
-
-    // Build settings content directly from current state without triggering redundant re-renders
-    if (typeof getCurrentUser === 'function') {
-      const u = getCurrentUser();
-      if (u && currentPageTab === 'profile') {
-        const curStatus = u.status || 'online';
-        const avHtml = (u.avatarUrl && /^(data:image\/|https?:\/\/)/i.test(u.avatarUrl))
-          ? `<img src="${u.avatarUrl}" class="w-20 h-20 rounded-full object-cover" />`
-          : `<div class="w-20 h-20 rounded-full flex items-center justify-center text-2xl font-bold text-white" style="background:var(--hg-accent)">${u.initials || 'HG'}</div>`;
-        const nextHtml = `
-          <div class="rounded-2xl bg-[#1e1f22] border border-[#2b2d31] p-4 space-y-4">
-            <div class="flex items-center justify-between gap-3">
-              <div class="flex items-center gap-3.5 min-w-0">
-                <div onclick="window.triggerAvatarUpload && window.triggerAvatarUpload()" class="cursor-pointer flex-shrink-0">${avHtml}</div>
-                <div class="min-w-0">
-                  <div class="font-bold text-base text-white truncate">${u.displayName || u.id}</div>
-                  <div class="text-xs text-[#949ba4] truncate">${u.username || '@' + u.id}</div>
-                </div>
-              </div>
-              <button type="button" onclick="window.triggerAvatarUpload && window.triggerAvatarUpload()" class="px-3 py-1.5 rounded-xl hg-accent-bg text-white text-xs font-bold flex-shrink-0">Фото</button>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-[#949ba4] mb-1">Отображаемое имя</label>
-              <input id="hgMobProfName" type="text" value="${(u.displayName || '').replace(/"/g, '&quot;')}" class="w-full px-3.5 py-2 rounded-xl bg-[#262421] border border-[#36322e] text-sm text-white focus:outline-none" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-[#949ba4] mb-1">О себе</label>
-              <textarea id="hgMobProfBio" rows="2" maxlength="160" class="w-full px-3.5 py-2 rounded-xl bg-[#262421] border border-[#36322e] text-sm text-white resize-none focus:outline-none">${u.bio || ''}</textarea>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              ${['online', 'away', 'dnd', 'invisible'].map(stKey => {
-                const labels = { online: 'В сети', away: 'Отошёл', dnd: 'Не беспокоить', invisible: 'Невидимка' };
-                const active = curStatus === stKey;
-                return `<button type="button" data-mob-st="${stKey}" class="py-2 px-3 rounded-xl text-xs font-semibold border ${active ? 'hg-accent-border hg-accent-soft text-white' : 'border-[#36322e] text-[#949ba4]'}">${labels[stKey]}</button>`;
-              }).join('')}
-            </div>
-            <button type="button" id="hgMobSaveProfBtn" class="w-full py-2.5 rounded-xl hg-accent-bg text-white text-xs font-bold">Сохранить профиль</button>
-          </div>
-        `;
-        if (forceRender || nextHtml !== lastSettingsBodyHtml) {
-          // Preserve active input focus if user is typing
-          const activeId = document.activeElement && document.activeElement.id;
-          if (!forceRender && activeId && (activeId === 'hgMobProfName' || activeId === 'hgMobProfBio')) return;
-          lastSettingsBodyHtml = nextHtml;
-          bodyBox.innerHTML = nextHtml;
-          bodyBox.querySelectorAll('[data-mob-st]').forEach(b => {
-            b.onclick = () => { if (window.saveUserStatus) window.saveUserStatus(b.dataset.mobSt); };
-          });
-          const saveBtn = bodyBox.querySelector('#hgMobSaveProfBtn');
-          if (saveBtn) {
-            saveBtn.onclick = async () => {
-              const nm = (document.getElementById('hgMobProfName')?.value || '').trim();
-              const bi = (document.getElementById('hgMobProfBio')?.value || '').trim();
-              if (!nm) return;
-              if (window.dbUpdate && typeof currentUserId !== 'undefined') {
-                await window.dbUpdate('hg_users', currentUserId, { displayName: nm, bio: bi });
-                if (window.showToast) window.showToast('Профиль обновлён', 'success');
-              }
-            };
-          }
-        }
-        return;
-      }
-
-      if (currentPageTab === 'appearance' && srcModalBody) {
-        if (typeof renderSettingsModal === 'function') {
-          const prevTab = settingsTab;
-          settingsTab = 'appearance';
-          renderSettingsModal();
-          settingsTab = prevTab;
-        }
-        const nextHtml = srcModalBody.innerHTML;
-        if (forceRender || nextHtml !== lastSettingsBodyHtml) {
-          lastSettingsBodyHtml = nextHtml;
-          bodyBox.innerHTML = nextHtml;
-        }
-        return;
-      }
-
-      if (typeof renderSettingsModal === 'function' && srcModalBody) {
-        const prevTab = settingsTab;
-        settingsTab = currentPageTab;
-        renderSettingsModal();
-        settingsTab = prevTab;
-        const nextHtml = srcModalBody.innerHTML;
-        if (forceRender || nextHtml !== lastSettingsBodyHtml) {
-          const activeId = document.activeElement && document.activeElement.id;
-          if (!forceRender && activeId && document.activeElement.tagName === 'INPUT') return;
-          lastSettingsBodyHtml = nextHtml;
-          bodyBox.innerHTML = nextHtml;
-        }
-      }
-    }
-  }
-
-  window.openMobileSettingsPage = function (tab = 'settings') {
-    if (!isMobileAndroid()) {
-      if (window.openSettingsModal) window.openSettingsModal(tab === 'profile' ? 'profile' : 'appearance');
+    const nextHtml = srcModalBody.innerHTML;
+    if (!force && nextHtml === lastSettingsHtml) return;
+    const activeEl = document.activeElement;
+    if (!force && activeEl && bodyBox.contains(activeEl) && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA')) {
       return;
     }
-    viewingOtherUserId = null;
-    currentPageTab = tab === 'profile' ? 'profile' : (tab === 'settings' ? 'appearance' : tab);
-    lastSettingsBodyHtml = '';
-    lastSettingsTabsSig = '';
 
-    document.getElementById('emptyChatState')?.classList.add('hidden');
-    document.getElementById('activeChatContainer')?.classList.add('hidden');
-    const feedEl = document.getElementById('feedContainer');
-    if (feedEl) { feedEl.classList.add('hidden'); feedEl.classList.remove('flex'); }
+    lastSettingsHtml = nextHtml;
+    bodyBox.innerHTML = nextHtml;
+  }
 
-    const page = document.getElementById('hgSettingsPage');
-    if (page) page.classList.remove('hidden');
-
-    renderMobileSettingsPage(true);
-    syncBottomNavState();
-  };
-
-  window.closeMobileSettingsPage = function () {
-    currentPageTab = null;
-    viewingOtherUserId = null;
-    const page = document.getElementById('hgSettingsPage');
-    if (page) page.classList.add('hidden');
-    syncBottomNavState();
-  };
+  function hideAllMobilePages() {
+    document.getElementById('hgProfilePage')?.classList.add('hidden');
+    document.getElementById('hgSettingsPage')?.classList.add('hidden');
+  }
 
   window.openMobileChatsTab = function () {
-    window.closeMobileSettingsPage();
+    activeMobileTab = 'chats';
+    viewingPeerUserId = null;
+    profileEditMode = false;
+    hideAllMobilePages();
+
     const feedEl = document.getElementById('feedContainer');
     if (feedEl) { feedEl.classList.add('hidden'); feedEl.classList.remove('flex'); }
     const ac = document.getElementById('activeChatContainer');
@@ -9658,48 +9796,96 @@ setInterval(drawer, 1500);
     syncBottomNavState();
   };
 
-  // Intercept openSettingsModal on mobile so Settings opens as a page tab instead of a modal dialog
+  window.openMobileProfileTab = function (peerId = null) {
+    if (!isMobileAndroid()) {
+      if (peerId && origOpenUserProfile) return origOpenUserProfile(peerId);
+      if (origOpenSettingsModal) return origOpenSettingsModal('profile');
+      return;
+    }
+    activeMobileTab = 'profile';
+    viewingPeerUserId = peerId || null;
+    profileEditMode = false;
+    lastProfileHtml = '';
+
+    document.getElementById('hgSettingsPage')?.classList.add('hidden');
+    document.getElementById('emptyChatState')?.classList.add('hidden');
+    document.getElementById('activeChatContainer')?.classList.add('hidden');
+    const feedEl = document.getElementById('feedContainer');
+    if (feedEl) { feedEl.classList.add('hidden'); feedEl.classList.remove('flex'); }
+
+    const pPage = document.getElementById('hgProfilePage');
+    if (pPage) pPage.classList.remove('hidden');
+
+    renderMobileProfilePage(true);
+    syncBottomNavState();
+  };
+
+  window.openMobileSettingsTab = function (sectionId = null) {
+    if (!isMobileAndroid()) {
+      if (origOpenSettingsModal) return origOpenSettingsModal(sectionId || 'appearance');
+      return;
+    }
+    if (sectionId === 'profile') {
+      window.openMobileProfileTab(null);
+      return;
+    }
+    activeMobileTab = 'settings';
+    viewingPeerUserId = null;
+    if (sectionId) {
+      const idx = SETTINGS_SECTIONS.findIndex(s => s.id === sectionId);
+      if (idx >= 0) settingsSectionIdx = idx;
+    }
+    lastSettingsHtml = '';
+
+    document.getElementById('hgProfilePage')?.classList.add('hidden');
+    document.getElementById('emptyChatState')?.classList.add('hidden');
+    document.getElementById('activeChatContainer')?.classList.add('hidden');
+    const feedEl = document.getElementById('feedContainer');
+    if (feedEl) { feedEl.classList.add('hidden'); feedEl.classList.remove('flex'); }
+
+    const sPage = document.getElementById('hgSettingsPage');
+    if (sPage) sPage.classList.remove('hidden');
+
+    renderMobileSettingsPage(true);
+    syncBottomNavState();
+  };
+
   const origOpenSettingsModal = window.openSettingsModal;
   window.openSettingsModal = function (tab) {
     if (isMobileAndroid()) {
-      window.openMobileSettingsPage(tab || 'appearance');
+      if (tab === 'profile') window.openMobileProfileTab(null);
+      else window.openMobileSettingsTab(tab || 'appearance');
       return;
     }
     if (typeof origOpenSettingsModal === 'function') return origOpenSettingsModal(tab);
   };
 
-  // Intercept openUserProfile on mobile so viewing another user's profile opens cleanly without flicker
   const origOpenUserProfile = window.openUserProfile;
   window.openUserProfile = function (userId) {
     if (isMobileAndroid()) {
       if (!userId) return;
-      viewingOtherUserId = userId;
-      currentPageTab = 'profile';
-      lastSettingsBodyHtml = '';
-      lastSettingsTabsSig = '';
-      document.getElementById('emptyChatState')?.classList.add('hidden');
-      document.getElementById('activeChatContainer')?.classList.add('hidden');
-      const feedEl = document.getElementById('feedContainer');
-      if (feedEl) { feedEl.classList.add('hidden'); feedEl.classList.remove('flex'); }
-      const page = document.getElementById('hgSettingsPage');
-      if (page) page.classList.remove('hidden');
-      renderMobileSettingsPage(true);
-      syncBottomNavState();
+      const myId = getCurUserId();
+      window.openMobileProfileTab(userId === myId ? null : userId);
       return;
     }
     if (typeof origOpenUserProfile === 'function') return origOpenUserProfile(userId);
   };
 
-  // When selecting a chat or opening feed on mobile, close settings page
   const origSelectChat = window.selectChat;
   window.selectChat = function (chatId) {
-    if (isMobileAndroid()) window.closeMobileSettingsPage();
+    if (isMobileAndroid()) {
+      activeMobileTab = 'chats';
+      hideAllMobilePages();
+    }
     if (typeof origSelectChat === 'function') return origSelectChat(chatId);
   };
 
   const origOpenFeed = window.openFeedView;
   window.openFeedView = function () {
-    if (isMobileAndroid()) window.closeMobileSettingsPage();
+    if (isMobileAndroid()) {
+      activeMobileTab = 'feed';
+      hideAllMobilePages();
+    }
     if (typeof origOpenFeed === 'function') return origOpenFeed();
   };
 
@@ -9707,24 +9893,24 @@ setInterval(drawer, 1500);
     const app = document.getElementById('app');
     const leftSide = document.getElementById('leftSidebar');
     const feedEl = document.getElementById('feedContainer');
-    const pageEl = document.getElementById('hgSettingsPage');
+    const pPage = document.getElementById('hgProfilePage');
+    const sPage = document.getElementById('hgSettingsPage');
     const nav = document.getElementById('hgBottomNav');
     if (!app || !nav) return;
 
     const loggedIn = !app.classList.contains('hidden');
     const feedOpen = feedEl && !feedEl.classList.contains('hidden');
     const listOpen = leftSide && !leftSide.classList.contains('hidden');
-    const pageOpen = isMobileAndroid() && !!currentPageTab && pageEl && !pageEl.classList.contains('hidden');
-    const shouldShow = loggedIn && (listOpen || feedOpen || pageOpen);
+    const profOpen = isMobileAndroid() && pPage && !pPage.classList.contains('hidden');
+    const settOpen = isMobileAndroid() && sPage && !sPage.classList.contains('hidden');
+    const shouldShow = loggedIn && (listOpen || feedOpen || profOpen || settOpen);
 
     document.body.classList.toggle('hg-show-bnav', shouldShow);
 
     let activeKey = 'chats';
-    if (pageOpen) {
-      activeKey = currentPageTab === 'profile' ? 'profile' : 'settings';
-    } else if (feedOpen) {
-      activeKey = 'feed';
-    }
+    if (profOpen) activeKey = 'profile';
+    else if (settOpen) activeKey = 'settings';
+    else if (feedOpen) activeKey = 'feed';
 
     nav.querySelectorAll('.hg-bnav-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.bnav === activeKey);
@@ -9741,24 +9927,70 @@ setInterval(drawer, 1500);
         const tab = btn.dataset.bnav;
         if (tab === 'chats') window.openMobileChatsTab();
         else if (tab === 'feed') window.openFeedView();
-        else if (tab === 'profile') window.openMobileSettingsPage('profile');
-        else if (tab === 'settings') window.openMobileSettingsPage('appearance');
+        else if (tab === 'profile') window.openMobileProfileTab(null);
+        else if (tab === 'settings') window.openMobileSettingsTab();
       });
     }
 
-    const backBtn = document.getElementById('hgSettingsBackToChatsBtn');
-    if (backBtn && !backBtn.dataset.bound) {
-      backBtn.dataset.bound = '1';
-      backBtn.onclick = () => window.openMobileChatsTab();
+    const editToggleBtn = document.getElementById('hgProfileEditToggleBtn');
+    if (editToggleBtn && !editToggleBtn.dataset.bound) {
+      editToggleBtn.dataset.bound = '1';
+      editToggleBtn.onclick = () => {
+        profileEditMode = !profileEditMode;
+        lastProfileHtml = '';
+        renderMobileProfilePage(true);
+      };
     }
 
-    const outBtn = document.getElementById('hgSettingsLogoutBtn');
-    if (outBtn && !outBtn.dataset.bound) {
-      outBtn.dataset.bound = '1';
-      outBtn.onclick = () => {
-        window.closeMobileSettingsPage();
+    const profLogoutBtn = document.getElementById('hgProfileLogoutBtn');
+    if (profLogoutBtn && !profLogoutBtn.dataset.bound) {
+      profLogoutBtn.dataset.bound = '1';
+      profLogoutBtn.onclick = () => {
+        hideAllMobilePages();
         if (window.logout) window.logout();
       };
+    }
+
+    const prevBtn = document.getElementById('hgSettingsPrevBtn');
+    if (prevBtn && !prevBtn.dataset.bound) {
+      prevBtn.dataset.bound = '1';
+      prevBtn.onclick = () => {
+        settingsSectionIdx--;
+        lastSettingsHtml = '';
+        renderMobileSettingsPage(true);
+      };
+    }
+
+    const nextBtn = document.getElementById('hgSettingsNextBtn');
+    if (nextBtn && !nextBtn.dataset.bound) {
+      nextBtn.dataset.bound = '1';
+      nextBtn.onclick = () => {
+        settingsSectionIdx++;
+        lastSettingsHtml = '';
+        renderMobileSettingsPage(true);
+      };
+    }
+
+    // Horizontal swipe gesture on Settings body to flip between sections
+    const sBody = document.getElementById('hgSettingsPageBody');
+    if (sBody && !sBody.dataset.swipeBound) {
+      sBody.dataset.swipeBound = '1';
+      let sx = 0, sy = 0;
+      sBody.addEventListener('touchstart', (e) => {
+        const t = e.touches && e.touches[0];
+        if (t) { sx = t.clientX; sy = t.clientY; }
+      }, { passive: true });
+      sBody.addEventListener('touchend', (e) => {
+        const t = e.changedTouches && e.changedTouches[0];
+        if (!t) return;
+        const dx = t.clientX - sx;
+        const dy = t.clientY - sy;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          settingsSectionIdx += dx < 0 ? 1 : -1;
+          lastSettingsHtml = '';
+          renderMobileSettingsPage(true);
+        }
+      }, { passive: true });
     }
 
     const msgInp = document.getElementById('messageInput');
@@ -9766,7 +9998,8 @@ setInterval(drawer, 1500);
       msgInp.dataset.hgSendBound = '1';
       msgInp.addEventListener('keydown', function (e) {
         if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
-          const sendOnEnter = (typeof settings !== 'undefined' && settings) ? settings.sendOnEnter !== false : true;
+          const a = api();
+          const sendOnEnter = (a && a.settings) ? a.settings.sendOnEnter !== false : true;
           if (sendOnEnter) {
             e.preventDefault();
             if (window.sendMessage) window.sendMessage();
@@ -9790,7 +10023,6 @@ setInterval(drawer, 1500);
     }
   }
 
-  // Throttle updates cleanly so there is zero screen flicker
   let syncTimer = null;
   function scheduleUiSync() {
     if (syncTimer) return;
@@ -9798,10 +10030,12 @@ setInterval(drawer, 1500);
       syncTimer = null;
       syncCurrentAccountIntoList();
       syncBottomNavState();
-      if (isMobileAndroid() && currentPageTab) {
+      if (isMobileAndroid() && activeMobileTab === 'profile') {
+        renderMobileProfilePage(false);
+      } else if (isMobileAndroid() && activeMobileTab === 'settings') {
         renderMobileSettingsPage(false);
       }
-    }, 180);
+    }, 200);
   }
 
   function init() {
@@ -9810,14 +10044,15 @@ setInterval(drawer, 1500);
     syncBottomNavState();
 
     const mo = new MutationObserver(() => scheduleUiSync());
-    ['app', 'leftSidebar', 'feedContainer', 'hgSettingsPage', 'bottomUserName'].forEach(id => {
+    ['app', 'leftSidebar', 'feedContainer', 'hgProfilePage', 'hgSettingsPage', 'bottomUserName'].forEach(id => {
       const el = document.getElementById(id);
       if (el) mo.observe(el, { attributes: true, attributeFilter: ['class'], childList: true, characterData: true, subtree: id === 'bottomUserName' });
     });
 
     setInterval(() => {
       if (getCurUserId()) syncCurrentAccountIntoList();
-    }, 2500);
+      if (isMobileAndroid() && activeMobileTab === 'profile') renderMobileProfilePage(false);
+    }, 1500);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
