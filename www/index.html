@@ -3,7 +3,7 @@
 <head>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22/>" />
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <style id="hgBoot">html, body { background: #1e1f22; }
     /* Anti-flicker stabilization */
     html, body, #app, #leftSidebar, #chatArea, #messagesContainer, #chatList, #dcRail {
@@ -512,7 +512,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     } catch (e) {}
   </script>
 
-  <div id="app" class="hidden h-[100dvh] w-screen flex overflow-hidden relative bg-slate-100 dark:bg-[#121110] text-slate-900 dark:text-slate-100 transition-colors duration-200">
+  <div id="app" class="hidden h-screen w-screen flex overflow-hidden relative bg-slate-100 dark:bg-[#121110] text-slate-900 dark:text-slate-100 transition-colors duration-200">
 
     <!-- ЛЕВАЯ ПАНЕЛЬ -->
     <aside id="leftSidebar" class="w-full md:w-[340px] lg:w-[360px] flex-shrink-0 h-full flex flex-col bg-white dark:bg-[#1a1917] border-r border-slate-200 dark:border-[#2e2b28] z-20">
@@ -779,7 +779,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
               </button>
             </div>
 
-<div id="composerNormalPill" class="flex-1 min-w-0 flex items-end gap-1.5">            <!-- Анимированная панель записи голосового в стиле Telegram -->
+<div id="composerNormalPill" class="flex-1 flex items-end gap-2">            <!-- Анимированная панель записи голосового в стиле Telegram -->
             <div id="voiceRecordingBar" class="hidden hg-rec-bar">
               <span class="hg-rec-dot"></span>
               <span id="voiceRecTimer" class="hg-rec-timer">0:00</span>
@@ -816,14 +816,14 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
 
             <!-- Единая современная капсула ввода в стиле Discord / Telegram -->
                         <!-- Единая современная капсула ввода в стиле Discord / Telegram -->
-            <div id="composerInputPill" class="flex-1 min-w-0 flex items-end gap-1 rounded-2xl bg-slate-100 dark:bg-[#383a40] px-2 py-1.5 border border-transparent focus-within:border-white/15 transition">
+            <div class="flex-1 flex items-end gap-1.5 rounded-2xl bg-slate-100 dark:bg-[#383a40] px-2.5 py-1.5 border border-transparent focus-within:border-white/15 transition">
               <button id="btnAttachPlus" type="button" onclick="toggleAttachPopover(event)" title="Добавить вложение" class="w-8 h-8 rounded-full bg-slate-200/80 dark:bg-[#2b2d31] hover:bg-slate-300 dark:hover:bg-[#1e1f22] text-slate-700 dark:text-[#dbdee1] flex items-center justify-center transition flex-shrink-0 mb-0.5">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m7-7H5"/>
                 </svg>
               </button>
 
-              <textarea id="messageInput" rows="1" placeholder="Написать сообщение..." class="flex-1 min-w-0 w-0 max-h-32 resize-none bg-transparent text-slate-900 dark:text-slate-100 placeholder-slate-400 px-1.5 py-1.5 text-sm focus:outline-none custom-scroll" style="background: transparent !important;"></textarea>
+              <textarea id="messageInput" rows="1" placeholder="Написать сообщение..." class="flex-1 max-h-32 resize-none bg-transparent text-slate-900 dark:text-slate-100 placeholder-slate-400 px-2 py-1.5 text-sm focus:outline-none custom-scroll" style="background: transparent !important;"></textarea>
 
               <div class="flex items-center gap-1 flex-shrink-0 mb-0.5 relative">
                 <button id="btnEmoji" type="button" onclick="toggleEmojiPopover(event)" title="Эмодзи и стикеры" class="w-8 h-8 rounded-xl hover:bg-slate-200/70 dark:hover:bg-[#2b2d31] text-slate-500 dark:text-[#b5bac1] flex items-center justify-center transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M8.5 14.5s1.5 2 3.5 2 3.5-2 3.5-2"/><circle cx="9.5" cy="10" r="1" fill="currentColor"/><circle cx="14.5" cy="10" r="1" fill="currentColor"/></svg></button>
@@ -876,7 +876,6 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         <div id="drawerUsername" class="text-xs text-[#949ba4] mt-0.5"></div>
         <div id="drawerTitle" class="text-[11px] text-[#949ba4] mt-1"></div>
       </div>
-      <div id="androidAccountSwitcher" class="px-3 py-2.5 border-b border-white/5 space-y-1.5"></div>
       <nav class="flex-1 p-3 space-y-1 text-[#dbdee1]">
         <button onclick="closeDrawer(); openSavedMessagesChat();" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-sm text-[#dbdee1] transition">
           <span class="w-4 text-center text-[#949ba4]">★</span>
@@ -3079,7 +3078,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
             if (hadMore && latest && !latest.quiet && !(latest.deliverAt && latest.deliverAt > Date.now()) && latest.senderId !== currentUserId && !settings.blockedUsers.includes(latest.senderId) && !isChatMutedByUser(latest.chatId)) {
               if (typeof window.hgNotifyIncomingMessage === 'function') { window.hgNotifyIncomingMessage(latest); }
               playSound('receive');
-              if ((latest.chatId !== activeChatId || document.hidden) && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
+              if (latest.chatId !== activeChatId || document.hidden) {
                 const sName = usersMap[latest.senderId]?.displayName || latest.senderId;
                 showToast(`${sName}: ${getMessagePreviewText(latest) || 'Новое сообщение'}`, 'info');
               }
@@ -3940,36 +3939,6 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       }).catch(e => console.warn('Push worker call failed:', e));
     }
 
-    let pendingPushChatId = null;
-    window.saveAndroidFcmToken = async function(token) {
-      if (!token) return;
-      store.set('hyperchat_fcm_token_v1', token);
-      if (!currentUserId || !usersMap[currentUserId]) return;
-      const existing = Array.isArray(usersMap[currentUserId].fcmTokens)
-        ? usersMap[currentUserId].fcmTokens
-        : [];
-      const nextTokens = Array.from(new Set([...existing, token]));
-      await dbUpdate('hg_users', currentUserId, {
-        fcmTokens: nextTokens,
-        fcmToken: token,
-        pushUpdatedAt: Date.now()
-      }).catch(e => console.warn('FCM token save error:', e));
-    };
-
-    window.handlePushNotificationOpen = function(data) {
-      const chatId = data?.chatId || data?.chat_id || '';
-      if (!chatId) return;
-      if (!currentUserId || !usersMap[currentUserId]) {
-        pendingPushChatId = chatId;
-        return;
-      }
-      if (chatsMap[chatId]) {
-        selectChat(chatId);
-      } else {
-        pendingPushChatId = chatId;
-      }
-    };
-
     function loginSuccess(uid, restored = false) {
       resetReadCursorsCache();
       currentUserId = uid;
@@ -3981,14 +3950,6 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       saveSession(uid, restored);
       if (!restored && localStorage.getItem('dc_pending_add') === '1') { localStorage.removeItem('dc_pending_add'); }
       hideSessionLoader(false);
-      const cachedFcm = store.get('hyperchat_fcm_token_v1');
-      if (cachedFcm) window.saveAndroidFcmToken(cachedFcm);
-      if (pendingPushChatId && chatsMap[pendingPushChatId]) {
-        const targetPushChat = pendingPushChatId;
-        pendingPushChatId = null;
-        activeChatId = targetPushChat;
-        saveLastChat();
-      }
       window.activeChatId = activeChatId;
       syncPushPresenceState();
       startCallListeners(uid);
@@ -4022,10 +3983,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     }
 
     const DEFAULT_TURN_CONFIG = {
-      urls: [
-        'turn:free.expressturn.com:3478',
-        'turn:free.expressturn.com:3478?transport=tcp'
-      ],
+      host: 'free.expressturn.com:3478',
       username: '000000002111800393',
       credential: '316CVT8EfwdrjPsyrnQZmbu+RnA='
     };
@@ -4037,7 +3995,12 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       const customTurnCred = localStorage.getItem('hg_turn_cred') || curUser.turnCred || '';
       const list = [
         {
-          urls: DEFAULT_TURN_CONFIG.urls,
+          urls: `turn:${DEFAULT_TURN_CONFIG.host}?transport=udp`,
+          username: DEFAULT_TURN_CONFIG.username,
+          credential: DEFAULT_TURN_CONFIG.credential
+        },
+        {
+          urls: `turn:${DEFAULT_TURN_CONFIG.host}?transport=tcp`,
           username: DEFAULT_TURN_CONFIG.username,
           credential: DEFAULT_TURN_CONFIG.credential
         },
@@ -4220,12 +4183,12 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
 
     function updateCallDiag(patch) {
       if (!call) return;
-      call.diag = Object.assign({ sig: 'init', iceOut: 0, iceIn: 0, iceState: 'new', pcState: 'new', candTypes: [] }, call.diag || {}, patch);
+      call.diag = Object.assign({ sig: 'init', iceOut: 0, iceIn: 0, iceState: 'new', pcState: 'new', gather: 'new', candTypes: [] }, call.diag || {}, patch);
       const el = document.getElementById('callDiagBadge');
       if (!el) return;
       const d = call.diag;
-      const typesStr = d.candTypes.length ? ` [${d.candTypes.join(',')}]` : '';
-      el.textContent = `SIG:${d.sig} • ICE:${d.iceOut}/${d.iceIn} (${d.iceState})${typesStr}`;
+      const typesStr = d.candTypes.length ? ` [${d.candTypes.join(',')}]` : ' [no-cand]';
+      el.textContent = `SIG:${d.sig} • ICE:${d.iceOut}/${d.iceIn} (${d.iceState}/${d.gather})${typesStr}`;
       if (d.iceState === 'connected' || d.iceState === 'completed') {
         el.className = 'px-2 py-1 rounded-lg text-[10px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
       } else if (d.iceState === 'failed' || d.pcState === 'failed') {
@@ -4325,6 +4288,29 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
           endCall('Соединение потеряно');
         }
       };
+      if (call && !call.iceWatchdog) {
+        call.iceWatchdog = setInterval(() => {
+          if (!call || !call.pc || call.connectedAt) {
+            if (call && call.iceWatchdog) { clearInterval(call.iceWatchdog); call.iceWatchdog = null; }
+            return;
+          }
+          const st = call.pc.iceConnectionState;
+          const hasRelay = (call.diag?.candTypes || []).includes('relay');
+          if ((st === 'checking' || st === 'new') && call.remoteSet && !call.iceWatchdogRestarted) {
+            call.iceWatchdogRestarted = true;
+            try {
+              if (call.pc.restartIce) call.pc.restartIce();
+              if (call.role === 'caller') renegotiateCall();
+            } catch (e) {}
+          }
+          if (!hasRelay && call.remoteSet) {
+            const stEl = document.getElementById('callStatus');
+            if (stEl && stEl.textContent.startsWith('Соединение')) {
+              stEl.textContent = 'Соединение… (нет relay, проверьте TURN/сеть)';
+            }
+          }
+        }, 7000);
+      }
       return pc;
     }
 
@@ -4345,7 +4331,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       updateLocalVideoBox(null);
       updateRemoteVideoBox(null);
       if (!c) return;
-      clearTimeout(c.ringTimeout); clearTimeout(c.incomingTimeout); clearInterval(c.timer);
+      clearTimeout(c.ringTimeout); clearTimeout(c.incomingTimeout); clearInterval(c.timer); if (c.iceWatchdog) clearInterval(c.iceWatchdog);
       try { c.pc && c.pc.close(); } catch (e) {}
       try { c.stream && c.stream.getTracks().forEach(t => t.stop()); } catch (e) {}
       try { c.camStream && c.camStream.getTracks().forEach(t => t.stop()); } catch (e) {}
@@ -4817,55 +4803,9 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     let ctxChatId = null;
     let selectedRestoreChats = new Set();
 
-    let chatLongPressTimer = null;
-    let chatLongPressTriggered = false;
-    let chatTouchStartX = 0;
-    let chatTouchStartY = 0;
-
-    window.startChatLongPress = function(e, chatId) {
-      clearTimeout(chatLongPressTimer);
-      chatLongPressTriggered = false;
-      const touch = e.touches && e.touches[0];
-      if (!touch) return;
-      chatTouchStartX = touch.clientX;
-      chatTouchStartY = touch.clientY;
-      const x = touch.clientX;
-      const y = touch.clientY;
-      chatLongPressTimer = setTimeout(() => {
-        chatLongPressTriggered = true;
-        if (navigator.vibrate) { try { navigator.vibrate(25); } catch (err) {} }
-        openChatCtxMenuAt(x, y, chatId);
-      }, 450);
-    };
-
-    window.cancelChatLongPress = function(e) {
-      if (!chatLongPressTimer) return;
-      const touch = e && e.touches && e.touches[0];
-      if (touch) {
-        const dx = Math.abs(touch.clientX - chatTouchStartX);
-        const dy = Math.abs(touch.clientY - chatTouchStartY);
-        if (dx < 10 && dy < 10) return;
-      }
-      clearTimeout(chatLongPressTimer);
-      chatLongPressTimer = null;
-    };
-
-    window.endChatLongPress = function() {
-      clearTimeout(chatLongPressTimer);
-      chatLongPressTimer = null;
-    };
-
-    window.handleChatRowClick = function(e, chatId) {
-      if (chatLongPressTriggered) {
-        e.preventDefault();
-        e.stopPropagation();
-        chatLongPressTriggered = false;
-        return;
-      }
-      selectChat(chatId);
-    };
-
-    function openChatCtxMenuAt(clientX, clientY, chatId) {
+    window.openChatCtxMenu = function(e, chatId) {
+      e.preventDefault();
+      e.stopPropagation();
       const chat = chatsMap[chatId];
       if (!chat) return;
       ctxChatId = chatId;
@@ -4875,16 +4815,8 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       const menu = document.getElementById('chatContextMenu');
       if (!menu) return;
       menu.classList.remove('hidden');
-      const menuW = 240;
-      const menuH = 100;
-      menu.style.left = Math.max(12, Math.min(clientX - menuW / 2, window.innerWidth - menuW - 12)) + 'px';
-      menu.style.top = Math.max(12, Math.min(clientY - 24, window.innerHeight - menuH - 16)) + 'px';
-    }
-
-    window.openChatCtxMenu = function(e, chatId) {
-      e.preventDefault();
-      e.stopPropagation();
-      openChatCtxMenuAt(e.clientX, e.clientY, chatId);
+      menu.style.left = Math.max(10, Math.min(e.clientX, window.innerWidth - 236)) + 'px';
+      menu.style.top = Math.max(10, Math.min(e.clientY, window.innerHeight - 90)) + 'px';
     };
 
     window.ctxChatDelete = function() {
@@ -5095,7 +5027,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
           : '';
 
         return `
-          <div onclick="handleChatRowClick(event, '${c.id}')" oncontextmenu="openChatCtxMenu(event, '${c.id}')" ontouchstart="startChatLongPress(event, '${c.id}')" ontouchmove="cancelChatLongPress(event)" ontouchend="endChatLongPress()" ontouchcancel="endChatLongPress()" class="hg-chat-row group relative flex items-center gap-3 px-2.5 py-2.5 rounded-lg cursor-pointer transition ${active ? 'hg-chat-active' : 'hover:bg-slate-200/60 dark:hover:bg-[#35373c]'}">
+          <div onclick="selectChat('${c.id}')" oncontextmenu="openChatCtxMenu(event, '${c.id}')" class="hg-chat-row group relative flex items-center gap-3 px-2.5 py-2.5 rounded-lg cursor-pointer transition ${active ? 'hg-chat-active' : 'hover:bg-slate-200/60 dark:hover:bg-[#35373c]'}">
             ${avatarBoxHtml(meta, 'w-[42px] h-[42px] rounded-full text-sm')}
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-2">
@@ -5520,7 +5452,6 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       document.getElementById('leftSidebar').classList.remove('hidden');
       document.getElementById('chatArea').classList.add('hidden');
       document.getElementById('chatArea').classList.remove('flex');
-      syncPushPresenceState();
     };
 
     window.startDm = async function(peerId) {
@@ -5814,7 +5745,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
 
         if (isGrouped) {
           return `${dateDividerHtml}
-            <div id="msg_${msg.id}" class="dc-msg-row group relative flex items-start gap-3.5 px-2.5 sm:px-3.5 py-0.5 rounded-md hover:bg-slate-200/50 dark:hover:bg-[#2e3035]/70 transition-colors ${isNewMsg ? 'msg-animate' : ''}" oncontextmenu="openCtxMenu(event, '${msg.id}')" ontouchstart="startMsgLongPress(event, '${msg.id}')" ontouchmove="cancelMsgLongPress(event)" ontouchend="endMsgLongPress()" ontouchcancel="endMsgLongPress()" ondblclick="quickReactMsg('${msg.id}')">
+            <div id="msg_${msg.id}" class="dc-msg-row group relative flex items-start gap-3.5 px-2.5 sm:px-3.5 py-0.5 rounded-md hover:bg-slate-200/50 dark:hover:bg-[#2e3035]/70 transition-colors ${isNewMsg ? 'msg-animate' : ''}" oncontextmenu="openCtxMenu(event, '${msg.id}')" ondblclick="quickReactMsg('${msg.id}')">
               ${hoverToolbar}
               <div class="w-10 flex-shrink-0 text-right select-none pt-0.5">
                 <span class="opacity-0 group-hover:opacity-100 text-[10px] text-slate-400 dark:text-[#949ba4] font-medium">${shortTime}</span>
@@ -5827,7 +5758,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         }
 
         return `${dateDividerHtml}
-          <div id="msg_${msg.id}" class="dc-msg-row group relative flex flex-col px-2.5 sm:px-3.5 pt-1.5 pb-0.5 mt-2.5 first:mt-0 rounded-md hover:bg-slate-200/50 dark:hover:bg-[#2e3035]/70 transition-colors ${isNewMsg ? 'msg-animate' : ''}" oncontextmenu="openCtxMenu(event, '${msg.id}')" ontouchstart="startMsgLongPress(event, '${msg.id}')" ontouchmove="cancelMsgLongPress(event)" ontouchend="endMsgLongPress()" ontouchcancel="endMsgLongPress()" ondblclick="quickReactMsg('${msg.id}')">
+          <div id="msg_${msg.id}" class="dc-msg-row group relative flex flex-col px-2.5 sm:px-3.5 pt-1.5 pb-0.5 mt-2.5 first:mt-0 rounded-md hover:bg-slate-200/50 dark:hover:bg-[#2e3035]/70 transition-colors ${isNewMsg ? 'msg-animate' : ''}" oncontextmenu="openCtxMenu(event, '${msg.id}')" ondblclick="quickReactMsg('${msg.id}')">
             ${hoverToolbar}
             ${replyHtml}
             <div class="flex items-start gap-3.5">
@@ -6518,39 +6449,6 @@ window.__hgSeekVoice = function(e, msgId) {
         void el.offsetWidth;
         el.classList.add('msg-highlight');
       }
-    };
-
-    let msgLongPressTimer = null;
-    let msgTouchStartX = 0;
-    let msgTouchStartY = 0;
-
-    window.startMsgLongPress = function(e, msgId) {
-      clearTimeout(msgLongPressTimer);
-      const touch = e.touches && e.touches[0];
-      if (!touch) return;
-      msgTouchStartX = touch.clientX;
-      msgTouchStartY = touch.clientY;
-      const x = touch.clientX;
-      const y = touch.clientY;
-      msgLongPressTimer = setTimeout(() => {
-        if (navigator.vibrate) { try { navigator.vibrate(25); } catch (err) {} }
-        openCtxMenu({ preventDefault(){}, stopPropagation(){}, clientX: x, clientY: y }, msgId);
-      }, 450);
-    };
-
-    window.cancelMsgLongPress = function(e) {
-      if (!msgLongPressTimer) return;
-      const touch = e && e.touches && e.touches[0];
-      if (touch) {
-        if (Math.abs(touch.clientX - msgTouchStartX) < 10 && Math.abs(touch.clientY - msgTouchStartY) < 10) return;
-      }
-      clearTimeout(msgLongPressTimer);
-      msgLongPressTimer = null;
-    };
-
-    window.endMsgLongPress = function() {
-      clearTimeout(msgLongPressTimer);
-      msgLongPressTimer = null;
     };
 
     window.openCtxMenu = function(e, msgId) {
@@ -7815,10 +7713,8 @@ window.__hgSeekVoice = function(e, msgId) {
       if (document.hidden) {
         notifyTyping(false);
         updateMyPresence(false, true);
-        syncPushPresenceState();
       } else {
         updateMyPresence(true, true);
-        syncPushPresenceState();
         if (currentUserId && settings.pinCode && (Number(settings.pinTimeoutSec) || 0) > 0 && isPinRequiredNow(currentUserId)) {
           lockScreenNow(false);
         } else {
@@ -8039,14 +7935,6 @@ window.__hgSeekVoice = function(e, msgId) {
     probeStorage();
     prefillLastLogin();
     requestAnimationFrame(() => requestAnimationFrame(() => { const b = document.getElementById('hgBoot'); if (b) b.remove(); }));
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', () => {
-        const appEl = document.getElementById('app');
-        if (appEl) appEl.style.height = window.visualViewport.height + 'px';
-        const mc = document.getElementById('messagesContainer');
-        if (mc && activeChatId) mc.scrollTop = mc.scrollHeight;
-      });
-    }
     setTimeout(() => { if (!currentUserId) hideSessionLoader(true); }, 12000);
     initBackend();
   </script>
@@ -9193,248 +9081,5 @@ setInterval(drawer, 1500);
   }
 </style>
 
-
-<script>
-    (function () {
-      var C = window.Capacitor;
-      if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
-      var P = C.Plugins || {};
-      try { if (P.StatusBar) { var cs = getComputedStyle(document.documentElement); P.StatusBar.setBackgroundColor({ color: (cs.getPropertyValue('--md-s') || '#141218').trim() }); } } catch (e) {}
-      try {
-        if (P.App) P.App.addListener('backButton', function () {
-          var hidden = function (id) { var el = document.getElementById(id); return !el || el.classList.contains('hidden'); };
-          if (!hidden('callOverlay')) return;
-          if (!hidden('chatContextMenu')) { document.getElementById('chatContextMenu').classList.add('hidden'); return; }
-          if (!hidden('msgContextMenu')) { document.getElementById('msgContextMenu').classList.add('hidden'); return; }
-          if (!hidden('attachPlusPopover')) { document.getElementById('attachPlusPopover').classList.add('hidden'); return; }
-          if (!hidden('pollModal') && window.closePollModal) return window.closePollModal();
-          if (!hidden('forwardModal') && window.closeForwardModal) return window.closeForwardModal();
-          if (!hidden('confirmChatModal') && window.closeConfirmChatModal) return window.closeConfirmChatModal();
-          if (!hidden('createChatModal') && window.closeCreateChatModal) return window.closeCreateChatModal();
-          if (!hidden('mediaLightbox') && window.closeMediaLightbox) return window.closeMediaLightbox();
-          if (!hidden('rightInfoPanel') && window.closeInfoPanel) return window.closeInfoPanel();
-          if (!hidden('settingsModal') && window.closeSettingsModal) return window.closeSettingsModal();
-          if (!hidden('adminModal') && window.closeAdminModal) return window.closeAdminModal();
-          if (!hidden('drawerOverlay') && window.closeDrawer) return window.closeDrawer();
-          var side = document.getElementById('leftSidebar');
-          var chatOpen = !hidden('chatArea') && side && side.classList.contains('hidden');
-          if (chatOpen && window.mobileBackToList) return window.mobileBackToList();
-          P.App.minimizeApp();
-        });
-      } catch (e) {}
-      try {
-        var PN = P.PushNotifications;
-        if (PN) {
-          PN.requestPermissions().then(function (perm) {
-            if (perm && perm.receive === 'granted') {
-              return PN.register();
-            }
-          }).catch(function (err) { console.warn('Push perm error:', err); });
-
-          PN.addListener('registration', function (tokenObj) {
-            if (tokenObj && tokenObj.value && window.saveAndroidFcmToken) {
-              window.saveAndroidFcmToken(tokenObj.value);
-            }
-          });
-
-          PN.addListener('registrationError', function (err) {
-            console.warn('Push reg error:', err);
-          });
-
-          PN.addListener('pushNotificationReceived', function (notif) {
-            var data = notif && notif.data ? notif.data : {};
-            var incomingChatId = data.chatId || data.chat_id || '';
-            if (incomingChatId && window.activeChatId === incomingChatId && !document.hidden) {
-              return;
-            }
-            if (window.showToast && notif && (notif.title || notif.body)) {
-              window.showToast((notif.title ? notif.title + ': ' : '') + (notif.body || ''), 'info');
-            }
-          });
-
-          PN.addListener('pushNotificationActionPerformed', function (action) {
-            var data = action && action.notification && action.notification.data ? action.notification.data : {};
-            if (window.handlePushNotificationOpen) {
-              window.handlePushNotificationOpen(data);
-            }
-          });
-        }
-      } catch (e) { console.warn('Push init error:', e); }
-    })();
-  </script>
-<script id="androidDrawerAccounts">
-(function () {
-  function getList() {
-    try { return JSON.parse(localStorage.getItem('dc_accounts') || '[]') || []; } catch (e) { return []; }
-  }
-  function getCurId() {
-    try { return (JSON.parse(localStorage.getItem('hypergram_session_v1') || 'null') || {}).userId || ''; } catch (e) { return ''; }
-  }
-  function switchAcc(targetId) {
-    if (!targetId || targetId === getCurId()) return;
-    const v = JSON.stringify({ userId: targetId, loginAt: Date.now(), lastSeen: Date.now() });
-    localStorage.setItem('hypergram_session_v1', v);
-    try { sessionStorage.setItem('hypergram_session_v1', v); } catch (e) {}
-    localStorage.setItem('hypergram_last_login_v1', targetId);
-    location.reload();
-  }
-  function renderDrawerAccounts() {
-    const box = document.getElementById('androidAccountSwitcher');
-    if (!box) return;
-    const cur = getCurId();
-    const list = getList();
-    if (!cur) return;
-    box.innerHTML = `
-      <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:currentColor;margin-bottom:4px">Аккаунты (${list.length}/3)</div>
-      ${list.map(acc => {
-        const active = acc.userId === cur;
-        return `
-          <button type="button" data-acc-id="${acc.userId}" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:8px;border:0;cursor:pointer;text-align:left;background:${active ? 'rgba(88,101,242,.24)' : 'rgba(255,255,255,.04)'};color:#dbdee1;font-size:12px;font-weight:${active ? '700' : '500'}">
-            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${acc.name || acc.userId} <span style="color:currentColor;font-size:11px">${acc.handle || ''}</span></span>
-            <span style="font-size:10px;font-weight:800;color:${active ? '#a5b4fc' : 'currentColor'}">${active ? 'АКТИВЕН' : 'ВОЙТИ'}</span>
-          </button>
-        `;
-      }).join('')}
-      ${list.length < 3 ? `
-        <button type="button" id="androidAddAccountBtn" style="width:100%;margin-top:2px;padding:7px 9px;border-radius:8px;border:1px dashed rgba(255,255,255,.16);background:transparent;color:currentColor;font-size:11px;font-weight:700;cursor:pointer">+ Добавить аккаунт</button>
-      ` : ''}
-    `;
-    box.querySelectorAll('[data-acc-id]').forEach(btn => {
-      btn.onclick = () => switchAcc(btn.dataset.accId);
-    });
-    const addBtn = box.querySelector('#androidAddAccountBtn');
-    if (addBtn) {
-      addBtn.onclick = () => {
-        if (window.closeDrawer) window.closeDrawer();
-        if (window.logout) window.logout();
-      };
-    }
-  }
-  setInterval(renderDrawerAccounts, 1200);
-  document.addEventListener('DOMContentLoaded', renderDrawerAccounts);
-})();
-</script>
-<style id="hgAndroidLayoutShield">
-  /* Safe-area insets for Android status bar & navigation bar */
-  #leftSidebar > div:first-child,
-  #activeChatContainer > header,
-  #feedContainer > header,
-  #mainDrawer > div:first-child {
-    padding-top: max(10px, env(safe-area-inset-top)) !important;
-  }
-  #bottomProfileBar {
-    padding-bottom: max(10px, env(safe-area-inset-bottom)) !important;
-  }
-  #composerControls {
-    padding-bottom: max(10px, env(safe-area-inset-bottom)) !important;
-  }
-
-  /* Prevent Send button from overlapping Voice button or overflowing screen on mobile/Android */
-  #composerControls {
-    display: flex !important;
-    align-items: flex-end !important;
-    gap: 8px !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    box-sizing: border-box !important;
-  }
-  #composerNormalPill {
-    flex: 1 1 0% !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-    overflow: visible !important;
-  }
-  #composerInputPill,
-  div:has(>#messageInput) {
-    flex: 1 1 0% !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-    overflow: visible !important;
-    padding: 4px 6px !important;
-    gap: 2px !important;
-  }
-  #messageInput {
-    flex: 1 1 0% !important;
-    min-width: 0 !important;
-    width: 0 !important;
-    max-width: 100% !important;
-    padding: 8px 6px !important;
-  }
-  #btnAttachPlus, #btnEmoji, #btnVoiceRecord {
-    width: 34px !important;
-    height: 34px !important;
-    min-width: 34px !important;
-    flex: none !important;
-    padding: 0 !important;
-  }
-  .hg-voice-send-wrap {
-    flex: none !important;
-    width: 46px !important;
-    height: 46px !important;
-    margin-left: 0 !important;
-  }
-  #btnMainSend,
-  #composerControls .hg-accent-bg {
-    width: 46px !important;
-    height: 46px !important;
-    min-width: 46px !important;
-    flex: none !important;
-  }
-
-  /* Prevent any horizontal overflow on mobile screens */
-  @media (max-width: 767px) {
-    html, body, #app, #leftSidebar, #chatArea, #activeChatContainer, #feedContainer, #messagesContainer, #feedScrollArea {
-      max-width: 100vw !important;
-      overflow-x: hidden !important;
-    }
-    #activeChatContainer > header,
-    #feedContainer > header {
-      padding-left: 6px !important;
-      padding-right: 6px !important;
-      gap: 4px !important;
-    }
-    #activeChatContainer > header button {
-      width: 38px !important;
-      height: 38px !important;
-      padding: 0 !important;
-    }
-    #chatHeaderTitle {
-      font-size: 15px !important;
-    }
-    #emojiPopover {
-      width: min(292px, calc(100vw - 24px)) !important;
-      right: -46px !important;
-    }
-    #attachPlusPopover {
-      width: min(260px, calc(100vw - 24px)) !important;
-      left: 0 !important;
-    }
-    #msgContextMenu, #chatContextMenu {
-      max-width: calc(100vw - 24px) !important;
-    }
-    #settingsModal > div, #createChatModal > div, #adminModal > div, #forwardModal > div, #pollModal > div, #confirmChatModal > div {
-      max-width: calc(100vw - 16px) !important;
-      width: calc(100vw - 16px) !important;
-    }
-    .hg-voice-card {
-      min-width: 185px !important;
-      max-width: min(270px, calc(100vw - 96px)) !important;
-    }
-    .dc-msg-row pre {
-      max-width: calc(100vw - 88px) !important;
-    }
-    #callOverlay > div:first-child {
-      padding-left: 10px !important;
-      padding-right: 10px !important;
-      gap: 6px !important;
-    }
-    #callDiagBadge {
-      max-width: 135px !important;
-      overflow: hidden !important;
-      text-overflow: ellipsis !important;
-      white-space: nowrap !important;
-    }
-  }
-</style>
 </body>
 </html>
