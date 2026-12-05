@@ -3077,6 +3077,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
               persistHiddenChats((settings.hiddenChats || []).filter(id => id !== latest.chatId));
             }
             if (hadMore && latest && !latest.quiet && !(latest.deliverAt && latest.deliverAt > Date.now()) && latest.senderId !== currentUserId && !settings.blockedUsers.includes(latest.senderId) && !isChatMutedByUser(latest.chatId)) {
+              if (typeof window.hgNotifyIncomingMessage === 'function') { window.hgNotifyIncomingMessage(latest); }
               playSound('receive');
               if ((latest.chatId !== activeChatId || document.hidden) && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
                 const sName = usersMap[latest.senderId]?.displayName || latest.senderId;
@@ -3566,6 +3567,369 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         pushUpdatedAt: Date.now()
       }).catch(() => {});
     }
+
+    
+    // === RICH NOTIFICATIONS WITH AVATAR, INLINE REPLY & MARK READ ===
+    (function () {
+      const __hgNotifiedMsgIds = new Set();
+      let __hgActiveNotifCard = null;
+
+      function buildSenderAvatarPng(sender) {
+        try {
+          const s = sender || {};
+          if (s.avatarUrl && /^(data:image\/|https?:\/\/)/i.test(s.avatarUrl)) {
+            return s.avatarUrl;
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = 128;
+          canvas.height = 128;
+          const ctx = canvas.getContext('2d');
+          const bgHex = (typeof pickSolidAvatarHex === 'function') ? pickSolidAvatarHex(s) : '#4f46e5';
+          ctx.fillStyle = bgHex;
+          ctx.beginPath();
+          ctx.arc(64, 64, 64, 0, Math.PI * 2);
+          ctx.fill();
+
+          const initials = String(s.initials || s.displayName || '?').trim().slice(0, 2).toUpperCase();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 50px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(initials, 64, 66);
+          return canvas.toDataURL('image/png');
+        } catch (e) {
+          return '';
+        }
+      }
+
+      window.hgMarkMessageRead = async function (chatId, messageId, timestamp) {
+        try {
+          if (!currentUserId || !chatId) return;
+          const msg = messageId ? messagesList.find(m => m.id === messageId) : null;
+          const msgTs = Number(timestamp || msg?.timestamp || Date.now()) || Date.now();
+          const curUser = usersMap[currentUserId];
+          if (curUser) {
+            const prevCursor = Number(curUser.readChats?.[chatId] || 0);
+            const nextCursor = Math.max(prevCursor, msgTs);
+            const nextReadChats = { ...(curUser.readChats || {}), [chatId]: nextCursor };
+            if (typeof lastSentReadCursor !== 'undefined') {
+              lastSentReadCursor[chatId] = Math.max(Number(lastSentReadCursor[chatId] || 0), nextCursor);
+            }
+            await dbUpdate('hg_users', currentUserId, { readChats: nextReadChats }).catch(() => {});
+          }
+          if (msg && typeof dbUpdate === 'function') {
+            const readers = Array.isArray(msg.readBy) ? msg.readBy : [];
+            if (!readers.includes(currentUserId)) {
+              await dbUpdate('hg_messages', msg.id, { readBy: [...readers, currentUserId] }).catch(() => {});
+            }
+          }
+          if (typeof renderIfLoggedIn === 'function') renderIfLoggedIn();
+          if (typeof showToast === 'function') showToast('Отмечено прочитанным', 'info');
+        } catch (err) {
+          console.warn('hgMarkMessageRead error:', err);
+        }
+      };
+
+      window.hgReplyFromNotification = async function (chatId, messageId, replyText) {
+        try {
+          const cleanText = String(replyText || '').trim();
+          if (!cleanText || !currentUserId || !chatId) return false;
+          const chat = chatsMap[chatId];
+          if (chat && typeof canWriteToChat === 'function') {
+            const perm = canWriteToChat(chat);
+            if (!perm.ok && perm.reason !== 'NOT_MEMBER') {
+              if (typeof showToast === 'function') showToast(perm.reason, 'error');
+              return false;
+            }
+          }
+          const finalText = typeof applyEmoticons === 'function' ? applyEmoticons(cleanText) : cleanText;
+          const id = 'm_nrep_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+          const msgDoc = {
+            id,
+            chatId,
+            senderId: currentUserId,
+            text: finalText,
+            replyToId: messageId || null,
+            reactions: {},
+            timestamp: Date.now(),
+            readBy: [currentUserId],
+            views: chat?.type === 'channel' ? [currentUserId] : []
+          };
+          await dbSet('hg_messages', id, msgDoc);
+          await window.hgMarkMessageRead(chatId, messageId, msgDoc.timestamp);
+          if (typeof triggerPushWorkerForMessage === 'function' && !msgDoc.quiet) {
+            triggerPushWorkerForMessage(id);
+          }
+          if (typeof playSound === 'function') playSound('send');
+          if (typeof showToast === 'function') showToast('Ответ отправлен', 'success');
+          return true;
+        } catch (err) {
+          console.warn('hgReplyFromNotification error:', err);
+          return false;
+        }
+      };
+
+      function dismissInAppNotifCard() {
+        if (__hgActiveNotifCard && __hgActiveNotifCard.parentNode) {
+          __hgActiveNotifCard.remove();
+        }
+        __hgActiveNotifCard = null;
+      }
+
+      function renderInAppNotifCard(payload) {
+        if (settings && settings.toastEnabled === false) return;
+        if (settings && settings.dndMode) return;
+        dismissInAppNotifCard();
+
+        const container = document.getElementById('toastContainer') || document.body;
+        const card = document.createElement('div');
+        card.className = 'pointer-events-auto w-80 max-w-[calc(100vw-24px)] rounded-2xl bg-[#1e1f22] border border-white/15 text-white shadow-2xl p-3.5 space-y-2.5 msg-animate';
+        card.style.zIndex = '2147483647';
+
+        const avHtml = typeof avatarBoxHtml === 'function'
+          ? avatarBoxHtml(payload.senderEntity, 'w-10 h-10 rounded-full text-xs')
+          : `<img src="${escapeHtml(payload.avatarUrl)}" class="w-10 h-10 rounded-full object-cover" />`;
+
+        card.innerHTML = `
+          <div class="flex items-start gap-2.5">
+            <div onclick="window.selectChat && window.selectChat('${escapeHtml(payload.chatId)}')" class="cursor-pointer flex-shrink-0">
+              ${avHtml}
+            </div>
+            <div onclick="window.selectChat && window.selectChat('${escapeHtml(payload.chatId)}')" class="min-w-0 flex-1 cursor-pointer">
+              <div class="text-xs font-bold truncate">${escapeHtml(payload.senderName)}</div>
+              <div class="text-[10px] text-[#949ba4] truncate">${escapeHtml(payload.chatTitle)}</div>
+              <div class="text-xs text-[#dbdee1] mt-1 line-clamp-2 break-words">${escapeHtml(payload.body)}</div>
+            </div>
+            <button type="button" data-action="close" class="text-[#949ba4] hover:text-white text-xs px-1">✕</button>
+          </div>
+
+          <div data-role="reply-box" class="hidden flex items-center gap-1.5 pt-1">
+            <input type="text" data-role="reply-input" placeholder="Написать ответ..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-[#121110] border border-white/10 text-xs text-white focus:outline-none" />
+            <button type="button" data-action="send-reply" class="px-3 py-1.5 rounded-xl hg-accent-bg text-white text-xs font-bold flex-shrink-0">→</button>
+          </div>
+
+          <div class="flex items-center gap-2 pt-1 border-t border-white/10">
+            <button type="button" data-action="open-reply" class="flex-1 py-1.5 px-2.5 rounded-xl hg-accent-bg text-white text-[11px] font-bold transition">Ответить</button>
+            <button type="button" data-action="mark-read" class="flex-1 py-1.5 px-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-[11px] font-semibold transition">Пометить прочитанным</button>
+          </div>
+        `;
+
+        const replyBox = card.querySelector('[data-role="reply-box"]');
+        const replyInput = card.querySelector('[data-role="reply-input"]');
+        const openReplyBtn = card.querySelector('[data-action="open-reply"]');
+        const sendReplyBtn = card.querySelector('[data-action="send-reply"]');
+        const markReadBtn = card.querySelector('[data-action="mark-read"]');
+        const closeBtn = card.querySelector('[data-action="close"]');
+
+        const submitInline = async () => {
+          const val = (replyInput?.value || '').trim();
+          if (!val) return;
+          const ok = await window.hgReplyFromNotification(payload.chatId, payload.messageId, val);
+          if (ok) dismissInAppNotifCard();
+        };
+
+        openReplyBtn?.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          replyBox?.classList.remove('hidden');
+          replyInput?.focus();
+        });
+        sendReplyBtn?.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          submitInline();
+        });
+        replyInput?.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter') {
+            ev.preventDefault();
+            submitInline();
+          }
+        });
+        markReadBtn?.addEventListener('click', async (ev) => {
+          ev.stopPropagation();
+          await window.hgMarkMessageRead(payload.chatId, payload.messageId, payload.timestamp);
+          dismissInAppNotifCard();
+        });
+        closeBtn?.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          dismissInAppNotifCard();
+        });
+
+        container.prepend(card);
+        __hgActiveNotifCard = card;
+
+        setTimeout(() => {
+          if (card.parentNode) card.remove();
+          if (__hgActiveNotifCard === card) __hgActiveNotifCard = null;
+        }, 12000);
+      }
+
+      async function registerRichServiceWorker() {
+        try {
+          if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
+          const swCode = `
+            self.addEventListener('notificationclick', (event) => {
+              const data = (event.notification && event.notification.data) || {};
+              const action = event.action || '';
+              const replyText = event.reply || '';
+              event.notification.close();
+
+              event.waitUntil((async () => {
+                if (action === 'mark-read') {
+                  const allClients = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+                  for (const c of allClients) {
+                    c.postMessage({ type: 'HG_NOTIF_MARK_READ', payload: data });
+                  }
+                  return;
+                }
+                if (action === 'reply' && replyText) {
+                  const allClients = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+                  for (const c of allClients) {
+                    c.postMessage({ type: 'HG_NOTIF_REPLY', payload: { ...data, replyText } });
+                  }
+                  return;
+                }
+                const allClients = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+                if (allClients.length > 0) {
+                  await allClients[0].focus();
+                  allClients[0].postMessage({ type: 'HG_NOTIF_OPEN', payload: data });
+                } else if (clients.openWindow) {
+                  await clients.openWindow('./');
+                }
+              })());
+            });
+          `;
+          const blob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(blob);
+          await navigator.serviceWorker.register(swUrl);
+          navigator.serviceWorker.addEventListener('message', (ev) => {
+            const msg = ev.data || {};
+            if (msg.type === 'HG_NOTIF_MARK_READ' && msg.payload) {
+              window.hgMarkMessageRead(msg.payload.chatId, msg.payload.messageId, msg.payload.timestamp);
+            } else if (msg.type === 'HG_NOTIF_REPLY' && msg.payload) {
+              window.hgReplyFromNotification(msg.payload.chatId, msg.payload.messageId, msg.payload.replyText);
+            } else if (msg.type === 'HG_NOTIF_OPEN' && msg.payload?.chatId && typeof window.selectChat === 'function') {
+              window.selectChat(msg.payload.chatId);
+            }
+          });
+        } catch (e) {}
+      }
+
+      registerRichServiceWorker();
+
+      window.hgNotifyIncomingMessage = async function (msg) {
+        try {
+          if (!msg || !msg.id || !currentUserId) return;
+          if (__hgNotifiedMsgIds.has(msg.id)) return;
+          __hgNotifiedMsgIds.add(msg.id);
+
+          if (msg.senderId === currentUserId) return;
+          if (msg.quiet || (msg.deliverAt && msg.deliverAt > Date.now())) return;
+          if (settings?.blockedUsers?.includes(msg.senderId)) return;
+          if (typeof isChatMutedByUser === 'function' && isChatMutedByUser(msg.chatId)) return;
+          if (settings?.dndMode) return;
+
+          const chat = chatsMap[msg.chatId] || { id: msg.chatId, title: 'Чат' };
+          const sender = usersMap[msg.senderId] || {
+            id: msg.senderId,
+            displayName: msg.senderId || 'Пользователь',
+            username: '@' + (msg.senderId || 'user'),
+            initials: (msg.senderId || '?').slice(0, 2).toUpperCase(),
+            avatarColor: 'bg-indigo-500'
+          };
+          const avatarUrl = buildSenderAvatarPng(sender);
+          const chatMeta = typeof getChatMeta === 'function' ? getChatMeta(chat) : { title: chat.title || 'Чат' };
+          const bodyText = settings?.hidePreviews
+            ? 'Новое сообщение'
+            : ((typeof getMessagePreviewText === 'function' ? getMessagePreviewText(msg) : msg.text) || 'Новое сообщение');
+
+          const payload = {
+            chatId: msg.chatId,
+            messageId: msg.id,
+            timestamp: msg.timestamp || Date.now(),
+            senderId: msg.senderId,
+            senderName: sender.displayName || sender.username || 'Пользователь',
+            chatTitle: chatMeta.title || chat.title || 'HYPERCHAT',
+            body: bodyText,
+            avatarUrl,
+            senderEntity: sender
+          };
+
+          // 1. Android / Capacitor / Native bridge if present
+          const androidBridge = window.AndroidBridge || window.Android || window.HyperchatAndroid || null;
+          if (androidBridge && typeof androidBridge.showMessageNotification === 'function') {
+            try {
+              androidBridge.showMessageNotification(JSON.stringify({
+                chatId: payload.chatId,
+                messageId: payload.messageId,
+                timestamp: payload.timestamp,
+                senderId: payload.senderId,
+                senderName: payload.senderName,
+                chatTitle: payload.chatTitle,
+                body: payload.body,
+                avatarUrl: payload.avatarUrl,
+                actions: [
+                  { id: 'reply', label: 'Ответить', hasInput: true },
+                  { id: 'mark-read', label: 'Пометить прочитанным', hasInput: false }
+                ]
+              }));
+            } catch (e) {}
+          }
+
+          // 2. Web / Service Worker Notification with avatar + actions
+          if ('Notification' in window) {
+            if (Notification.permission === 'default') {
+              try { await Notification.requestPermission(); } catch (e) {}
+            }
+            if (Notification.permission === 'granted') {
+              const nOpts = {
+                body: payload.body,
+                icon: payload.avatarUrl || undefined,
+                badge: payload.avatarUrl || undefined,
+                image: (sender.avatarUrl && /^https?:\/\//i.test(sender.avatarUrl)) ? sender.avatarUrl : undefined,
+                tag: 'hg_msg_' + payload.chatId,
+                renotify: true,
+                data: payload,
+                actions: [
+                  { action: 'reply', title: 'Ответить', type: 'text', placeholder: 'Ваш ответ...' },
+                  { action: 'mark-read', title: 'Пометить прочитанным' }
+                ]
+              };
+              let shownViaSw = false;
+              if ('serviceWorker' in navigator) {
+                try {
+                  const reg = await navigator.serviceWorker.ready;
+                  if (reg && typeof reg.showNotification === 'function') {
+                    await reg.showNotification(payload.senderName, nOpts);
+                    shownViaSw = true;
+                  }
+                } catch (e) {}
+              }
+              if (!shownViaSw) {
+                try {
+                  const n = new Notification(payload.senderName, {
+                    body: payload.body,
+                    icon: payload.avatarUrl || undefined,
+                    tag: 'hg_msg_' + payload.chatId,
+                    data: payload
+                  });
+                  n.onclick = () => {
+                    window.focus();
+                    if (typeof window.selectChat === 'function') window.selectChat(payload.chatId);
+                    n.close();
+                  };
+                } catch (e) {}
+              }
+            }
+          }
+
+          // 3. In-app quick notification card with inline "Ответить" input & "Пометить прочитанным" button
+          if (payload.chatId !== activeChatId || document.hidden) {
+            renderInAppNotifCard(payload);
+          }
+        } catch (err) {
+          console.warn('hgNotifyIncomingMessage error:', err);
+        }
+      };
+    })();
 
     function triggerPushWorkerForMessage(messageId) {
       if (!messageId || !PUSH_WORKER_URL) return;
