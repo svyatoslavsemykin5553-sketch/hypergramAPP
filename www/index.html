@@ -10842,7 +10842,7 @@ setInterval(drawer, 1500);
       <div class="grid grid-cols-2 gap-2.5">
         <div class="p-3 rounded-2xl bg-[#242320] border border-white/10">
           <div class="text-[10px] uppercase tracking-wider text-[#949ba4] font-bold">Текущая версия</div>
-          <div id="hgCurVerBadge" class="text-base font-extrabold text-white mt-0.5">v2.0.0</div>
+          <div id="hgCurVerBadge" class="text-base font-extrabold text-white mt-0.5">v1.0.0</div>
         </div>
         <div class="p-3 rounded-2xl bg-[#242320] border border-white/10">
           <div class="text-[10px] uppercase tracking-wider text-[#949ba4] font-bold">Статус проверки</div>
@@ -10875,7 +10875,7 @@ setInterval(drawer, 1500);
 
 <script id="hgAndroidFixesAndUpdater">
 (function () {
-  const CURRENT_VERSION = '2.0.0';
+  const CURRENT_VERSION = '1.0.0';
   const REPO_OWNER = 'svyatoslavsemykin5553-sketch';
   const REPO_NAME = 'hypergramAPP';
   const RELEASES_URL = `https://github.com/${REPO_OWNER}/${REPO_NAME}/releases`;
@@ -10886,14 +10886,14 @@ setInterval(drawer, 1500);
     return [parts[0] || 0, parts[1] || 0, parts[2] || 0];
   }
 
-  function isNewerVer(remoteV, localV) {
+  function compareVer(remoteV, localV) {
     const a = parseSemver(remoteV);
     const b = parseSemver(localV);
     for (let i = 0; i < 3; i++) {
-      if (a[i] > b[i]) return true;
-      if (a[i] < b[i]) return false;
+      if (a[i] > b[i]) return 1;
+      if (a[i] < b[i]) return -1;
     }
-    return false;
+    return 0;
   }
 
   function syncThemeModeAttrsAndPinnedAccent() {
@@ -10911,7 +10911,6 @@ setInterval(drawer, 1500);
     }
   }
 
-  // Re-bind account switcher button reliably
   function ensureAccountButtonBound() {
     const btn = document.getElementById('hgTopTitleAccBtn');
     if (btn && !btn.dataset.hgAccBound) {
@@ -10926,7 +10925,6 @@ setInterval(drawer, 1500);
     }
   }
 
-  // Inject Update button inside mobile Settings page ("Данные" or top header)
   function ensureUpdateButtonInMobileSettings() {
     const sBody = document.getElementById('hgSettingsPageBody');
     if (!sBody || sBody.querySelector('#hgMobileOpenUpdateBtn')) return;
@@ -10979,89 +10977,127 @@ setInterval(drawer, 1500);
     if (dlLink && downloadUrl) dlLink.href = downloadUrl;
   }
 
+  async function fetchAllReleases() {
+    const cacheBust = `?_=${Date.now()}`;
+    const latestResp = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases/latest${cacheBust}`, {
+      cache: 'no-store',
+      headers: { 'Accept': 'application/vnd.github+json' }
+    });
+    if (latestResp.ok) {
+      const latestJson = await latestResp.json();
+      if (latestJson && latestJson.tag_name) return [latestJson];
+    }
+
+    const listResp = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases?per_page=20${cacheBust}`, {
+      cache: 'no-store',
+      headers: { 'Accept': 'application/vnd.github+json' }
+    });
+    if (listResp.ok) {
+      const arr = await listResp.json();
+      if (Array.isArray(arr) && arr.length) return arr;
+    }
+
+    const tagsResp = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/tags?per_page=20${cacheBust}`, {
+      cache: 'no-store',
+      headers: { 'Accept': 'application/vnd.github+json' }
+    });
+    if (tagsResp.ok) {
+      const tags = await tagsResp.json();
+      if (Array.isArray(tags) && tags.length) {
+        return tags.map(t => ({
+          tag_name: t.name,
+          name: t.name,
+          html_url: `https://github.com/${REPO_OWNER}/${REPO_NAME}/releases/tag/${encodeURIComponent(t.name)}`,
+          assets: []
+        }));
+      }
+    }
+
+    return [];
+  }
+
   window.runManualUpdateCheck = async function () {
     const btn = document.getElementById('hgBtnCheckUpdateNow');
     if (btn) btn.disabled = true;
     setUpdUi({
       state: 'Проверка...',
-      text: `Подключаемся к GitHub (${REPO_OWNER}/${REPO_NAME})...`,
+      text: `Запрашиваем релизы из ${REPO_OWNER}/${REPO_NAME}...`,
       progress: 30,
       notes: ''
     });
 
     try {
-      let releaseData = null;
-      const latestResp = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases/latest`, {
-        headers: { 'Accept': 'application/vnd.github+json' }
-      });
-
-      if (latestResp.ok) {
-        releaseData = await latestResp.json();
-      } else {
-        const listResp = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases?per_page=1`, {
-          headers: { 'Accept': 'application/vnd.github+json' }
-        });
-        if (listResp.ok) {
-          const arr = await listResp.json();
-          if (Array.isArray(arr) && arr.length) releaseData = arr[0];
-        }
-      }
-
+      const releases = await fetchAllReleases();
       setUpdUi({ progress: 75 });
 
-      if (!releaseData || !releaseData.tag_name) {
-        // Fallback check for version.json in repo root
-        const verResp = await fetch(`https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/main/version.json`);
-        if (verResp.ok) {
-          const verJson = await verResp.json();
-          const remoteVer = String(verJson.version || '').replace(/^v/i, '');
-          if (remoteVer && isNewerVer(remoteVer, CURRENT_VERSION)) {
-            setUpdUi({
-              state: `Доступна v${remoteVer}`,
-              text: `Найдена новая версия v${remoteVer} (у вас установлена v${CURRENT_VERSION}).`,
-              progress: 100,
-              notes: verJson.notes || '',
-              downloadUrl: verJson.url || RELEASES_URL
-            });
-            return;
-          }
-        }
+      if (releases.length > 0) {
+        // Pick highest semver release (or first if equal)
+        const sorted = [...releases].sort((a, b) => compareVer(b.tag_name, a.tag_name));
+        const topRelease = sorted[0];
+        const remoteTag = String(topRelease.tag_name || '').trim().replace(/^v/i, '');
+        const apkAsset = Array.isArray(topRelease.assets)
+          ? topRelease.assets.find(a => /\.(apk|aab|zip|exe)$/i.test(a.name || ''))
+          : null;
+        const targetUrl = (apkAsset && apkAsset.browser_download_url) || topRelease.html_url || RELEASES_URL;
 
-        setUpdUi({
-          state: 'Актуально',
-          text: `У вас установлена актуальная версия v${CURRENT_VERSION}. Новых релизов в ${REPO_NAME} пока не опубликовано.`,
-          progress: 100
-        });
+        const cmp = compareVer(remoteTag, CURRENT_VERSION);
+        if (cmp > 0) {
+          setUpdUi({
+            state: `Доступна v${remoteTag}`,
+            text: `Найдено обновление: ${topRelease.name || ('v' + remoteTag)} (установлена v${CURRENT_VERSION}). Нажмите «GitHub Releases ↗» для скачивания.`,
+            progress: 100,
+            notes: topRelease.body || '',
+            downloadUrl: targetUrl
+          });
+        } else if (cmp === 0) {
+          setUpdUi({
+            state: `Актуальна v${remoteTag}`,
+            text: `У вас установлена актуальная версия v${CURRENT_VERSION} (совпадает с последним релизом v${remoteTag}).`,
+            progress: 100,
+            notes: topRelease.body || '',
+            downloadUrl: targetUrl
+          });
+        } else {
+          setUpdUi({
+            state: `Релиз v${remoteTag}`,
+            text: `Последний релиз в репозитории: v${remoteTag} (локальная сборка: v${CURRENT_VERSION}).`,
+            progress: 100,
+            notes: topRelease.body || '',
+            downloadUrl: targetUrl
+          });
+        }
         return;
       }
 
-      const remoteTag = String(releaseData.tag_name).replace(/^v/i, '');
-      const apkAsset = Array.isArray(releaseData.assets)
-        ? releaseData.assets.find(a => /\.apk$/i.test(a.name || ''))
-        : null;
-      const targetUrl = (apkAsset && apkAsset.browser_download_url) || releaseData.html_url || RELEASES_URL;
-
-      if (isNewerVer(remoteTag, CURRENT_VERSION)) {
-        setUpdUi({
-          state: `Доступна v${remoteTag}`,
-          text: `Найдено обновление: ${releaseData.name || ('v' + remoteTag)} (текущая: v${CURRENT_VERSION}). Нажмите «GitHub Releases ↗» для скачивания.`,
-          progress: 100,
-          notes: releaseData.body || '',
-          downloadUrl: targetUrl
-        });
-      } else {
-        setUpdUi({
-          state: 'Актуально',
-          text: `У вас уже установлена последняя версия (v${CURRENT_VERSION}). Последний релиз в репозитории: v${remoteTag}.`,
-          progress: 100,
-          notes: releaseData.body || '',
-          downloadUrl: targetUrl
-        });
+      // Fallback check for version.json in main branch
+      const verResp = await fetch(`https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/main/version.json?_=${Date.now()}`, {
+        cache: 'no-store'
+      });
+      if (verResp.ok) {
+        const verJson = await verResp.json();
+        const remoteVer = String(verJson.version || '').trim().replace(/^v/i, '');
+        const cmp = compareVer(remoteVer, CURRENT_VERSION);
+        if (cmp > 0) {
+          setUpdUi({
+            state: `Доступна v${remoteVer}`,
+            text: `Найдена новая версия v${remoteVer} (установлена v${CURRENT_VERSION}).`,
+            progress: 100,
+            notes: verJson.notes || '',
+            downloadUrl: verJson.url || RELEASES_URL
+          });
+          return;
+        }
       }
+
+      setUpdUi({
+        state: 'Актуально',
+        text: `Установлена версия v${CURRENT_VERSION}. Публичных релизов в ${REPO_NAME} пока не найдено.`,
+        progress: 100
+      });
     } catch (err) {
       setUpdUi({
         state: 'Ошибка сети',
-        text: 'Не удалось проверить обновления на GitHub. Проверьте подключение к интернету или откройте страницу релизов напрямую.',
+        text: 'Не удалось получить список релизов с GitHub. Проверьте интернет или откройте GitHub Releases ↗.',
         progress: 0
       });
     } finally {
@@ -11086,160 +11122,6 @@ setInterval(drawer, 1500);
     ensureAccountButtonBound();
     ensureUpdateButtonInMobileSettings();
   }
-})();
-</script>
-
-<style id="hgAndroidNavStylesAndAccFix">
-  /* Ensure Account Switcher Bottom Sheet is above ALL layers and never clipped */
-  #hgAccSheetOverlay {
-    position: fixed !important;
-    inset: 0 !important;
-    background: rgba(0, 0, 0, 0.62) !important;
-    z-index: 2147483000 !important;
-    display: flex !important;
-    align-items: flex-end !important;
-    justify-content: center !important;
-    pointer-events: auto !important;
-  }
-  #hgAccSheetOverlay.hidden {
-    display: none !important;
-  }
-  #hgAccSheet {
-    width: 100% !important;
-    max-width: 480px !important;
-    background: var(--hg-bg-card, var(--md-s1, #1a1917)) !important;
-    color: var(--md-os, #e6e0e9) !important;
-    border-top: 1px solid var(--hg-border-sub, #36322e) !important;
-    border-radius: 26px 26px 0 0 !important;
-    padding: 14px 16px calc(20px + env(safe-area-inset-bottom)) !important;
-    box-shadow: none !important;
-    pointer-events: auto !important;
-  }
-
-  /* Navigation Bar Style Variants (controlled via html[data-hg-nav-style]) */
-  @media (max-width: 767px) {
-    /* Style 1: 'tg-pill' (Telegram floating capsule with labels - default) */
-    html[data-hg-nav-style="tg-pill"] #hgBottomNav,
-    html:not([data-hg-nav-style]) #hgBottomNav {
-      left: 14px !important;
-      right: 14px !important;
-      bottom: max(12px, calc(env(safe-area-inset-bottom) + 6px)) !important;
-      height: 58px !important;
-      padding: 4px !important;
-      border-radius: 999px !important;
-      box-shadow: none !important;
-    }
-
-    /* Style 2: 'compact-icons' (Floating capsule with icon-only tabs, no text labels) */
-    html[data-hg-nav-style="compact-icons"] #hgBottomNav {
-      left: 36px !important;
-      right: 36px !important;
-      bottom: max(12px, calc(env(safe-area-inset-bottom) + 6px)) !important;
-      height: 52px !important;
-      padding: 4px !important;
-      border-radius: 999px !important;
-      box-shadow: none !important;
-    }
-    html[data-hg-nav-style="compact-icons"] #hgBottomNav .hg-bnav-btn {
-      height: 44px !important;
-      gap: 0 !important;
-    }
-    html[data-hg-nav-style="compact-icons"] #hgBottomNav .hg-bnav-btn svg {
-      width: 22px !important;
-      height: 22px !important;
-    }
-    html[data-hg-nav-style="compact-icons"] #hgBottomNav .hg-bnav-label {
-      display: none !important;
-    }
-
-    /* Style 3: 'docked' (Full-width bottom bar without floating margins, no shadows) */
-    html[data-hg-nav-style="docked"] #hgBottomNav {
-      left: 0 !important;
-      right: 0 !important;
-      bottom: 0 !important;
-      height: calc(58px + env(safe-area-inset-bottom)) !important;
-      padding: 4px 8px calc(4px + env(safe-area-inset-bottom)) !important;
-      border-radius: 0 !important;
-      border-left: 0 !important;
-      border-right: 0 !important;
-      border-bottom: 0 !important;
-      box-shadow: none !important;
-    }
-    html[data-hg-nav-style="docked"] #hgBottomNav .hg-bnav-btn {
-      height: 48px !important;
-      border-radius: 16px !important;
-    }
-  }
-</style>
-
-<script id="hgAndroidAccAndNavController">
-(function () {
-  function applyNavStylePreference() {
-    let prefs = {};
-    try { prefs = JSON.parse(localStorage.getItem('dc_prefs') || '{}') || {}; } catch (e) {}
-    const navStyle = prefs.navStyle || 'tg-pill';
-    document.documentElement.setAttribute('data-hg-nav-style', navStyle);
-  }
-
-  // Bulletproof Account Switcher trigger (handles click, pointerup, and touchend reliably on Android WebView)
-  let lastAccToggleTs = 0;
-  function triggerAccountSheet(e) {
-    if (e) {
-      e.preventDefault();
-      e.stopPropagation();
-    }
-    const now = Date.now();
-    if (now - lastAccToggleTs < 250) return;
-    lastAccToggleTs = now;
-
-    if (typeof window.openHgAccSheet === 'function') {
-      window.openHgAccSheet();
-    }
-    const ov = document.getElementById('hgAccSheetOverlay');
-    if (ov) {
-      ov.classList.remove('hidden');
-      ov.style.display = 'flex';
-    }
-  }
-
-  function bindBulletproofAccountSwitcher() {
-    const btn = document.getElementById('hgTopTitleAccBtn');
-    if (btn && !btn.dataset.hgBulletproofBound) {
-      btn.dataset.hgBulletproofBound = '1';
-      btn.onclick = triggerAccountSheet;
-      btn.addEventListener('touchend', triggerAccountSheet, { passive: false });
-    }
-  }
-
-  // Ensure closeHgAccSheet also clears inline display style
-  const origClose = window.closeHgAccSheet;
-  window.closeHgAccSheet = function () {
-    if (typeof origClose === 'function') origClose();
-    const ov = document.getElementById('hgAccSheetOverlay');
-    if (ov) {
-      ov.classList.add('hidden');
-      ov.style.display = 'none';
-    }
-  };
-
-  // Hook m3Set so changing 'navStyle' updates the navbar immediately without needing to close/reopen settings
-  const origM3Set = window.m3Set;
-  window.m3Set = function (k, v) {
-    if (typeof origM3Set === 'function') origM3Set(k, v);
-    if (k === 'navStyle') {
-      applyNavStylePreference();
-      if (typeof window.hgSyncMobileSettingsImmediate === 'function') {
-        window.hgSyncMobileSettingsImmediate();
-      }
-    }
-  };
-
-  applyNavStylePreference();
-  bindBulletproofAccountSwitcher();
-  setInterval(() => {
-    applyNavStylePreference();
-    bindBulletproofAccountSwitcher();
-  }, 400);
 })();
 </script>
 </body>
