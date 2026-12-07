@@ -1,6 +1,6 @@
 {
   "name": "hypergram-android",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "dependencies": {
     "@capacitor/android": "^6.2.0",
