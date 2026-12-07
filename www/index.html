@@ -855,18 +855,76 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
                 <button id="btnEmoji" type="button" onclick="toggleEmojiPopover(event)" title="Эмодзи и стикеры" class="w-8 h-8 rounded-xl hover:bg-slate-200/70 dark:hover:bg-[#2b2d31] text-slate-500 dark:text-[#b5bac1] flex items-center justify-center transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M8.5 14.5s1.5 2 3.5 2 3.5-2 3.5-2"/><circle cx="9.5" cy="10" r="1" fill="currentColor"/><circle cx="14.5" cy="10" r="1" fill="currentColor"/></svg></button>
                 <button id="btnVoiceRecord" type="button" onclick="toggleVoiceRecording()" title="Голосовое сообщение" class="w-8 h-8 rounded-xl hover:bg-slate-200/70 dark:hover:bg-[#2b2d31] text-slate-500 dark:text-[#b5bac1] flex items-center justify-center transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v3"/></svg></button>
 
-                <div id="emojiPopover" class="hidden absolute bottom-11 right-0 w-72 rounded-2xl bg-white dark:bg-[#1e1f22] border border-slate-200 dark:border-white/10 shadow-2xl p-3 z-30 space-y-2.5">
-                  <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Эмодзи</div>
-                  <div id="emojiGrid" class="grid grid-cols-7 gap-1 text-lg"></div>
-                  <div class="pt-2 border-t border-slate-200 dark:border-white/10">
-                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Большие стикеры</div>
-                    <div class="grid grid-cols-5 gap-1.5 text-2xl">
-                      <button type="button" onclick="sendStickerMsg('🚀')" class="p-1.5 rounded-xl hover:bg-white/10 transition">🚀</button>
-                      <button type="button" onclick="sendStickerMsg('🔥')" class="p-1.5 rounded-xl hover:bg-white/10 transition">🔥</button>
-                      <button type="button" onclick="sendStickerMsg('👑')" class="p-1.5 rounded-xl hover:bg-white/10 transition">👑</button>
-                      <button type="button" onclick="sendStickerMsg('💎')" class="p-1.5 rounded-xl hover:bg-white/10 transition">💎</button>
-                      <button type="button" onclick="sendStickerMsg('🎉')" class="p-1.5 rounded-xl hover:bg-white/10 transition">🎉</button>
+                <div id="emojiPopover" class="hidden absolute bottom-12 right-0 w-[348px] max-w-[calc(100vw-24px)] rounded-2xl shadow-2xl overflow-hidden z-40">
+                  <div class="hg-ep-header p-2">
+                    <div class="hg-ep-tabs">
+                      <button type="button" id="epTabEmoji" onclick="window.switchEmojiTab && window.switchEmojiTab('emoji')" class="hg-ep-tab active">
+                        <svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M8.5 14.5s1.5 2 3.5 2 3.5-2 3.5-2"/><circle cx="9.5" cy="10" r="1" fill="currentColor"/><circle cx="14.5" cy="10" r="1" fill="currentColor"/></svg>
+                        <span>Эмодзи</span>
+                      </button>
+                      <button type="button" id="epTabStickers" onclick="window.switchEmojiTab && window.switchEmojiTab('stickers')" class="hg-ep-tab">
+                        <svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.5 3H8.5A5.5 5.5 0 003 8.5v7A5.5 5.5 0 008.5 21h4.586a2 2 0 001.414-.586l5.914-5.914A2 2 0 0021 13.086V8.5A5.5 5.5 0 0015.5 3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M14 21v-5a2 2 0 012-2h5"/></svg>
+                        <span>Стикеры</span>
+                      </button>
+                      <button type="button" id="epTabGif" onclick="window.switchEmojiTab && window.switchEmojiTab('gif')" class="hg-ep-tab">
+                        <svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path stroke-linecap="round" stroke-linejoin="round" d="M8.5 10H6.5v4h2v-1.5H7.8M12 10v4M15 14v-4h2.5M15 12h2"/></svg>
+                        <span>GIF</span>
+                      </button>
                     </div>
+                  </div>
+
+                  <div id="epPaneEmoji" class="p-3 space-y-2.5">
+                    <div id="emojiGrid" class="grid grid-cols-7 gap-1 text-xl max-h-44 overflow-y-auto custom-scroll pr-0.5"></div>
+                    <div class="pt-2 border-t border-white/10">
+                      <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[10px] font-bold uppercase tracking-wider hg-ep-muted">Свои эмодзи</span>
+                        <button type="button" onclick="window.addCustomEmojiPrompt && window.addCustomEmojiPrompt()" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/8 hover:bg-white/15 text-[11px] font-semibold hg-accent-text transition">
+                          <svg class="w-3.5 h-3.5 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg>
+                          <span>Добавить</span>
+                        </button>
+                      </div>
+                      <div id="customEmojiGrid" class="flex flex-wrap gap-1 text-lg"></div>
+                    </div>
+                  </div>
+
+                  <div id="epPaneStickers" class="hidden p-3 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <div>
+                        <div class="text-xs font-bold hg-ep-title">Стикеры HYPERCHAT</div>
+                        <div class="text-[10px] hg-ep-muted">Нажмите на стикер для отправки</div>
+                      </div>
+                      <button type="button" onclick="window.triggerCustomStickerUpload && window.triggerCustomStickerUpload()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl hg-accent-bg text-white text-[11px] font-bold transition">
+                        <svg class="w-3.5 h-3.5 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg>
+                        <span>Свой стикер</span>
+                      </button>
+                      <input id="customStickerInput" type="file" accept="image/*" class="hidden" onchange="window.handleCustomStickerUpload && window.handleCustomStickerUpload(event)" />
+                    </div>
+
+                    <div class="hg-ep-grid-box grid grid-cols-5 gap-1.5 p-1.5 rounded-xl text-2xl">
+                      <button type="button" onclick="sendStickerMsg('🚀')" class="aspect-square rounded-xl hover:bg-white/10 flex items-center justify-center transition">🚀</button>
+                      <button type="button" onclick="sendStickerMsg('🔥')" class="aspect-square rounded-xl hover:bg-white/10 flex items-center justify-center transition">🔥</button>
+                      <button type="button" onclick="sendStickerMsg('👑')" class="aspect-square rounded-xl hover:bg-white/10 flex items-center justify-center transition">👑</button>
+                      <button type="button" onclick="sendStickerMsg('💎')" class="aspect-square rounded-xl hover:bg-white/10 flex items-center justify-center transition">💎</button>
+                      <button type="button" onclick="sendStickerMsg('🎉')" class="aspect-square rounded-xl hover:bg-white/10 flex items-center justify-center transition">🎉</button>
+                      <button type="button" onclick="sendStickerMsg('😎')" class="aspect-square rounded-xl hover:bg-white/10 flex items-center justify-center transition">😎</button>
+                      <button type="button" onclick="sendStickerMsg('❤️‍🔥')" class="aspect-square rounded-xl hover:bg-white/10 flex items-center justify-center transition">❤️‍🔥</button>
+                      <button type="button" onclick="sendStickerMsg('👾')" class="aspect-square rounded-xl hover:bg-white/10 flex items-center justify-center transition">👾</button>
+                      <button type="button" onclick="sendStickerMsg('⚡')" class="aspect-square rounded-xl hover:bg-white/10 flex items-center justify-center transition">⚡</button>
+                      <button type="button" onclick="sendStickerMsg('🏆')" class="aspect-square rounded-xl hover:bg-white/10 flex items-center justify-center transition">🏆</button>
+                    </div>
+
+                    <div class="space-y-1.5 pt-1 border-t border-white/10">
+                      <div class="text-[10px] font-bold uppercase tracking-wider hg-ep-muted">Мои загруженные стикеры</div>
+                      <div id="customStickersList" class="grid grid-cols-4 gap-1.5 max-h-36 overflow-y-auto custom-scroll"></div>
+                    </div>
+                  </div>
+
+                  <div id="epPaneGif" class="hidden p-3 space-y-2.5">
+                    <div class="relative">
+                      <span class="absolute left-2.5 top-1/2 -translate-y-1/2 hg-ep-muted pointer-events-none"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg></span>
+                      <input id="hgGifSearchInput" type="text" placeholder="Поиск GIF (кот, привет, мем, огонь)..." oninput="window.searchHgGifs && window.searchHgGifs(this.value)" class="hg-ep-search w-full pl-8 pr-3 py-1.5 rounded-xl text-xs focus:outline-none" />
+                    </div>
+                    <div id="hgGifGrid" class="grid grid-cols-2 gap-1.5 max-h-52 overflow-y-auto custom-scroll pr-0.5"></div>
                   </div>
                 </div>
               </div>
@@ -5502,9 +5560,11 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
               <span class="px-2.5 py-1.5 rounded-lg hg-accent-bg text-white text-xs font-bold flex-shrink-0">⬇</span>
             </div>
           ` : ''}
-          ${msg.sticker ? `
-            <div class="text-6xl leading-none py-1.5 select-none">${escapeHtml(msg.sticker)}</div>
-          ` : ''}
+          ${msg.sticker ? (
+            /^(data:image\/|https?:\/\/)/i.test(msg.sticker)
+              ? `<div class="py-1 select-none"><img src="${escapeHtml(msg.sticker)}" alt="Sticker" loading="lazy" onclick="openMediaLightbox('${escapeHtml(msg.sticker)}', '', 'image', 'sticker.gif')" class="max-w-[180px] max-h-[180px] rounded-2xl object-contain cursor-pointer" /></div>`
+              : `<div class="text-6xl leading-none py-1.5 select-none">${escapeHtml(msg.sticker)}</div>`
+          ) : ''}
           ${msg.codeBlock ? `
             <pre class="p-3 rounded-lg bg-[#1e1f22] text-emerald-300 text-xs font-mono overflow-x-auto custom-scroll my-1 border border-white/10 max-w-2xl"><code>${escapeHtml(msg.codeBlock)}</code></pre>
           ` : ''}
@@ -10317,5 +10377,241 @@ setInterval(drawer, 1500);
 <style id="hgFeedTg">
   #feedSearchBar.flex { display: flex; }
 </style>
+
+<style id="hgAndroidStickersGifStyles">
+  /* Theme-adaptive segmented media picker (#emojiPopover) for Android */
+  #emojiPopover {
+    width: 348px !important;
+    max-width: calc(100vw - 24px) !important;
+    padding: 0 !important;
+    border-radius: 22px !important;
+    background: var(--md-s2, #211f26) !important;
+    color: var(--md-os, #e6e0e9) !important;
+    border: 1px solid var(--md-olv, #49454f) !important;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45) !important;
+    overflow: hidden !important;
+  }
+  @media (max-width: 640px) {
+    #emojiPopover {
+      position: fixed !important;
+      left: 12px !important;
+      right: 12px !important;
+      bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+      width: auto !important;
+      max-width: none !important;
+      z-index: 60 !important;
+    }
+  }
+  #emojiPopover .hg-ep-header {
+    background: var(--md-s1, #1d1b20) !important;
+    border-bottom: 1px solid var(--md-olv, #49454f) !important;
+  }
+  #emojiPopover .hg-ep-title {
+    color: var(--md-os, #e6e0e9) !important;
+  }
+  #emojiPopover .hg-ep-muted {
+    color: var(--md-osv, #cac4d0) !important;
+  }
+  #emojiPopover .hg-ep-grid-box {
+    background: var(--md-s3, #2b2930) !important;
+    border: 1px solid var(--md-olv, #49454f) !important;
+  }
+  #emojiPopover .hg-ep-search {
+    background: var(--md-s3, #2b2930) !important;
+    color: var(--md-os, #e6e0e9) !important;
+    border: 1px solid var(--md-olv, #49454f) !important;
+  }
+  #emojiPopover .hg-ep-tabs {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 4px !important;
+    padding: 3px !important;
+    border-radius: 12px !important;
+    background: var(--md-s3, #2b2930) !important;
+  }
+  #emojiPopover .hg-ep-tab {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    width: 100% !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+    padding: 0 8px !important;
+    border-radius: 9px !important;
+    background: transparent !important;
+    color: var(--md-osv, #cac4d0) !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+    transition: background-color 0.16s ease, color 0.16s ease !important;
+  }
+  #emojiPopover .hg-ep-tab:hover {
+    background: var(--md-s4, #36343b) !important;
+    color: var(--md-os, #e6e0e9) !important;
+  }
+  #emojiPopover .hg-ep-tab.active {
+    background: var(--md-p, var(--hg-accent, #d0bcff)) !important;
+    color: var(--md-op, #381e72) !important;
+  }
+  #emojiPopover .hg-ep-tab svg {
+    width: 15px !important;
+    height: 15px !important;
+    flex-shrink: 0 !important;
+  }
+</style>
+<script id="hgAndroidStickersGifSystem">
+(function () {
+  const CUSTOM_STICKERS_KEY = 'hg_custom_stickers_v1';
+  const CUSTOM_EMOJIS_KEY = 'hg_custom_emojis_v1';
+
+  window.switchEmojiTab = function (tab) {
+    ['emoji', 'stickers', 'gif'].forEach(t => {
+      const btn = document.getElementById('epTab' + t.charAt(0).toUpperCase() + t.slice(1));
+      const pane = document.getElementById('epPane' + t.charAt(0).toUpperCase() + t.slice(1));
+      if (btn) btn.classList.toggle('active', t === tab);
+      if (pane) pane.classList.toggle('hidden', t !== tab);
+    });
+    if (tab === 'stickers') window.renderCustomStickers();
+    if (tab === 'gif') window.searchHgGifs('');
+  };
+
+  window.renderCustomEmojis = function () {
+    const grid = document.getElementById('customEmojiGrid');
+    if (!grid) return;
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(CUSTOM_EMOJIS_KEY) || '[]'); } catch (e) {}
+    if (!list.length) {
+      grid.innerHTML = `<span class="text-[11px] hg-ep-muted">Добавьте любимые эмодзи кнопкой «+ Добавить»</span>`;
+      return;
+    }
+    grid.innerHTML = list.map(em => `
+      <button type="button" onclick="const i=document.getElementById('messageInput'); if(i){i.value+='${em}'; i.focus();}" class="p-1.5 rounded-lg hover:bg-white/10 transition">${em}</button>
+    `).join('');
+  };
+
+  window.addCustomEmojiPrompt = async function () {
+    let val = '';
+    if (typeof window.hgM3Prompt === 'function') {
+      val = await window.hgM3Prompt({
+        title: 'Добавить свои эмодзи',
+        desc: 'Вставьте один или несколько эмодзи (например: 🦊, 🍕, 🎸)',
+        placeholder: '🦊 🍕 🎸',
+        confirmText: 'Добавить'
+      });
+    } else {
+      val = prompt('Вставьте один или несколько эмодзи (например: 🦊, 🍕, 🎸):');
+    }
+    if (!val || !val.trim()) return;
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(CUSTOM_EMOJIS_KEY) || '[]'); } catch (e) {}
+    const chars = Array.from(val.trim()).filter(c => c.trim());
+    list = Array.from(new Set([...list, ...chars])).slice(0, 28);
+    localStorage.setItem(CUSTOM_EMOJIS_KEY, JSON.stringify(list));
+    window.renderCustomEmojis();
+  };
+
+  window.renderCustomStickers = function () {
+    const listEl = document.getElementById('customStickersList');
+    if (!listEl) return;
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(CUSTOM_STICKERS_KEY) || '[]'); } catch (e) {}
+    if (!list.length) {
+      listEl.innerHTML = `<div class="col-span-4 text-center py-2 text-[11px] hg-ep-muted">Нет загруженных стикеров</div>`;
+      return;
+    }
+    listEl.innerHTML = list.map((src, idx) => `
+      <div class="relative group aspect-square rounded-xl bg-black/20 p-1 flex items-center justify-center">
+        <img src="${src}" alt="Sticker" onclick="window.sendStickerMsg && window.sendStickerMsg('${src}')" class="w-full h-full object-contain cursor-pointer rounded-lg" />
+        <button type="button" onclick="window.deleteCustomSticker(${idx})" class="flex sm:hidden sm:group-hover:flex absolute -top-1 -right-1 w-5 h-5 rounded-full bg-red-600 text-white text-[10px] items-center justify-center shadow">✕</button>
+      </div>
+    `).join('');
+  };
+
+  window.triggerCustomStickerUpload = function () {
+    const inp = document.getElementById('customStickerInput');
+    if (inp) { inp.value = ''; inp.click(); }
+  };
+
+  window.handleCustomStickerUpload = function (e) {
+    const file = e.target?.files?.[0];
+    if (!file || !file.type?.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 256; canvas.height = 256;
+        const ctx = canvas.getContext('2d');
+        const scale = Math.min(256 / img.width, 256 / img.height);
+        const w = img.width * scale, h = img.height * scale;
+        ctx.drawImage(img, (256 - w) / 2, (256 - h) / 2, w, h);
+        const dataUrl = canvas.toDataURL('image/png');
+        let list = [];
+        try { list = JSON.parse(localStorage.getItem(CUSTOM_STICKERS_KEY) || '[]'); } catch (err) {}
+        list.unshift(dataUrl);
+        list = list.slice(0, 16);
+        localStorage.setItem(CUSTOM_STICKERS_KEY, JSON.stringify(list));
+        window.renderCustomStickers();
+        if (window.showToast) window.showToast('Свой стикер добавлен!', 'success');
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  window.deleteCustomSticker = function (idx) {
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(CUSTOM_STICKERS_KEY) || '[]'); } catch (e) {}
+    list.splice(idx, 1);
+    localStorage.setItem(CUSTOM_STICKERS_KEY, JSON.stringify(list));
+    window.renderCustomStickers();
+  };
+
+  const CURATED_GIFS = [
+    { tag: 'привет hello', url: 'https://media.tenor.com/2roX3uxz_68AAAAM/cat-wave.gif' },
+    { tag: 'кот cat смех', url: 'https://media.tenor.com/1iS2f0h3-4wAAAAM/cat-typing.gif' },
+    { tag: 'огонь fire круто', url: 'https://media.tenor.com/8V7g4p9X5ZAAAAAM/fire-lit.gif' },
+    { tag: 'палец вверх ok лайк', url: 'https://media.tenor.com/0AVbKGY_MxMAAAAM/thumbs-up-ok.gif' },
+    { tag: 'праздник party салют', url: 'https://media.tenor.com/J9c9f3f8Z8AAAAAM/celebrate-party.gif' },
+    { tag: 'шок facepalm мем', url: 'https://media.tenor.com/3f4g5h6j7k8AAAAM/facepalm-picard.gif' }
+  ];
+
+  let gifSearchTimer = null;
+  window.searchHgGifs = function (query) {
+    const grid = document.getElementById('hgGifGrid');
+    if (!grid) return;
+    clearTimeout(gifSearchTimer);
+    const q = (query || '').trim();
+    gifSearchTimer = setTimeout(async () => {
+      let results = [];
+      if (q) {
+        try {
+          const resp = await fetch(`https://g.tenor.com/v1/search?q=${encodeURIComponent(q)}&key=LIVDSRZULELA&limit=10&media_filter=minimal`);
+          if (resp.ok) {
+            const json = await resp.json();
+            results = (json.results || []).map(r => ({
+              url: r.media?.[0]?.tinygif?.url || r.media?.[0]?.gif?.url || ''
+            })).filter(x => x.url);
+          }
+        } catch (e) {}
+      }
+      if (!results.length) {
+        results = CURATED_GIFS.filter(g => !q || g.tag.includes(q.toLowerCase()));
+      }
+      grid.innerHTML = results.map(g => `
+        <div onclick="window.sendStickerMsg && window.sendStickerMsg('${g.url}')" class="aspect-video rounded-xl overflow-hidden bg-black/25 cursor-pointer active:opacity-80 transition">
+          <img src="${g.url}" alt="GIF" loading="lazy" class="w-full h-full object-cover" />
+        </div>
+      `).join('') || `<div class="col-span-2 text-center py-4 text-xs hg-ep-muted">Ничего не найдено</div>`;
+    }, 260);
+  };
+
+  setTimeout(() => window.renderCustomEmojis && window.renderCustomEmojis(), 600);
+})();
+</script>
 </body>
 </html>
