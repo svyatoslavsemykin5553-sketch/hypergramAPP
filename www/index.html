@@ -11124,5 +11124,320 @@ setInterval(drawer, 1500);
   }
 })();
 </script>
+
+<style id="hgBrightPaletteAndNavFixV6">
+  /* Brighter, cleaner dark/graphite/AMOLED surfaces (less muddy/dim) */
+  html:not([data-hg-dark-mode="ash"]):not([data-hg-dark-mode="onyx"]).dark {
+    --hg-bg-main: #18181b;
+    --hg-bg-card: #222227;
+    --hg-bg-elev: #2e2e36;
+    --hg-border-sub: #3c3c46;
+  }
+  html[data-hg-dark-mode="ash"].dark {
+    --hg-bg-main: #1f232b;
+    --hg-bg-card: #292e39;
+    --hg-bg-elev: #353b48;
+    --hg-border-sub: #464e5e;
+  }
+  html[data-hg-dark-mode="onyx"].dark {
+    --hg-bg-main: #050507;
+    --hg-bg-card: #101014;
+    --hg-bg-elev: #191920;
+    --hg-border-sub: #272732;
+  }
+
+  html.dark body,
+  html.dark #app,
+  html.dark #leftSidebar,
+  html.dark #chatArea,
+  html.dark #hgProfilePage:not(.hidden),
+  html.dark #hgSettingsPage:not(.hidden) {
+    background-color: var(--hg-bg-main, #18181b) !important;
+    color: #f4f4f6 !important;
+  }
+  html.dark #leftSidebar,
+  html.dark #hgProfilePageHeader,
+  html.dark #hgSettingsPageHeader,
+  html.dark #hgSettingsPagerBar,
+  html.dark #feedHeader,
+  html.dark #activeChatContainer > header,
+  html.dark #activeChatContainer > div:last-child,
+  html.dark #hgAccSheet {
+    background-color: var(--hg-bg-card, #222227) !important;
+    border-color: var(--hg-border-sub, #3c3c46) !important;
+  }
+  html.dark #feedContainer .p-4.rounded-2xl,
+  html.dark #feedPostsList > article,
+  html.dark #hgProfilePageBody .rounded-2xl,
+  html.dark #hgSettingsPageBody .p-4.rounded-2xl,
+  html.dark #composerInputPill,
+  html.dark #searchInput {
+    background-color: var(--hg-bg-elev, #2e2e36) !important;
+    border-color: var(--hg-border-sub, #3c3c46) !important;
+  }
+  html.dark .chat-wallpaper-dark {
+    background-color: var(--hg-bg-main, #18181b) !important;
+  }
+
+  /* Vibrant accent buttons, chips, and active pills */
+  .m3chip.on {
+    filter: brightness(1.12);
+    font-weight: 800 !important;
+  }
+  .m3sw.on {
+    transform: scale(1.14);
+    outline: 2.5px solid #ffffff !important;
+    outline-offset: 2px;
+  }
+
+  /* Account switcher sheet guaranteed visibility & no shadows */
+  #hgAccSheetOverlay {
+    position: fixed !important;
+    inset: 0 !important;
+    background: rgba(0, 0, 0, 0.55) !important;
+    z-index: 2147483640 !important;
+    display: flex !important;
+    align-items: flex-end !important;
+    justify-content: center !important;
+    pointer-events: auto !important;
+  }
+  #hgAccSheetOverlay.hidden {
+    display: none !important;
+  }
+  #hgAccSheet {
+    width: 100% !important;
+    max-width: 480px !important;
+    border-radius: 26px 26px 0 0 !important;
+    padding: 14px 16px calc(22px + env(safe-area-inset-bottom)) !important;
+    box-shadow: none !important;
+    pointer-events: auto !important;
+  }
+
+  /* Navigation bar styles (override both mobile & desktop/any display rules cleanly) */
+  html[data-hg-nav-style="tg-pill"] #hgBottomNav,
+  html:not([data-hg-nav-style]) #hgBottomNav {
+    left: 14px !important;
+    right: 14px !important;
+    bottom: max(12px, calc(env(safe-area-inset-bottom) + 6px)) !important;
+    height: 58px !important;
+    padding: 4px !important;
+    border-radius: 999px !important;
+    box-shadow: none !important;
+  }
+  html[data-hg-nav-style="tg-pill"] #hgBottomNav .hg-bnav-label,
+  html:not([data-hg-nav-style]) #hgBottomNav .hg-bnav-label {
+    display: block !important;
+  }
+
+  html[data-hg-nav-style="compact-icons"] #hgBottomNav {
+    left: 34px !important;
+    right: 34px !important;
+    bottom: max(12px, calc(env(safe-area-inset-bottom) + 6px)) !important;
+    height: 52px !important;
+    padding: 4px !important;
+    border-radius: 999px !important;
+    box-shadow: none !important;
+  }
+  html[data-hg-nav-style="compact-icons"] #hgBottomNav .hg-bnav-btn {
+    height: 44px !important;
+    gap: 0 !important;
+  }
+  html[data-hg-nav-style="compact-icons"] #hgBottomNav .hg-bnav-btn svg {
+    width: 23px !important;
+    height: 23px !important;
+  }
+  html[data-hg-nav-style="compact-icons"] #hgBottomNav .hg-bnav-label {
+    display: none !important;
+  }
+
+  html[data-hg-nav-style="docked"] #hgBottomNav {
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    height: calc(58px + env(safe-area-inset-bottom)) !important;
+    padding: 4px 8px calc(4px + env(safe-area-inset-bottom)) !important;
+    border-radius: 0 !important;
+    border-left: 0 !important;
+    border-right: 0 !important;
+    border-bottom: 0 !important;
+    box-shadow: none !important;
+  }
+  html[data-hg-nav-style="docked"] #hgBottomNav .hg-bnav-btn {
+    height: 48px !important;
+    border-radius: 16px !important;
+  }
+  html[data-hg-nav-style="docked"] #hgBottomNav .hg-bnav-label {
+    display: block !important;
+  }
+</style>
+
+<script id="hgV6AccountAndNavGuarantee">
+(function () {
+  function readAccListSafe() {
+    try {
+      const raw = JSON.parse(localStorage.getItem('dc_accounts') || '[]');
+      return Array.isArray(raw) ? raw : [];
+    } catch (e) { return []; }
+  }
+  function writeAccListSafe(list) {
+    try { localStorage.setItem('dc_accounts', JSON.stringify(list.slice(0, 3))); } catch (e) {}
+  }
+  function getCurIdSafe() {
+    try {
+      const s = JSON.parse(localStorage.getItem('hyperchat_session_v1') || 'null');
+      if (s && s.userId) return s.userId;
+    } catch (e) {}
+    return localStorage.getItem('hyperchat_last_login_v1') || '';
+  }
+
+  window.openHgAccSheet = function () {
+    const ov = document.getElementById('hgAccSheetOverlay');
+    const body = document.getElementById('hgAccSheetBody');
+    if (!ov || !body) return;
+
+    const cur = getCurIdSafe();
+    const list = readAccListSafe();
+    if (cur && !list.some(x => x.userId === cur)) {
+      const nameEl = document.getElementById('bottomUserName');
+      const handleEl = document.getElementById('bottomUserHandle');
+      const name = (nameEl && nameEl.textContent.trim()) || cur;
+      const handle = (handleEl && handleEl.textContent.trim()) || ('@' + cur);
+      list.unshift({
+        userId: cur,
+        name,
+        handle,
+        bg: '#6366f1',
+        img: '',
+        ini: name.slice(0, 2).toUpperCase() || 'HG'
+      });
+      writeAccListSafe(list);
+    }
+
+    body.innerHTML = `
+      <div class="flex items-center justify-between px-1 pb-1">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-[#949ba4]">Аккаунты (${list.length}/3)</span>
+        <button type="button" onclick="window.closeHgAccSheet()" class="p-1.5 rounded-lg text-xs text-[#949ba4] hover:text-white">✕</button>
+      </div>
+      ${list.map(acc => {
+        const active = acc.userId === cur;
+        const av = acc.img
+          ? `<img src="${acc.img}" class="w-10 h-10 rounded-full object-cover flex-shrink-0" />`
+          : `<div class="w-10 h-10 rounded-full flex items-center justify-center text-xs font-bold text-white flex-shrink-0" style="background:${acc.bg || 'var(--hg-accent)'}">${acc.ini || '?'}</div>`;
+        return `
+          <div data-hg-switch-uid="${acc.userId}" class="flex items-center justify-between gap-3 p-2.5 rounded-2xl cursor-pointer transition ${active ? 'hg-accent-soft border hg-accent-border' : 'bg-[#2e2e36] hover:bg-[#3a3a44]'}">
+            <div class="flex items-center gap-3 min-w-0">
+              ${av}
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-white truncate">${acc.name || acc.userId}</div>
+                <div class="text-xs text-[#949ba4] truncate">${acc.handle || '@' + acc.userId}</div>
+              </div>
+            </div>
+            <span class="text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full ${active ? 'hg-accent-bg text-white' : 'bg-white/15 text-white'}">${active ? 'Активен' : 'Войти'}</span>
+          </div>
+        `;
+      }).join('')}
+      <div class="grid ${list.length < 3 ? 'grid-cols-2' : 'grid-cols-1'} gap-2 pt-2">
+        ${list.length < 3 ? `
+          <button type="button" id="hgV6AddAccBtn" class="py-2.5 px-3 rounded-xl hg-accent-bg text-white text-xs font-bold transition">+ Добавить аккаунт</button>
+        ` : ''}
+        <button type="button" id="hgV6LogoutBtn" class="py-2.5 px-3 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-400 text-xs font-bold transition">Выйти из аккаунта</button>
+      </div>
+    `;
+
+    body.querySelectorAll('[data-hg-switch-uid]').forEach(row => {
+      row.onclick = () => {
+        const targetId = row.dataset.hgSwitchUid;
+        window.closeHgAccSheet();
+        if (!targetId || targetId === cur) return;
+        const v = JSON.stringify({ userId: targetId, loginAt: Date.now(), lastSeen: Date.now() });
+        try { localStorage.setItem('hyperchat_session_v1', v); } catch (e) {}
+        try { sessionStorage.setItem('hyperchat_session_v1', v); } catch (e) {}
+        try { localStorage.setItem('hyperchat_last_login_v1', targetId); } catch (e) {}
+        location.reload();
+      };
+    });
+
+    const addBtn = body.querySelector('#hgV6AddAccBtn');
+    if (addBtn) {
+      addBtn.onclick = () => {
+        window.closeHgAccSheet();
+        try { localStorage.setItem('dc_pending_add', '1'); } catch (e) {}
+        try { localStorage.removeItem('hyperchat_last_login_v1'); } catch (e) {}
+        try { sessionStorage.removeItem('hyperchat_last_login_v1'); } catch (e) {}
+        if (window.logout) window.logout();
+      };
+    }
+
+    const outBtn = body.querySelector('#hgV6LogoutBtn');
+    if (outBtn) {
+      outBtn.onclick = () => {
+        window.closeHgAccSheet();
+        if (window.logout) window.logout();
+      };
+    }
+
+    ov.classList.remove('hidden');
+    ov.style.display = 'flex';
+  };
+
+  window.closeHgAccSheet = function () {
+    const ov = document.getElementById('hgAccSheetOverlay');
+    if (ov) {
+      ov.classList.add('hidden');
+      ov.style.display = 'none';
+    }
+  };
+
+  function syncNavAttrAndRefresh() {
+    let p = {};
+    try { p = JSON.parse(localStorage.getItem('dc_prefs') || '{}') || {}; } catch (e) {}
+    document.documentElement.setAttribute('data-hg-nav-style', p.navStyle || 'tg-pill');
+    document.documentElement.setAttribute('data-hg-dark-mode', p.theme || '');
+    if (/^#[0-9a-f]{6}$/i.test(p.accent || '')) {
+      document.documentElement.style.setProperty('--hg-accent', p.accent);
+      document.documentElement.style.setProperty('--hg-accent-hover', p.accent);
+      document.documentElement.style.setProperty('--md-p', p.accent);
+      document.documentElement.style.setProperty('--md-pc', p.accent);
+    }
+  }
+
+  const prevM3Set = window.m3Set;
+  window.m3Set = function (k, v) {
+    if (typeof prevM3Set === 'function') prevM3Set(k, v);
+    syncNavAttrAndRefresh();
+    // Force re-render of appearance tab in both modal and mobile settings page
+    const sb = document.getElementById('hgSettingsPageBody');
+    if (sb && !document.getElementById('hgSettingsPage')?.classList.contains('hidden')) {
+      const apiObj = window.__hgExposeApi && window.__hgExposeApi();
+      if (apiObj && apiObj.setSettingsTabVar && apiObj.renderSettingsModal) {
+        const oldT = apiObj.getSettingsTab ? apiObj.getSettingsTab() : 'appearance';
+        apiObj.setSettingsTabVar('appearance');
+        apiObj.renderSettingsModal();
+        apiObj.setSettingsTabVar(oldT);
+        const modalBody = document.getElementById('settingsBody');
+        if (modalBody) {
+          // Update only the appearance card/section inside hgSettingsPageBody without clobbering update card
+          const updCard = sb.querySelector('#hgMobileOpenUpdateBtn')?.closest('div.mt-4');
+          sb.innerHTML = modalBody.innerHTML;
+          if (updCard) sb.appendChild(updCard);
+        }
+      }
+    }
+  };
+
+  // Capture-phase listener on #hgTopTitleAccBtn so nothing can block opening the account sheet
+  document.addEventListener('click', function (e) {
+    const btn = e.target.closest && e.target.closest('#hgTopTitleAccBtn');
+    if (btn) {
+      e.preventDefault();
+      e.stopPropagation();
+      window.openHgAccSheet();
+    }
+  }, true);
+
+  syncNavAttrAndRefresh();
+  setInterval(syncNavAttrAndRefresh, 400);
+})();
+</script>
 </body>
 </html>
