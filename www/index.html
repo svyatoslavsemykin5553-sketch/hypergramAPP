@@ -516,7 +516,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
 
     <!-- ЛЕВАЯ ПАНЕЛЬ -->
     <aside id="leftSidebar" class="w-full md:w-[340px] lg:w-[360px] flex-shrink-0 h-full flex flex-col bg-white dark:bg-[#1a1917] border-r border-slate-200 dark:border-[#2e2b28] z-20">
-      <div id="hgTopBar" class="px-3 pt-3 pb-2 flex items-center justify-between gap-1.5">
+      <div id="hgTopBar" class="relative z-30 px-3 pt-3 pb-2 flex items-center justify-between gap-1.5" style="pointer-events:auto;">
         <div class="flex items-center gap-1 min-w-[64px] flex-shrink-0">
           <button id="btnHeaderAdmin" onclick="openAdminModal()" title="Админ-панель" class="hidden px-2.5 py-1.5 rounded-xl border hg-accent-border hg-accent-text hover:text-white hg-accent-bg flex items-center gap-1 transition">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
@@ -525,7 +525,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         </div>
 
         <div class="flex-1 min-w-0 flex flex-col items-center justify-center text-center">
-          <button type="button" id="hgTopTitleAccBtn" onclick="window.openHgAccSheet && window.openHgAccSheet()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl hover:bg-white/5 active:scale-95 transition cursor-pointer">
+          <button type="button" id="hgTopTitleAccBtn" onclick="event.stopPropagation(); window.openHgAccSheet && window.openHgAccSheet()" class="relative z-30 inline-flex items-center gap-1 px-2.5 py-1 rounded-xl hover:bg-white/5 active:scale-95 transition cursor-pointer" style="pointer-events:auto;touch-action:manipulation;">
             <span class="font-display font-extrabold text-xl leading-none">hyperchat<span class="hg-accent-text">.</span></span>
             <svg class="w-4 h-4 text-[#949ba4] mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
@@ -8350,7 +8350,24 @@ function m3Stable(el,sh){
 }
 window.__m3=m3Stable;m3Stable();})();</script>
 <script id="m3Set">(function(){const g=()=>{try{return JSON.parse(localStorage.getItem('dc_prefs'))||{}}catch(e){return{}}},w=p=>localStorage.setItem('dc_prefs',JSON.stringify(p));
-window.m3Set=function(k,v){const p=g();p[k]=v;w(p);if(k==='theme'&&window.setSetting)window.setSetting('theme',v==='light'?'light':'dark');if(window.openSettingsModal)window.openSettingsModal('appearance')};
+window.m3Set=function(k,v){
+  const p=g();
+  p[k]=v;
+  w(p);
+  if(k==='accent'&&/^#[0-9a-f]{6}$/i.test(v)){
+    try{localStorage.setItem('hg_pinned_accent_v1',v);}catch(e){}
+    document.documentElement.style.setProperty('--hg-accent',v);
+    document.documentElement.style.setProperty('--hg-accent-hover',v);
+    document.documentElement.style.setProperty('--md-p',v);
+    document.documentElement.style.setProperty('--md-pc',v);
+  }
+  if(k==='theme'&&window.setSetting){
+    window.setSetting('theme',v==='light'?'light':'dark');
+  }
+  if(window.__m3)window.__m3(null,k==='accent'?v:'');
+  if(window.openSettingsModal)window.openSettingsModal('appearance');
+  if(window.hgSyncMobileSettingsImmediate)window.hgSyncMobileSettingsImmediate();
+};
 window.m3Font=function(v){const p=g();p.font=+v;w(p);document.documentElement.style.setProperty('--hg-msg-font',v+'px');const e=document.getElementById('m3fv');if(e)e.textContent=v}})();</script>
 <script id="softDelivery">(function(){
 const MOODS={free:['На связи','#4ade80'],calm:['Спокойно','#60a5fa'],busy:['Занят','#f87171'],focus:['В фокусе','#fbbf24'],rest:['Отдыхаю','#c084fc']};
@@ -9374,11 +9391,11 @@ setInterval(drawer, 1500);
       height: 58px;
       padding: 4px;
       border-radius: 999px;
-      background: color-mix(in srgb, var(--md-s2, #211f26) 88%, transparent);
+      background: color-mix(in srgb, var(--md-s2, #211f26) 90%, transparent);
       backdrop-filter: blur(18px) saturate(160%);
       -webkit-backdrop-filter: blur(18px) saturate(160%);
       border: 1px solid color-mix(in srgb, var(--md-os, #e6e0e9) 12%, transparent);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      box-shadow: none !important;
       z-index: 50;
       align-items: center;
       justify-content: space-between;
@@ -9425,7 +9442,7 @@ setInterval(drawer, 1500);
     #hgBottomNav .hg-bnav-btn.active {
       color: var(--md-op, #ffffff);
       background: var(--hg-accent);
-      box-shadow: 0 4px 14px color-mix(in srgb, var(--hg-accent) 42%, transparent);
+      box-shadow: none !important;
     }
     #hgBottomNav .hg-bnav-btn.active .hg-bnav-label {
       opacity: 1;
@@ -10720,5 +10737,347 @@ setInterval(drawer, 1500);
     animation: hgSettingsSectionIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 </style>
+
+<style id="hgAndroidThemeAndMotionPlus">
+  /* Distinct visual surfaces for Тёмная (''), Графит ('ash'), and AMOLED ('onyx') */
+  html:not([data-hg-dark-mode="ash"]):not([data-hg-dark-mode="onyx"]).dark {
+    --hg-bg-main: #121110;
+    --hg-bg-card: #1a1917;
+    --hg-bg-elev: #252320;
+    --hg-border-sub: #302d29;
+  }
+  html[data-hg-dark-mode="ash"].dark {
+    --hg-bg-main: #181a1f;
+    --hg-bg-card: #20232a;
+    --hg-bg-elev: #2b2f38;
+    --hg-border-sub: #363b46;
+  }
+  html[data-hg-dark-mode="onyx"].dark {
+    --hg-bg-main: #000000;
+    --hg-bg-card: #070709;
+    --hg-bg-elev: #101014;
+    --hg-border-sub: #1d1d24;
+  }
+
+  html.dark body,
+  html.dark #app,
+  html.dark #leftSidebar,
+  html.dark #chatArea,
+  html.dark #hgProfilePage:not(.hidden),
+  html.dark #hgSettingsPage:not(.hidden) {
+    background-color: var(--hg-bg-main, #121110) !important;
+  }
+  html.dark #leftSidebar,
+  html.dark #hgProfilePageHeader,
+  html.dark #hgSettingsPageHeader,
+  html.dark #hgSettingsPagerBar,
+  html.dark #feedHeader,
+  html.dark #activeChatContainer > header,
+  html.dark #activeChatContainer > div:last-child,
+  html.dark #hgAccSheet {
+    background-color: var(--hg-bg-card, #1a1917) !important;
+    border-color: var(--hg-border-sub, #2e2b28) !important;
+  }
+  html.dark #feedContainer .p-4.rounded-2xl,
+  html.dark #feedPostsList > article,
+  html.dark #hgProfilePageBody .rounded-2xl,
+  html.dark #hgSettingsPageBody .p-4.rounded-2xl,
+  html.dark #composerInputPill,
+  html.dark #searchInput {
+    background-color: var(--hg-bg-elev, #252320) !important;
+    border-color: var(--hg-border-sub, #302d29) !important;
+  }
+  html.dark .chat-wallpaper-dark {
+    background-color: var(--hg-bg-main, #121110) !important;
+  }
+
+  /* Extra animations for missing views & interactions */
+  @keyframes hgFadeScaleIn {
+    0% { opacity: 0; transform: translateY(8px) scale(0.985); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes hgPulseSoft {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+  }
+  body:not(.hg-no-anim) #feedContainer:not(.hidden) #feedScrollArea > div > div:first-child {
+    animation: hgFadeScaleIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  body:not(.hg-no-anim) #activeChatContainer:not(.hidden) > header {
+    animation: hgFadeScaleIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  body:not(.hg-no-anim) #mediaLightbox:not([style*="display: none"]):not(.hidden) > div {
+    animation: hgFadeScaleIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  body:not(.hg-no-anim) #callOverlay:not(.hidden) > div:nth-child(2) {
+    animation: hgFadeScaleIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  body:not(.hg-no-anim) #hgTopTitleAccBtn:active svg {
+    transform: translateY(2px) scale(0.92);
+    transition: transform 0.14s ease;
+  }
+</style>
+
+<!-- ОКНО ОБНОВЛЕНИЙ HYPERCHAT (GITHUB: svyatoslavsemykin5553-sketch/hypergramAPP) -->
+<div id="hgUpdateModal" onclick="if(event.target===this)window.closeHgUpdateModal()" class="hidden fixed inset-0 z-[85] bg-black/70 flex items-center justify-center p-4">
+  <div onclick="event.stopPropagation()" class="w-full max-w-md rounded-3xl bg-[#1a1917] border border-[#36322e] shadow-2xl overflow-hidden msg-animate">
+    <div class="px-5 py-4 bg-[#262421] border-b border-[#2e2b28] flex items-center justify-between">
+      <div>
+        <h3 class="font-display font-bold text-base text-white">Обновления HYPERCHAT</h3>
+        <div class="text-[11px] text-[#949ba4]">Репозиторий: <span class="text-slate-200 font-medium">svyatoslavsemykin5553-sketch/hypergramAPP</span></div>
+      </div>
+      <button type="button" onclick="window.closeHgUpdateModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/15 text-[#949ba4] hover:text-white flex items-center justify-center transition">✕</button>
+    </div>
+
+    <div class="p-5 space-y-4">
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="p-3 rounded-2xl bg-[#242320] border border-white/10">
+          <div class="text-[10px] uppercase tracking-wider text-[#949ba4] font-bold">Текущая версия</div>
+          <div id="hgCurVerBadge" class="text-base font-extrabold text-white mt-0.5">v2.0.0</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-[#242320] border border-white/10">
+          <div class="text-[10px] uppercase tracking-wider text-[#949ba4] font-bold">Статус проверки</div>
+          <div id="hgUpdStateBadge" class="text-xs font-bold hg-accent-text mt-1 truncate">Готово к проверке</div>
+        </div>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-[#141312] border border-white/10 space-y-2.5">
+        <div id="hgUpdStatusText" class="text-xs text-[#dbdee1] leading-relaxed">
+          Нажмите «Проверить сейчас», чтобы проверить наличие новых релизов в репозитории hypergramAPP.
+        </div>
+        <div id="hgUpdNotesBox" class="hidden text-[11px] text-[#949ba4] whitespace-pre-wrap max-h-32 overflow-y-auto custom-scroll pt-2 border-t border-white/10"></div>
+        <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+          <div id="hgUpdProgressBar" class="h-full rounded-full hg-accent-bg transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2 pt-1">
+        <button type="button" id="hgBtnCheckUpdateNow" onclick="window.runManualUpdateCheck && window.runManualUpdateCheck()" class="flex-1 py-2.5 px-4 rounded-xl hg-accent-bg hover:opacity-95 text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
+          <svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg>
+          <span>Проверить сейчас</span>
+        </button>
+        <a id="hgBtnDownloadRelease" href="https://github.com/svyatoslavsemykin5553-sketch/hypergramAPP/releases" target="_blank" rel="noopener" class="py-2.5 px-3.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-slate-200 transition text-center">
+          GitHub Releases ↗
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script id="hgAndroidFixesAndUpdater">
+(function () {
+  const CURRENT_VERSION = '2.0.0';
+  const REPO_OWNER = 'svyatoslavsemykin5553-sketch';
+  const REPO_NAME = 'hypergramAPP';
+  const RELEASES_URL = `https://github.com/${REPO_OWNER}/${REPO_NAME}/releases`;
+
+  function parseSemver(v) {
+    const clean = String(v || '').trim().replace(/^v/i, '').split('-')[0];
+    const parts = clean.split('.').map(n => parseInt(n, 10) || 0);
+    return [parts[0] || 0, parts[1] || 0, parts[2] || 0];
+  }
+
+  function isNewerVer(remoteV, localV) {
+    const a = parseSemver(remoteV);
+    const b = parseSemver(localV);
+    for (let i = 0; i < 3; i++) {
+      if (a[i] > b[i]) return true;
+      if (a[i] < b[i]) return false;
+    }
+    return false;
+  }
+
+  function syncThemeModeAttrsAndPinnedAccent() {
+    let prefs = {};
+    try { prefs = JSON.parse(localStorage.getItem('dc_prefs') || '{}') || {}; } catch (e) {}
+    const mode = prefs.theme || '';
+    document.documentElement.setAttribute('data-hg-dark-mode', mode);
+
+    const pinnedAcc = prefs.accent || localStorage.getItem('hg_pinned_accent_v1') || '';
+    if (/^#[0-9a-f]{6}$/i.test(pinnedAcc)) {
+      document.documentElement.style.setProperty('--hg-accent', pinnedAcc);
+      document.documentElement.style.setProperty('--hg-accent-hover', pinnedAcc);
+      document.documentElement.style.setProperty('--md-p', pinnedAcc);
+      document.documentElement.style.setProperty('--md-pc', pinnedAcc);
+    }
+  }
+
+  // Re-bind account switcher button reliably
+  function ensureAccountButtonBound() {
+    const btn = document.getElementById('hgTopTitleAccBtn');
+    if (btn && !btn.dataset.hgAccBound) {
+      btn.dataset.hgAccBound = '1';
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (typeof window.openHgAccSheet === 'function') {
+          window.openHgAccSheet();
+        }
+      });
+    }
+  }
+
+  // Inject Update button inside mobile Settings page ("Данные" or top header)
+  function ensureUpdateButtonInMobileSettings() {
+    const sBody = document.getElementById('hgSettingsPageBody');
+    if (!sBody || sBody.querySelector('#hgMobileOpenUpdateBtn')) return;
+    const card = document.createElement('div');
+    card.className = 'mt-4 p-4 rounded-2xl bg-[#262421] border border-[#36322e] flex items-center justify-between gap-3';
+    card.innerHTML = `
+      <div class="min-w-0">
+        <div class="text-sm font-bold text-white">Обновления приложения</div>
+        <div class="text-[11px] text-[#949ba4] truncate">Текущая: v${CURRENT_VERSION} • hypergramAPP</div>
+      </div>
+      <button type="button" id="hgMobileOpenUpdateBtn" onclick="window.openHgUpdateModal && window.openHgUpdateModal()" class="px-3.5 py-2 rounded-xl hg-accent-bg text-white text-xs font-bold flex-shrink-0">Проверить</button>
+    `;
+    sBody.appendChild(card);
+  }
+
+  window.openHgUpdateModal = function () {
+    const m = document.getElementById('hgUpdateModal');
+    if (!m) return;
+    const curEl = document.getElementById('hgCurVerBadge');
+    if (curEl) curEl.textContent = 'v' + CURRENT_VERSION;
+    m.classList.remove('hidden');
+  };
+
+  window.closeHgUpdateModal = function () {
+    document.getElementById('hgUpdateModal')?.classList.add('hidden');
+  };
+
+  window.openReleasesPage = function () {
+    window.open(RELEASES_URL, '_blank', 'noopener');
+  };
+
+  function setUpdUi({ state, text, progress, notes, downloadUrl }) {
+    const stateBadge = document.getElementById('hgUpdStateBadge');
+    const txtEl = document.getElementById('hgUpdStatusText');
+    const barEl = document.getElementById('hgUpdProgressBar');
+    const notesEl = document.getElementById('hgUpdNotesBox');
+    const dlLink = document.getElementById('hgBtnDownloadRelease');
+
+    if (stateBadge && state) stateBadge.textContent = state;
+    if (txtEl && text) txtEl.textContent = text;
+    if (barEl && typeof progress === 'number') barEl.style.width = Math.max(0, Math.min(100, progress)) + '%';
+    if (notesEl) {
+      if (notes) {
+        notesEl.textContent = notes;
+        notesEl.classList.remove('hidden');
+      } else {
+        notesEl.classList.add('hidden');
+      }
+    }
+    if (dlLink && downloadUrl) dlLink.href = downloadUrl;
+  }
+
+  window.runManualUpdateCheck = async function () {
+    const btn = document.getElementById('hgBtnCheckUpdateNow');
+    if (btn) btn.disabled = true;
+    setUpdUi({
+      state: 'Проверка...',
+      text: `Подключаемся к GitHub (${REPO_OWNER}/${REPO_NAME})...`,
+      progress: 30,
+      notes: ''
+    });
+
+    try {
+      let releaseData = null;
+      const latestResp = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases/latest`, {
+        headers: { 'Accept': 'application/vnd.github+json' }
+      });
+
+      if (latestResp.ok) {
+        releaseData = await latestResp.json();
+      } else {
+        const listResp = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases?per_page=1`, {
+          headers: { 'Accept': 'application/vnd.github+json' }
+        });
+        if (listResp.ok) {
+          const arr = await listResp.json();
+          if (Array.isArray(arr) && arr.length) releaseData = arr[0];
+        }
+      }
+
+      setUpdUi({ progress: 75 });
+
+      if (!releaseData || !releaseData.tag_name) {
+        // Fallback check for version.json in repo root
+        const verResp = await fetch(`https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/main/version.json`);
+        if (verResp.ok) {
+          const verJson = await verResp.json();
+          const remoteVer = String(verJson.version || '').replace(/^v/i, '');
+          if (remoteVer && isNewerVer(remoteVer, CURRENT_VERSION)) {
+            setUpdUi({
+              state: `Доступна v${remoteVer}`,
+              text: `Найдена новая версия v${remoteVer} (у вас установлена v${CURRENT_VERSION}).`,
+              progress: 100,
+              notes: verJson.notes || '',
+              downloadUrl: verJson.url || RELEASES_URL
+            });
+            return;
+          }
+        }
+
+        setUpdUi({
+          state: 'Актуально',
+          text: `У вас установлена актуальная версия v${CURRENT_VERSION}. Новых релизов в ${REPO_NAME} пока не опубликовано.`,
+          progress: 100
+        });
+        return;
+      }
+
+      const remoteTag = String(releaseData.tag_name).replace(/^v/i, '');
+      const apkAsset = Array.isArray(releaseData.assets)
+        ? releaseData.assets.find(a => /\.apk$/i.test(a.name || ''))
+        : null;
+      const targetUrl = (apkAsset && apkAsset.browser_download_url) || releaseData.html_url || RELEASES_URL;
+
+      if (isNewerVer(remoteTag, CURRENT_VERSION)) {
+        setUpdUi({
+          state: `Доступна v${remoteTag}`,
+          text: `Найдено обновление: ${releaseData.name || ('v' + remoteTag)} (текущая: v${CURRENT_VERSION}). Нажмите «GitHub Releases ↗» для скачивания.`,
+          progress: 100,
+          notes: releaseData.body || '',
+          downloadUrl: targetUrl
+        });
+      } else {
+        setUpdUi({
+          state: 'Актуально',
+          text: `У вас уже установлена последняя версия (v${CURRENT_VERSION}). Последний релиз в репозитории: v${remoteTag}.`,
+          progress: 100,
+          notes: releaseData.body || '',
+          downloadUrl: targetUrl
+        });
+      }
+    } catch (err) {
+      setUpdUi({
+        state: 'Ошибка сети',
+        text: 'Не удалось проверить обновления на GitHub. Проверьте подключение к интернету или откройте страницу релизов напрямую.',
+        progress: 0
+      });
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  };
+
+  setInterval(() => {
+    syncThemeModeAttrsAndPinnedAccent();
+    ensureAccountButtonBound();
+    ensureUpdateButtonInMobileSettings();
+  }, 500);
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      syncThemeModeAttrsAndPinnedAccent();
+      ensureAccountButtonBound();
+      ensureUpdateButtonInMobileSettings();
+    });
+  } else {
+    syncThemeModeAttrsAndPinnedAccent();
+    ensureAccountButtonBound();
+    ensureUpdateButtonInMobileSettings();
+  }
+})();
+</script>
 </body>
 </html>
