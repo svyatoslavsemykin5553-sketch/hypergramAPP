@@ -7023,9 +7023,14 @@ window.__hgSeekVoice = function(e, msgId) {
       }
 
       if (settingsTab === 'appearance') {
-        const P = Object.assign({ theme: '', accent: '#6750a4', font: 15 }, (() => { try { return JSON.parse(localStorage.getItem('dc_prefs')) || {}; } catch (e) { return {}; } })());
+        const P = Object.assign({ theme: '', accent: '#6750a4', font: 15, navStyle: 'tg-pill' }, (() => { try { return JSON.parse(localStorage.getItem('dc_prefs')) || {}; } catch (e) { return {}; } })());
         const seeds = ['#6750a4', '#006a6a', '#0b6bcb', '#386a20', '#a8452a', '#984061', '#7d5700'];
         const themes = [['', 'Тёмная'], ['ash', 'Графит'], ['onyx', 'AMOLED'], ['light', 'Светлая'], ['auto', 'Авто']];
+        const navStyles = [
+          ['tg-pill', 'Telegram (парящая)'],
+          ['compact-icons', 'Только иконки'],
+          ['docked', 'Классическая полоса']
+        ];
         body.innerHTML = `
           <div class="space-y-7">
             <section>
@@ -7038,6 +7043,10 @@ window.__hgSeekVoice = function(e, msgId) {
                 ${seeds.map(c => `<button type="button" onclick="m3Set('accent','${c}')" class="m3sw ${P.accent === c ? 'on' : ''}" style="background:${c}"></button>`).join('')}
                 ${(window.__hg && window.__hg.isPremium()) ? `<input type="color" value="${P.accent}" onchange="m3Set('accent',this.value)" class="m3col" title="Свой цвет">` : `<button type="button" class="m3col lock" onclick="openPremium()" title="Любой цвет — в Premium"><svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.5L9.75 6.25L14.5 8L9.75 9.75L8 14.5L6.25 9.75L1.5 8L6.25 6.25L8 1.5Z"/></svg></button>`}
               </div>
+            </section>
+            <section>
+              <h3 class="m3h">Стиль навигационной панели</h3>
+              <div class="flex flex-wrap gap-2">${navStyles.map(([k, l]) => `<button type="button" onclick="m3Set('navStyle','${k}')" class="m3chip ${(P.navStyle || 'tg-pill') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
             </section>
             <section>
               <h3 class="m3h">Размер текста сообщений: <span id="m3fv">${P.font}</span> px</h3>
@@ -11077,6 +11086,160 @@ setInterval(drawer, 1500);
     ensureAccountButtonBound();
     ensureUpdateButtonInMobileSettings();
   }
+})();
+</script>
+
+<style id="hgAndroidNavStylesAndAccFix">
+  /* Ensure Account Switcher Bottom Sheet is above ALL layers and never clipped */
+  #hgAccSheetOverlay {
+    position: fixed !important;
+    inset: 0 !important;
+    background: rgba(0, 0, 0, 0.62) !important;
+    z-index: 2147483000 !important;
+    display: flex !important;
+    align-items: flex-end !important;
+    justify-content: center !important;
+    pointer-events: auto !important;
+  }
+  #hgAccSheetOverlay.hidden {
+    display: none !important;
+  }
+  #hgAccSheet {
+    width: 100% !important;
+    max-width: 480px !important;
+    background: var(--hg-bg-card, var(--md-s1, #1a1917)) !important;
+    color: var(--md-os, #e6e0e9) !important;
+    border-top: 1px solid var(--hg-border-sub, #36322e) !important;
+    border-radius: 26px 26px 0 0 !important;
+    padding: 14px 16px calc(20px + env(safe-area-inset-bottom)) !important;
+    box-shadow: none !important;
+    pointer-events: auto !important;
+  }
+
+  /* Navigation Bar Style Variants (controlled via html[data-hg-nav-style]) */
+  @media (max-width: 767px) {
+    /* Style 1: 'tg-pill' (Telegram floating capsule with labels - default) */
+    html[data-hg-nav-style="tg-pill"] #hgBottomNav,
+    html:not([data-hg-nav-style]) #hgBottomNav {
+      left: 14px !important;
+      right: 14px !important;
+      bottom: max(12px, calc(env(safe-area-inset-bottom) + 6px)) !important;
+      height: 58px !important;
+      padding: 4px !important;
+      border-radius: 999px !important;
+      box-shadow: none !important;
+    }
+
+    /* Style 2: 'compact-icons' (Floating capsule with icon-only tabs, no text labels) */
+    html[data-hg-nav-style="compact-icons"] #hgBottomNav {
+      left: 36px !important;
+      right: 36px !important;
+      bottom: max(12px, calc(env(safe-area-inset-bottom) + 6px)) !important;
+      height: 52px !important;
+      padding: 4px !important;
+      border-radius: 999px !important;
+      box-shadow: none !important;
+    }
+    html[data-hg-nav-style="compact-icons"] #hgBottomNav .hg-bnav-btn {
+      height: 44px !important;
+      gap: 0 !important;
+    }
+    html[data-hg-nav-style="compact-icons"] #hgBottomNav .hg-bnav-btn svg {
+      width: 22px !important;
+      height: 22px !important;
+    }
+    html[data-hg-nav-style="compact-icons"] #hgBottomNav .hg-bnav-label {
+      display: none !important;
+    }
+
+    /* Style 3: 'docked' (Full-width bottom bar without floating margins, no shadows) */
+    html[data-hg-nav-style="docked"] #hgBottomNav {
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      height: calc(58px + env(safe-area-inset-bottom)) !important;
+      padding: 4px 8px calc(4px + env(safe-area-inset-bottom)) !important;
+      border-radius: 0 !important;
+      border-left: 0 !important;
+      border-right: 0 !important;
+      border-bottom: 0 !important;
+      box-shadow: none !important;
+    }
+    html[data-hg-nav-style="docked"] #hgBottomNav .hg-bnav-btn {
+      height: 48px !important;
+      border-radius: 16px !important;
+    }
+  }
+</style>
+
+<script id="hgAndroidAccAndNavController">
+(function () {
+  function applyNavStylePreference() {
+    let prefs = {};
+    try { prefs = JSON.parse(localStorage.getItem('dc_prefs') || '{}') || {}; } catch (e) {}
+    const navStyle = prefs.navStyle || 'tg-pill';
+    document.documentElement.setAttribute('data-hg-nav-style', navStyle);
+  }
+
+  // Bulletproof Account Switcher trigger (handles click, pointerup, and touchend reliably on Android WebView)
+  let lastAccToggleTs = 0;
+  function triggerAccountSheet(e) {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    const now = Date.now();
+    if (now - lastAccToggleTs < 250) return;
+    lastAccToggleTs = now;
+
+    if (typeof window.openHgAccSheet === 'function') {
+      window.openHgAccSheet();
+    }
+    const ov = document.getElementById('hgAccSheetOverlay');
+    if (ov) {
+      ov.classList.remove('hidden');
+      ov.style.display = 'flex';
+    }
+  }
+
+  function bindBulletproofAccountSwitcher() {
+    const btn = document.getElementById('hgTopTitleAccBtn');
+    if (btn && !btn.dataset.hgBulletproofBound) {
+      btn.dataset.hgBulletproofBound = '1';
+      btn.onclick = triggerAccountSheet;
+      btn.addEventListener('touchend', triggerAccountSheet, { passive: false });
+    }
+  }
+
+  // Ensure closeHgAccSheet also clears inline display style
+  const origClose = window.closeHgAccSheet;
+  window.closeHgAccSheet = function () {
+    if (typeof origClose === 'function') origClose();
+    const ov = document.getElementById('hgAccSheetOverlay');
+    if (ov) {
+      ov.classList.add('hidden');
+      ov.style.display = 'none';
+    }
+  };
+
+  // Hook m3Set so changing 'navStyle' updates the navbar immediately without needing to close/reopen settings
+  const origM3Set = window.m3Set;
+  window.m3Set = function (k, v) {
+    if (typeof origM3Set === 'function') origM3Set(k, v);
+    if (k === 'navStyle') {
+      applyNavStylePreference();
+      if (typeof window.hgSyncMobileSettingsImmediate === 'function') {
+        window.hgSyncMobileSettingsImmediate();
+      }
+    }
+  };
+
+  applyNavStylePreference();
+  bindBulletproofAccountSwitcher();
+  setInterval(() => {
+    applyNavStylePreference();
+    bindBulletproofAccountSwitcher();
+  }, 400);
 })();
 </script>
 </body>
