@@ -3711,7 +3711,10 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         if (!Object.keys(usersMap).length) {
           try { await syncFromApi(true); } catch (e) {}
         }
-        const existingUser = hgFindUserByEmail(email);
+        const lookupRes = await hgHttp('POST', API_URL, JSON.stringify({ action: 'find_by_email', email }));
+        const lookup = JSON.parse(lookupRes.text || '{}');
+        if (!lookup.ok) throw new Error('Не удалось проверить аккаунт');
+        const existingUser = lookup.user;
         const rnd = new Uint32Array(1);
         (window.crypto || window.msCrypto).getRandomValues(rnd);
         const generatedCode = String(100000 + (rnd[0] % 900000));
