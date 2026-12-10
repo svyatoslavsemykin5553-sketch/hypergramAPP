@@ -568,6 +568,15 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       <div id="syncStatusBadge" class="text-center text-[11px] text-slate-400 dark:text-[#8d887c]">
         Подключение к серверу...
       </div>
+      <div class="pt-2 border-t border-slate-200/70 dark:border-[#2e2b28] flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-slate-400 dark:text-[#8d887c]">
+        <a href="https://telegra.ph/Politika-Konficialnosti-Hypermes-12-10" target="_blank" rel="noopener noreferrer" class="hg-accent-text hover:underline font-medium">
+          Политика конфиденциальности
+        </a>
+        <span>•</span>
+        <a href="https://telegra.ph/Informaciya-o-vladelce-messendzhera-Hypermes-12-10" target="_blank" rel="noopener noreferrer" class="hg-accent-text hover:underline font-medium">
+          О владельце мессенджера
+        </a>
+      </div>
       <div id="storageWarning" class="hidden p-3 border border-amber-500/50 text-amber-600 dark:text-amber-500 text-[11px] leading-snug">
         Эта страница открыта в ограниченном окне (предпросмотр или встроенный фрейм): браузер запрещает ей сохранять данные,
         поэтому вход не запоминается после обновления. Открой файл напрямую в браузере (двойной клик по index.html)
@@ -2882,14 +2891,34 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); } catch (e) { return false; }
     }
 
+    const AUTH_TOKEN_KEY = 'hyperchat_auth_token_v1';
+    function getAuthToken() {
+      return store.get(AUTH_TOKEN_KEY) || '';
+    }
+    async function ensureSessionToken(uid) {
+      if (!uid || !useCloud) return;
+      try {
+        const res = await hgHttp('POST', API_URL, JSON.stringify({ action: 'session_token', userId: uid }));
+        const j = JSON.parse(res.text || '{}');
+        if (j && j.ok && j.token) {
+          store.set(AUTH_TOKEN_KEY, j.token);
+        }
+      } catch (e) {}
+    }
+
     // Единый HTTP-слой: на Android используем нативный CapacitorHttp (без CORS), иначе fetch
     async function hgHttp(method, url, bodyStr) {
+      const authHeaders = {
+        'X-HG-User': currentUserId || '',
+        'X-HG-Token': getAuthToken()
+      };
+      if (bodyStr) authHeaders['Content-Type'] = 'application/json';
       const CH = hgIsNative() && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp;
       if (CH && typeof CH.request === 'function') {
         try {
           const r = await CH.request({
             url, method,
-            headers: bodyStr ? { 'Content-Type': 'application/json' } : {},
+            headers: authHeaders,
             data: bodyStr ? JSON.parse(bodyStr) : undefined,
             responseType: 'text',
             connectTimeout: 15000,
@@ -2901,7 +2930,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       }
       const resp = await fetch(url, {
         method,
-        headers: bodyStr ? { 'Content-Type': 'application/json' } : undefined,
+        headers: authHeaders,
         body: bodyStr || undefined,
         cache: 'no-store'
       });
@@ -2915,7 +2944,12 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     }
 
     async function apiRequest(payload) {
-      const res = await hgHttp('POST', API_URL, JSON.stringify(payload));
+      const bodyObj = {
+        ...payload,
+        uid: payload.uid || currentUserId || '',
+        token: payload.token || getAuthToken()
+      };
+      const res = await hgHttp('POST', API_URL, JSON.stringify(bodyObj));
       if (!res || res.status >= 400) throw hgHttpError(res ? res.status : 0, res && res.text);
       let json;
       try { json = JSON.parse(res.text); } catch (e) { throw new Error('Некорректный ответ сервера'); }
@@ -2958,12 +2992,28 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       syncPresenceSeen(nextUsers);
       syncTypingSeen(nextUsers);
 
-      chatsMap = data.hg_chats || {};
+      const incomingChats = data.hg_chats || {};
+      Object.keys(incomingChats).forEach(cid => {
+        const c = incomingChats[cid];
+        if (c && (c.isSavedChat || c.privateSaved || String(cid).startsWith('saved_only_')) && !isSavedChatForUser(c, currentUserId)) {
+          delete incomingChats[cid];
+        }
+      });
+      chatsMap = incomingChats;
+      if (currentUserId) {
+        ensureSavedMessagesChat();
+      }
 
       const nextMsgs = Object.values(data.hg_messages || {});
       nextMsgs.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
       window.__rawMsgs = nextMsgs;
-      messagesList = nextMsgs.filter(m => !(m.deliverAt && m.deliverAt > Date.now() && m.senderId !== currentUserId));
+      const mySavedId = currentUserId ? getSavedChatId(currentUserId) : '';
+      messagesList = nextMsgs.filter(m => {
+        if (m.deliverAt && m.deliverAt > Date.now() && m.senderId !== currentUserId) return false;
+        const mChat = String(m.chatId || '');
+        if (mChat.startsWith('saved_only_') && mChat !== mySavedId) return false;
+        return true;
+      });
 
       const seenIds = window.__hgSeenMsgIds || (window.__hgSeenMsgIds = new Set());
       if (isInitial || !window.__hgInitialMsgsLoaded) {
@@ -3000,7 +3050,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       if (apiPending > 0 && !isInitial) return;
       apiSyncBusy = true;
       try {
-        const res = await hgHttp('GET', API_URL + '?action=sync&_=' + Date.now());
+        const res = await hgHttp('GET', `${API_URL}?action=sync&uid=${encodeURIComponent(currentUserId || '')}&token=${encodeURIComponent(getAuthToken())}&_=${Date.now()}`);
         if (!res || res.status >= 400) throw new Error('HTTP ' + (res ? res.status : 0));
         if (!isInitial && res.text === apiLastRaw) return; // ничего не изменилось — не перерисовываем (нет мерцания)
         const json = JSON.parse(res.text);
@@ -4206,6 +4256,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     function loginSuccess(uid, restored = false) {
       resetReadCursorsCache();
       currentUserId = uid;
+      ensureSessionToken(uid);
       document.getElementById('authScreen').classList.add('hidden');
       document.getElementById('app').classList.remove('hidden');
       if (typeof hgResetAuthFlow === 'function') hgResetAuthFlow();
@@ -4690,7 +4741,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
 
     window.startCall = async function(peerId, withVideo = false, withScreen = false) {
       if (call) return showToast('Вы уже в звонке', 'error');
-      if (!useCloud) return showToast('Звонки пока недоступны', 'error');
+      if (!useCloud || !db) return showToast('Звонки пока недоступны', 'error');
       if (!window.isSecureContext || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return showToast('Для звонков нужен https-адрес и доступ к устройствам', 'error');
       if (settings.blockedUsers.includes(peerId)) return showToast('Пользователь в чёрном списке', 'error');
       if (!usersMap[peerId]) return;
@@ -4897,25 +4948,20 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     }
     function startCallListeners(uid) {
       stopCallListeners();
-      if (!useCloud) return;
-      const seen = new Set();
-      let busy = false;
-      const tick = async () => {
-        if (busy || !currentUserId) return;
-        busy = true;
-        try {
-          const r = await apiRequest({ action: 'calls', userId: uid });
-          for (const d of (r.calls || [])) {
-            if (!call && seen.has(d.id)) continue; // этот звонок уже обработан
-            await onCallDoc(d);
-            if (call && call.id === d.id) seen.add(d.id);
-          }
-        } catch (e) { console.warn('Звонки недоступны:', e); }
-        busy = false;
-      };
-      const timer = setInterval(tick, 1200);
-      callUnsubs.push(() => clearInterval(timer));
-      tick();
+      if (!useCloud || !db) return;
+      const handle = (snap) => snap.docChanges().forEach(ch => { if (ch.type !== 'removed') onCallDoc(ch.doc.data()); });
+      const onErr = (e) => console.warn('Звонки недоступны (проверьте правила Firestore):', e.code || e);
+      callUnsubs.push(onSnapshot(query(callCol('hg_calls'), where('to', '==', uid)), handle, onErr));
+      callUnsubs.push(onSnapshot(query(callCol('hg_calls'), where('from', '==', uid)), handle, onErr));
+      callUnsubs.push(onSnapshot(query(callCol('hg_call_ice'), where('to', '==', uid)), (snap) => {
+        snap.docChanges().forEach(ch => {
+          if (ch.type !== 'added') return;
+          const d = ch.doc.data();
+          if (Date.now() - (d.ts || 0) > 300000) return;
+          try { (iceBuffer[d.callId] = iceBuffer[d.callId] || []).push(JSON.parse(d.candidate)); } catch (e) { return; }
+          if (call && call.id === d.callId) flushIce();
+        });
+      }, onErr));
     }
     window.addEventListener('pagehide', () => {
       if (call) { try { dbUpdate('hg_calls', call.id, { status: 'ended' }); } catch (e) {} }
@@ -4933,6 +4979,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       safe(() => { document.getElementById('authScreen').classList.remove('hidden'); });
       safe(() => saveLastChat());
       safe(() => clearSession());
+      safe(() => removeKey(AUTH_TOKEN_KEY));
       currentUserId = null;
       isFeedOpen = false;
       safe(() => hgSetAuthStep('email'));
@@ -5850,6 +5897,9 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     let lastRenderedChatId = null;
 
     function renderActiveChat() {
+      if (currentUserId && activeChatId === getSavedChatId(currentUserId) && !chatsMap[activeChatId]) {
+        ensureSavedMessagesChat();
+      }
       const chat = chatsMap[activeChatId];
       const emptyEl = document.getElementById('emptyChatState');
       const activeEl = document.getElementById('activeChatContainer');
@@ -6269,8 +6319,9 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       if (!chat || !uid) return false;
       const ownId = getSavedChatId(uid);
       if (chat.id === ownId) return true;
-      if (chat.isSavedChat || chat.privateSaved) {
-        return chat.ownerId === uid;
+      if (chat.isSavedChat || chat.privateSaved || String(chat.id || '').startsWith('saved_only_')) {
+        const owner = chat.ownerId || String(chat.id || '').replace(/^saved_only_/, '');
+        return owner === uid;
       }
       return false;
     }
@@ -6278,8 +6329,14 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     function ensureSavedMessagesChat() {
       if (!currentUserId) return null;
       const sid = getSavedChatId(currentUserId);
+      const cur = usersMap[currentUserId] || {};
+      Object.keys(chatsMap).forEach(cid => {
+        const c = chatsMap[cid];
+        if (c && (c.isSavedChat || c.privateSaved || String(cid).startsWith('saved_only_')) && !isSavedChatForUser(c, currentUserId)) {
+          delete chatsMap[cid];
+        }
+      });
       if (!chatsMap[sid]) {
-        const cur = usersMap[currentUserId] || {};
         chatsMap[sid] = {
           id: sid,
           type: 'dm',
@@ -6296,6 +6353,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         chatsMap[sid].isSavedChat = true;
         chatsMap[sid].privateSaved = true;
         chatsMap[sid].ownerId = currentUserId;
+        chatsMap[sid].participants = [currentUserId];
         chatsMap[sid].title = 'Избранное';
       }
       return chatsMap[sid];
@@ -6304,24 +6362,17 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     window.openSavedMessagesChat = async function() {
       if (!currentUserId) return;
       const sid = getSavedChatId(currentUserId);
-      const cur = usersMap[currentUserId] || {};
-      const savedObj = {
-        id: sid,
-        type: 'dm',
-        isSavedChat: true,
-        privateSaved: true,
-        ownerId: currentUserId,
-        title: 'Избранное',
-        participants: [currentUserId],
-        avatarColor: cur.avatarColor || 'bg-indigo-500',
-        initials: '★',
-        createdAt: chatsMap[sid]?.createdAt || Date.now()
-      };
-      chatsMap[sid] = savedObj;
+      const savedObj = ensureSavedMessagesChat();
       if ((settings.hiddenChats || []).includes(sid)) {
         await persistHiddenChats((settings.hiddenChats || []).filter(x => x !== sid));
       }
+      isFeedOpen = false;
+      document.getElementById('emptyChatState')?.classList.add('hidden');
+      document.getElementById('feedContainer')?.classList.add('hidden');
+      document.getElementById('hgProfilePage')?.classList.add('hidden');
+      document.getElementById('hgSettingsPage')?.classList.add('hidden');
       selectChat(sid);
+      dbSet('hg_chats', sid, { ...savedObj }).catch(() => {});
     };
 
     function isChatMutedByUser(chatId) {
@@ -6882,7 +6933,9 @@ window.__hgSeekVoice = function(e, msgId) {
         return;
       }
       const id = 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-      delete chatDraftsMap[activeChatId];
+      const targetChatId = activeChatId;
+      const backupInputText = input.value;
+      delete chatDraftsMap[targetChatId];
       notifyTyping(false);
       const keepKeyboardOpen = document.activeElement === input || (window.__hgKbWanted && Date.now() - window.__hgKbWanted < 2000);
       input.value = '';
@@ -6898,7 +6951,7 @@ window.__hgSeekVoice = function(e, msgId) {
 
       const msgDoc = {
         id,
-        chatId: activeChatId,
+        chatId: targetChatId,
         senderId: currentUserId,
         text,
         replyToId: replyId,
@@ -6914,8 +6967,11 @@ window.__hgSeekVoice = function(e, msgId) {
         await dbSet('hg_messages', id, msgDoc);
         if (!msgDoc.quiet) triggerPushWorkerForMessage(id);
       } catch (err) {
-        console.warn('Cloud sync error on sendMessage (kept locally):', err);
-        if (!msgDoc.quiet) triggerPushWorkerForMessage(id);
+        console.warn('Cloud sync error on sendMessage:', err);
+        messagesList = messagesList.filter(m => m.id !== id);
+        if (!input.value) input.value = backupInputText;
+        renderActiveChat();
+        showToast('Не удалось отправить сообщение: ' + (err?.message || 'ошибка сети'), 'error');
       }
     };
 
@@ -7808,6 +7864,18 @@ window.__hgSeekVoice = function(e, msgId) {
                   </div>
                 `;
               })()}
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-100/70 dark:bg-[#262421] border border-slate-200 dark:border-[#36322e] space-y-2.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-[#8d887c]">Правовая информация и авторы</div>
+              <div class="flex flex-col gap-2 pt-1 text-xs font-semibold">
+                <a href="https://telegra.ph/Politika-Konficialnosti-Hypermes-12-10" target="_blank" rel="noopener noreferrer" class="hg-accent-text hover:underline">
+                  Политика конфиденциальности HYPERMES ↗
+                </a>
+                <a href="https://telegra.ph/Informaciya-o-vladelce-messendzhera-Hypermes-12-10" target="_blank" rel="noopener noreferrer" class="hg-accent-text hover:underline">
+                  Информация о владельце мессенджера HYPERMES ↗
+                </a>
+              </div>
             </div>
 
             <div class="p-4 rounded-2xl bg-slate-100/70 dark:bg-[#262421] border border-slate-200 dark:border-[#36322e] space-y-3">
@@ -11939,6 +12007,15 @@ setInterval(drawer, 1500);
           <button type="button" id="hgV6AddAccBtn" class="py-2.5 px-3 rounded-xl hg-accent-bg text-white text-xs font-bold transition">+ Добавить аккаунт</button>
         ` : ''}
         <button type="button" id="hgV6LogoutBtn" class="py-2.5 px-3 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-400 text-xs font-bold transition">Выйти из аккаунта</button>
+      </div>
+      <div class="pt-2 border-t border-white/10 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-[#949ba4]">
+        <a href="https://telegra.ph/Politika-Konficialnosti-Hypermes-12-10" target="_blank" rel="noopener noreferrer" class="hg-accent-text hover:underline font-medium">
+          Политика конфиденциальности
+        </a>
+        <span>•</span>
+        <a href="https://telegra.ph/Informaciya-o-vladelce-messendzhera-Hypermes-12-10" target="_blank" rel="noopener noreferrer" class="hg-accent-text hover:underline font-medium">
+          О владельце мессенджера
+        </a>
       </div>
     `;
 
