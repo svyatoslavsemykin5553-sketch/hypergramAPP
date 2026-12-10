@@ -402,6 +402,15 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
   pointer-events: auto !important;
 }
 </style>
+
+  <style id="hgEmailAuthStyles">
+    @keyframes hgAuthPanelIn { 0% { opacity: 0; transform: translateY(12px) scale(0.985); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes hgStepNextIn { 0% { opacity: 0; transform: translateX(22px); } 100% { opacity: 1; transform: translateX(0); } }
+    @keyframes hgMainAppEnter { 0% { opacity: 0; } 100% { opacity: 1; } }
+    .hg-auth-card-anim { animation: hgAuthPanelIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .hg-step-enter { animation: hgStepNextIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .hg-main-enter { animation: hgMainAppEnter 0.35s ease-out backwards; }
+  </style>
 </head>
 
 <body class="bg-[#121110] text-slate-100 select-none">
@@ -451,41 +460,110 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     </div>
   </div>
 
-  <!-- ЭКРАН ВХОДА И РЕГИСТРАЦИИ (AUTH SCREEN) -->
-  <div id="authScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 chat-wallpaper-dark wp-lines">
-    <div class="w-full max-w-sm bg-white dark:bg-[#1a1917] border border-slate-300 dark:border-[#36322e] p-7 sm:p-9 space-y-7 msg-animate">
-      <div class="space-y-1.5">
-        <div class="font-display text-4xl font-extrabold leading-none">hyperchat<span class="hg-accent-text">.</span></div>
-        <p class="text-[11px] uppercase tracking-[0.14em] text-slate-500 dark:text-[#8d887c]">мессенджер в реальном времени</p>
-      </div>
-
-      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-[#121110]">
-        <button id="tabLogin" onclick="setAuthMode('login')" class="py-2 rounded-xl text-sm font-semibold hg-accent-bg text-white transition">Вход</button>
-        <button id="tabRegister" onclick="setAuthMode('register')" class="py-2 rounded-xl text-sm font-semibold text-slate-500 dark:text-[#8d887c] hover:text-slate-900 dark:hover:text-white transition">Регистрация</button>
-      </div>
-
-      <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
-        <div id="registerNameField" class="hidden">
-          <label class="block text-xs font-semibold text-slate-500 dark:text-[#8d887c] mb-1.5">Отображаемое имя</label>
-          <input id="authDisplayName" type="text" placeholder="Например: Алексей" class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-[#262421] text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/60 transition" />
+  <!-- ЭКРАН ВХОДА И РЕГИСТРАЦИИ ПО ПОЧТЕ (OTP ЧЕРЕЗ send_code.php) -->
+  <div id="authScreen" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 chat-wallpaper-dark wp-lines overflow-y-auto">
+    <div id="authCard" class="w-full max-w-md bg-white dark:bg-[#1a1917] border border-slate-300 dark:border-[#36322e] rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl hg-auth-card-anim my-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div class="space-y-1">
+          <div class="font-display text-4xl font-extrabold leading-none">hyperchat<span class="hg-accent-text">.</span></div>
+          <p id="authSubtitleStep" class="text-[11px] uppercase tracking-[0.14em] text-slate-500 dark:text-[#8d887c]">вход и регистрация по почте</p>
         </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-500 dark:text-[#8d887c] mb-1.5">Логин (никнейм)</label>
-          <input id="authUsername" type="text" required placeholder="@username" autocomplete="username" class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-[#262421] text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/60 transition" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-500 dark:text-[#8d887c] mb-1.5">Пароль</label>
-          <input id="authPassword" type="password" required placeholder="Введите пароль" autocomplete="current-password" class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-[#262421] text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/60 transition" />
-        </div>
-
-        <div id="authError" class="hidden p-3 rounded-xl bg-red-500/15 border border-red-500/30 text-red-400 text-xs font-medium text-center"></div>
-
-        <button id="authSubmitBtn" type="submit" class="w-full py-3 rounded-xl hg-accent-bg text-white font-semibold text-sm tracking-wide transition active:translate-y-px">
-          Войти в HYPERCHAT
+        <button type="button" id="authBackStepBtn" onclick="hgAuthBackStep()" class="hidden px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] text-xs font-semibold text-slate-600 dark:text-slate-300 transition">
+          ← Назад
         </button>
-      </form>
+      </div>
+
+      <!-- ШАГ 1: ВВОД EMAIL -->
+      <div id="authStepEmail" class="space-y-4 hg-step-enter">
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-[#8d887c] mb-1.5">Электронная почта</label>
+          <input id="authEmailInput" type="email" required placeholder="name@example.com" autocomplete="email" onkeydown="if(event.key==='Enter'){event.preventDefault();hgSendEmailOtp();}" class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-[#262421] border border-transparent focus:border-sky-500/50 text-slate-900 dark:text-white text-sm focus:outline-none transition" />
+          <p class="text-[11px] text-slate-400 dark:text-[#8d887c] mt-1.5">Мы отправим 6-значный код для входа или создания нового аккаунта.</p>
+        </div>
+
+        <button id="authSendCodeBtn" type="button" onclick="hgSendEmailOtp()" class="w-full py-3 rounded-xl hg-accent-bg text-white font-semibold text-sm tracking-wide transition active:translate-y-px flex items-center justify-center gap-2">
+          <span>Получить код</span>
+        </button>
+      </div>
+
+      <!-- ШАГ 2: ПОДТВЕРЖДЕНИЕ КОДА ИЗ ПОЧТЫ -->
+      <div id="authStepCode" class="hidden space-y-4">
+        <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-[#262421] border border-slate-200 dark:border-[#36322e] text-xs space-y-1">
+          <div class="text-slate-500 dark:text-[#8d887c]">Код отправлен на почту:</div>
+          <div id="authCodeTargetEmail" class="font-bold text-slate-900 dark:text-white break-all"></div>
+          <div id="authFlowModeBadge" class="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase hg-accent-soft hg-accent-text"></div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-[#8d887c] mb-1.5">6-значный код подтверждения</label>
+          <input id="authCodeInput" type="text" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code" onkeydown="if(event.key==='Enter'){event.preventDefault();hgVerifyEmailOtp();}" class="w-full px-4 py-3.5 rounded-xl bg-slate-100 dark:bg-[#262421] border border-transparent focus:border-sky-500/50 text-slate-900 dark:text-white text-center text-xl font-extrabold tracking-[0.45em] focus:outline-none transition" />
+        </div>
+
+        <button id="authVerifyCodeBtn" type="button" onclick="hgVerifyEmailOtp()" class="w-full py-3 rounded-xl hg-accent-bg text-white font-semibold text-sm tracking-wide transition active:translate-y-px">
+          Подтвердить код
+        </button>
+
+        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-[#8d887c]">
+          <span id="authResendTimerText">Повторная отправка доступна через 60 сек</span>
+          <button id="authResendBtn" type="button" onclick="hgSendEmailOtp(true)" disabled class="font-semibold hg-accent-text disabled:opacity-40 hover:underline transition">Отправить снова</button>
+        </div>
+      </div>
+
+      <!-- ШАГ 3: ОНБОРДИНГ НОВОГО АККАУНТА (ТОЛЬКО ПРИ РЕГИСТРАЦИИ) -->
+      <div id="authStepProfile" class="hidden space-y-4">
+        <div class="text-xs font-semibold text-emerald-500 flex items-center gap-1.5">
+          <span>✓ Почта подтверждена — настройте профиль нового аккаунта</span>
+        </div>
+
+        <div class="rounded-2xl overflow-hidden bg-slate-100 dark:bg-[#262421] border border-slate-200 dark:border-[#36322e]">
+          <div id="regBannerPreview" onclick="hgRegTriggerBanner()" title="Нажмите, чтобы загрузить баннер" class="h-24 w-full relative cursor-pointer group flex items-center justify-center" style="background-color: #4f46e5;">
+            <img id="regBannerImg" src="" alt="" class="hidden w-full h-full object-cover" />
+            <span id="regBannerHint" class="px-2.5 py-1 rounded-full bg-black/55 text-white text-[11px] font-semibold group-hover:bg-black/75 transition">+ Баннер профиля</span>
+          </div>
+
+          <div class="px-4 pb-3.5">
+            <div class="flex items-end justify-between -mt-8 relative z-10 gap-2">
+              <div onclick="hgRegTriggerAvatar()" title="Нажмите, чтобы загрузить аватарку" class="w-16 h-16 rounded-full bg-indigo-600 border-4 border-white dark:border-[#262421] flex items-center justify-center text-lg font-extrabold text-white overflow-hidden cursor-pointer relative group flex-shrink-0 shadow-lg">
+                <img id="regAvatarImg" src="" alt="" class="hidden w-full h-full object-cover" />
+                <span id="regAvatarInitials">HG</span>
+                <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-[9px] font-bold uppercase text-white">Фото</div>
+              </div>
+
+              <div class="flex items-center gap-1.5 pt-9">
+                <input id="regAvatarFile" type="file" accept="image/*" class="hidden" onchange="hgRegHandleAvatar(event)" />
+                <input id="regBannerFile" type="file" accept="image/*" class="hidden" onchange="hgRegHandleBanner(event)" />
+                <button type="button" onclick="hgRegTriggerAvatar()" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#1a1917] border border-slate-200 dark:border-[#36322e] text-[11px] font-semibold hover:opacity-90 transition">Аватарка</button>
+                <button type="button" onclick="hgRegTriggerBanner()" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#1a1917] border border-slate-200 dark:border-[#36322e] text-[11px] font-semibold hover:opacity-90 transition">Баннер</button>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 mt-2.5 pt-2 border-t border-slate-200/70 dark:border-white/10">
+              <span class="text-[10px] text-slate-400">Цвет баннера:</span>
+              <button type="button" onclick="hgRegSetBannerColor('#4f46e5')" class="w-4 h-4 rounded-full bg-[#4f46e5] border border-white/30"></button>
+              <button type="button" onclick="hgRegSetBannerColor('#e2461f')" class="w-4 h-4 rounded-full bg-[#e2461f] border border-white/30"></button>
+              <button type="button" onclick="hgRegSetBannerColor('#0d9488')" class="w-4 h-4 rounded-full bg-[#0d9488] border border-white/30"></button>
+              <button type="button" onclick="hgRegSetBannerColor('#9333ea')" class="w-4 h-4 rounded-full bg-[#9333ea] border border-white/30"></button>
+              <button type="button" onclick="hgRegSetBannerColor('#d97706')" class="w-4 h-4 rounded-full bg-[#d97706] border border-white/30"></button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-[#8d887c] mb-1">Отображаемое имя</label>
+          <input id="regDisplayNameInput" type="text" maxlength="40" oninput="hgRegSyncInitials()" placeholder="Например: Слава" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-[#262421] border border-transparent focus:border-sky-500/50 text-slate-900 dark:text-white text-sm focus:outline-none transition" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-[#8d887c] mb-1">Юзернейм (@username)</label>
+          <input id="regUsernameInput" type="text" maxlength="24" placeholder="@shikariy" autocomplete="username" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-[#262421] border border-transparent focus:border-sky-500/50 text-slate-900 dark:text-white text-sm focus:outline-none transition" />
+        </div>
+
+        <button id="authCompleteRegBtn" type="button" onclick="hgCompleteRegistration()" class="w-full py-3 rounded-xl hg-accent-bg text-white font-bold text-sm tracking-wide transition active:translate-y-px">
+          Создать аккаунт и войти
+        </button>
+      </div>
+
+      <div id="authError" class="hidden p-3 rounded-xl bg-red-500/15 border border-red-500/30 text-red-400 text-xs font-medium text-center"></div>
 
       <div id="syncStatusBadge" class="text-center text-[11px] text-slate-400 dark:text-[#8d887c]">
         Подключение к серверу...
@@ -2739,9 +2817,12 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       return id && chatsMap[id] ? id : 'global_chat';
     }
     function prefillLastLogin() {
-      if (localStorage.getItem('dc_pending_add') === '1') { document.getElementById('authUsername').value = ''; document.getElementById('authPassword').value = ''; return; }
+      const ei = document.getElementById('authEmailInput');
+      if (!ei) return;
+      if (localStorage.getItem('dc_pending_add') === '1') { ei.value = ''; return; }
       const last = store.get(LAST_LOGIN_KEY);
-      if (last) document.getElementById('authUsername').value = last;
+      const lastEmail = (usersMap[last] && usersMap[last].email) || '';
+      if (lastEmail) ei.value = lastEmail;
     }
 
     async function tryRestoreSession(authoritative = true) {
@@ -3442,106 +3523,340 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       logout();
     };
 
-    window.setAuthMode = function(mode) {
-      authMode = mode;
-      document.getElementById('authError').classList.add('hidden');
-      const isReg = mode === 'register';
-      document.getElementById('registerNameField').classList.toggle('hidden', !isReg);
-      document.getElementById('authSubmitBtn').textContent = isReg ? 'Создать аккаунт' : 'Войти в HYPERCHAT';
-      document.getElementById('tabLogin').className = !isReg
-        ? 'py-2 rounded-xl text-sm font-semibold hg-accent-bg text-white transition'
-        : 'py-2 rounded-xl text-sm font-semibold text-slate-500 dark:text-[#8d887c] transition';
-      document.getElementById('tabRegister').className = isReg
-        ? 'py-2 rounded-xl text-sm font-semibold hg-accent-bg text-white transition'
-        : 'py-2 rounded-xl text-sm font-semibold text-slate-500 dark:text-[#8d887c] transition';
+    // --- РЕГИСТРАЦИЯ И ВХОД ПО ПОЧТЕ ЧЕРЕЗ RESEND (send_code.php) ---
+    // send_code.php лежит рядом с api.php на сервере
+    const OTP_ENDPOINT = API_URL.replace(/[^\/]*$/, 'send_code.php');
+    let hgOtpState = {
+      step: 'email',
+      email: '',
+      code: '',
+      expiresAt: 0,
+      existingUser: null,
+      avatarUrl: '',
+      bannerUrl: '',
+      bannerColor: '#4f46e5',
+      resendLeft: 0,
+      resendTimer: null
     };
 
-    window.handleAuthSubmit = async function(e) {
-      e.preventDefault();
-      const errEl = document.getElementById('authError');
-      errEl.classList.add('hidden');
+    function hgShowAuthError(msg) {
+      const el = document.getElementById('authError');
+      if (!el) return;
+      if (!msg) {
+        el.textContent = '';
+        el.classList.add('hidden');
+        return;
+      }
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
 
-      const rawUser = document.getElementById('authUsername').value.trim();
-      const password = document.getElementById('authPassword').value.trim();
-      const displayName = document.getElementById('authDisplayName').value.trim();
-      const uid = normalizeId(rawUser);
+    function hgSetAuthStep(step) {
+      hgOtpState.step = step;
+      hgShowAuthError('');
+      const sEmail = document.getElementById('authStepEmail');
+      const sCode = document.getElementById('authStepCode');
+      const sProf = document.getElementById('authStepProfile');
+      const backBtn = document.getElementById('authBackStepBtn');
+      const subEl = document.getElementById('authSubtitleStep');
 
-      if (!uid || uid.length < 2) {
-        errEl.textContent = 'Логин должен содержать минимум 2 символа.';
-        errEl.classList.remove('hidden');
+      [sEmail, sCode, sProf].forEach(el => {
+        if (!el) return;
+        el.classList.add('hidden');
+        el.classList.remove('hg-step-enter');
+      });
+
+      const activeEl = step === 'email' ? sEmail : (step === 'code' ? sCode : sProf);
+      if (activeEl) {
+        activeEl.classList.remove('hidden');
+        void activeEl.offsetWidth;
+        activeEl.classList.add('hg-step-enter');
+      }
+
+      if (backBtn) backBtn.classList.toggle('hidden', step === 'email' && !(currentUserId && usersMap[currentUserId]));
+      if (subEl) {
+        subEl.textContent = step === 'email'
+          ? 'вход и регистрация по почте'
+          : (step === 'code' ? 'подтверждение кода из письма' : 'создание профиля нового аккаунта');
+      }
+
+      if (step === 'code') {
+        const targetEmailEl = document.getElementById('authCodeTargetEmail');
+        const badgeEl = document.getElementById('authFlowModeBadge');
+        if (targetEmailEl) targetEmailEl.textContent = hgOtpState.email;
+        if (badgeEl) {
+          badgeEl.textContent = hgOtpState.existingUser ? 'Вход в существующий аккаунт' : 'Регистрация нового аккаунта';
+        }
+        const codeInp = document.getElementById('authCodeInput');
+        if (codeInp) { codeInp.value = ''; setTimeout(() => codeInp.focus(), 60); }
+      } else if (step === 'profile') {
+        hgRegRenderPreview();
+        const nameInp = document.getElementById('regDisplayNameInput');
+        if (nameInp) setTimeout(() => nameInp.focus(), 60);
+      }
+    }
+
+    window.hgAuthBackStep = function() {
+      if (hgOtpState.step === 'profile') hgSetAuthStep('code');
+      else if (hgOtpState.step === 'code') hgSetAuthStep('email');
+      else if (hgOtpState.step === 'email' && currentUserId && usersMap[currentUserId]) {
+        localStorage.removeItem('dc_pending_add');
+        document.getElementById('authScreen').classList.add('hidden');
+        document.getElementById('app').classList.remove('hidden');
+      }
+    };
+
+    function hgStartResendCountdown(sec = 60) {
+      hgOtpState.resendLeft = sec;
+      if (hgOtpState.resendTimer) clearInterval(hgOtpState.resendTimer);
+      const btn = document.getElementById('authResendBtn');
+      const txt = document.getElementById('authResendTimerText');
+      const tick = () => {
+        if (hgOtpState.resendLeft > 0) {
+          if (btn) btn.disabled = true;
+          if (txt) txt.textContent = `Повторная отправка через ${hgOtpState.resendLeft} сек`;
+          hgOtpState.resendLeft--;
+        } else {
+          if (btn) btn.disabled = false;
+          if (txt) txt.textContent = 'Не пришёл код?';
+          clearInterval(hgOtpState.resendTimer);
+          hgOtpState.resendTimer = null;
+        }
+      };
+      tick();
+      hgOtpState.resendTimer = setInterval(tick, 1000);
+    }
+
+    function hgFindUserByEmail(email) {
+      const target = String(email || '').trim().toLowerCase();
+      if (!target) return null;
+      return Object.values(usersMap).find(u => u && String(u.email || '').trim().toLowerCase() === target) || null;
+    }
+
+    window.hgSendEmailOtp = async function(isResend = false) {
+      hgShowAuthError('');
+      const emailInp = document.getElementById('authEmailInput');
+      const email = (isResend ? hgOtpState.email : (emailInp?.value || '')).trim().toLowerCase();
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        hgShowAuthError('Введите корректный адрес электронной почты.');
         return;
       }
 
-      if (authMode === 'login') {
-        let user = usersMap[uid];
-        if (!user) {
-          user = Object.values(usersMap).find(u =>
-            u && (u.id.toLowerCase() === uid.toLowerCase() || normalizeId(u.username || '') === uid.toLowerCase())
-          );
+      const btn = document.getElementById('authSendCodeBtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Отправка кода...'; }
+
+      try {
+        if (!Object.keys(usersMap).length) {
+          try { await syncFromApi(true); } catch (e) {}
         }
-        let okPass = false;
-        if (user && user.passHash) {
-          okPass = (await hashPassword(password, user.salt || '')) === user.passHash;
-        } else if (user && user.password) {
-          okPass = user.password === password;
-          if (okPass) {
-            const salt = newSalt();
-            dbUpdate('hg_users', user.id || uid, { passHash: await hashPassword(password, salt), salt, password: '' }).catch(() => {});
-          }
+        const existingUser = hgFindUserByEmail(email);
+        const rnd = new Uint32Array(1);
+        (window.crypto || window.msCrypto).getRandomValues(rnd);
+        const generatedCode = String(100000 + (rnd[0] % 900000));
+        const mode = existingUser ? 'login' : 'register';
+
+        const res = await hgHttp('POST', OTP_ENDPOINT, JSON.stringify({ email, code: generatedCode, mode }));
+        let data = {};
+        try { data = JSON.parse(res.text); } catch (e) {}
+        if (!res || res.status >= 400 || !data.ok) {
+          throw new Error(data.error || ('Не удалось отправить письмо (HTTP ' + (res ? res.status : 0) + ')'));
         }
-        if (!okPass || !user) {
-          errEl.textContent = 'Неверный логин или пароль.';
-          errEl.classList.remove('hidden');
-          return;
-        }
-        const resolvedUid = user.id || uid;
-        if ((resolvedUid === 'hypermes' || resolvedUid === 'danya') && user.role !== 'admin') {
+
+        hgOtpState.email = email;
+        hgOtpState.code = generatedCode;
+        hgOtpState.expiresAt = Date.now() + 10 * 60 * 1000;
+        hgOtpState.existingUser = existingUser;
+
+        hgSetAuthStep('code');
+        hgStartResendCountdown(60);
+        showToast(`Код отправлен на ${email}`, 'success');
+      } catch (err) {
+        const m = String((err && err.message) || '');
+        hgShowAuthError(/failed to fetch|networkerror|load failed/i.test(m) ? 'Нет соединения с сервером. Проверьте интернет и попробуйте ещё раз.' : (m || 'Ошибка отправки кода на почту.'));
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Получить код'; }
+      }
+    };
+
+    window.hgVerifyEmailOtp = async function() {
+      hgShowAuthError('');
+      const codeVal = (document.getElementById('authCodeInput')?.value || '').trim().replace(/\D/g, '');
+      if (codeVal.length !== 6) {
+        hgShowAuthError('Введите 6-значный код из письма.');
+        return;
+      }
+      if (!hgOtpState.code || Date.now() > hgOtpState.expiresAt) {
+        hgShowAuthError('Срок действия кода истёк. Запросите новый код.');
+        return;
+      }
+      if (codeVal !== hgOtpState.code) {
+        hgShowAuthError('Неверный код подтверждения.');
+        return;
+      }
+
+      const existingUser = hgOtpState.existingUser || hgFindUserByEmail(hgOtpState.email);
+      if (existingUser && existingUser.id) {
+        const resolvedUid = existingUser.id;
+        if ((resolvedUid === 'hypermes' || resolvedUid === 'danya') && existingUser.role !== 'admin') {
           await dbUpdate('hg_users', resolvedUid, {
             role: 'admin',
-            badges: { ...(user.badges || {}), verified: true, premium: true, scam: false },
-            customTitle: user.customTitle || AUTO_ADMIN_TITLES[resolvedUid] || 'Администратор'
+            badges: { ...(existingUser.badges || {}), verified: true, premium: true, scam: false },
+            customTitle: existingUser.customTitle || AUTO_ADMIN_TITLES[resolvedUid] || 'Администратор'
           }).catch(() => {});
         }
-        loginSuccess(resolvedUid);
-      } else {
-        if (!displayName) {
-          errEl.textContent = 'Введите отображаемое имя.';
-          errEl.classList.remove('hidden');
-          return;
-        }
-        if (password.length < 4) {
-          errEl.textContent = 'Пароль должен быть не короче 4 символов.';
-          errEl.classList.remove('hidden');
-          return;
-        }
-        let taken = !!usersMap[uid];
-        try { if (!taken) taken = await docExists('hg_users', uid); } catch (err) { console.warn(err); }
-        if (taken) {
-          errEl.textContent = 'Этот логин уже занят.';
-          errEl.classList.remove('hidden');
-          return;
-        }
-        const salt = newSalt();
-        const passHash = await hashPassword(password, salt);
+        hgOtpState.code = '';
+        hgRevealMainAppWithAnimation(resolvedUid, false);
+        return;
+      }
 
-        const initials = displayName.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'HG';
+      hgOtpState.code = '';
+      hgSetAuthStep('profile');
+    };
+
+    window.hgRegSyncInitials = function() {
+      if (hgOtpState.avatarUrl) return;
+      const name = (document.getElementById('regDisplayNameInput')?.value || '').trim();
+      const initials = name.split(/\s+/).filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'HG';
+      const el = document.getElementById('regAvatarInitials');
+      if (el) el.textContent = initials;
+    };
+
+    window.hgRegSetBannerColor = function(col) {
+      hgOtpState.bannerColor = col;
+      hgOtpState.bannerUrl = '';
+      hgRegRenderPreview();
+    };
+
+    window.hgRegTriggerAvatar = function() {
+      const inp = document.getElementById('regAvatarFile');
+      if (inp) { inp.value = ''; inp.click(); }
+    };
+
+    window.hgRegTriggerBanner = function() {
+      const inp = document.getElementById('regBannerFile');
+      if (inp) { inp.value = ''; inp.click(); }
+    };
+
+    window.hgRegHandleAvatar = function(e) {
+      const file = e.target?.files?.[0];
+      if (!file || !file.type?.startsWith('image/')) {
+        hgShowAuthError('Выберите файл изображения для аватарки.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = 256; canvas.height = 256;
+          const ctx = canvas.getContext('2d');
+          const s = Math.min(img.width, img.height);
+          ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 256, 256);
+          hgOtpState.avatarUrl = canvas.toDataURL('image/jpeg', 0.84);
+          hgRegRenderPreview();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.hgRegHandleBanner = function(e) {
+      const file = e.target?.files?.[0];
+      if (!file || !file.type?.startsWith('image/')) {
+        hgShowAuthError('Выберите файл изображения для баннера.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = 760; canvas.height = 260;
+          const ctx = canvas.getContext('2d');
+          const scale = Math.max(760 / img.width, 260 / img.height);
+          const w = img.width * scale, h = img.height * scale;
+          ctx.drawImage(img, (760 - w) / 2, (260 - h) / 2, w, h);
+          hgOtpState.bannerUrl = canvas.toDataURL('image/jpeg', 0.78);
+          hgRegRenderPreview();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    function hgRegRenderPreview() {
+      const bBox = document.getElementById('regBannerPreview');
+      const bImg = document.getElementById('regBannerImg');
+      const bHint = document.getElementById('regBannerHint');
+      if (bBox) bBox.style.backgroundColor = hgOtpState.bannerColor || '#4f46e5';
+      if (bImg) {
+        if (hgOtpState.bannerUrl) {
+          bImg.src = hgOtpState.bannerUrl;
+          bImg.classList.remove('hidden');
+          if (bHint) bHint.classList.add('hidden');
+        } else {
+          bImg.src = '';
+          bImg.classList.add('hidden');
+          if (bHint) bHint.classList.remove('hidden');
+        }
+      }
+      const aImg = document.getElementById('regAvatarImg');
+      const aInit = document.getElementById('regAvatarInitials');
+      if (aImg) {
+        if (hgOtpState.avatarUrl) {
+          aImg.src = hgOtpState.avatarUrl;
+          aImg.classList.remove('hidden');
+          if (aInit) aInit.classList.add('hidden');
+        } else {
+          aImg.src = '';
+          aImg.classList.add('hidden');
+          if (aInit) aInit.classList.remove('hidden');
+        }
+      }
+    }
+
+    window.hgCompleteRegistration = async function() {
+      hgShowAuthError('');
+      const displayName = (document.getElementById('regDisplayNameInput')?.value || '').trim();
+      const rawHandle = (document.getElementById('regUsernameInput')?.value || '').trim();
+      const uid = normalizeId(rawHandle);
+
+      if (!displayName || displayName.length < 1) {
+        hgShowAuthError('Введите отображаемое имя.');
+        return;
+      }
+      if (!uid || uid.length < 2) {
+        hgShowAuthError('Введите юзернейм (минимум 2 символа, латиница/цифры/_).');
+        return;
+      }
+
+      let taken = !!usersMap[uid];
+      try { if (!taken) taken = await docExists('hg_users', uid); } catch (e) {}
+      if (taken) {
+        hgShowAuthError('Этот юзернейм уже занят. Выберите другой.');
+        return;
+      }
+
+      const btn = document.getElementById('authCompleteRegBtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Создание аккаунта...'; }
+
+      try {
+        const initials = displayName.split(/\s+/).filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'HG';
         const color = AVATAR_GRADIENTS[Math.floor(Math.random() * AVATAR_GRADIENTS.length)];
-
         const isAutoAdmin = uid === 'hypermes' || uid === 'danya';
         const autoTitle = AUTO_ADMIN_TITLES[uid] || '';
 
-        await dbSet('hg_users', uid, {
+        const newUserObj = {
           id: uid,
+          email: hgOtpState.email,
           username: '@' + uid,
-          displayName: displayName,
-          passHash: passHash,
-          salt: salt,
+          displayName,
           role: isAutoAdmin ? 'admin' : 'user',
           avatarColor: color,
-          initials: initials,
-          avatarUrl: '',
-          bannerUrl: '',
-          bannerColor: '',
+          initials,
+          avatarUrl: hgOtpState.avatarUrl || '',
+          bannerUrl: hgOtpState.bannerUrl || '',
+          bannerColor: hgOtpState.bannerUrl ? '' : (hgOtpState.bannerColor || '#4f46e5'),
           bio: '',
           status: 'online',
           badges: isAutoAdmin
@@ -3550,10 +3865,43 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
           customTitle: isAutoAdmin ? autoTitle : '',
           banned: false,
           createdAt: Date.now()
-        });
-        loginSuccess(uid);
+        };
+
+        if (hgOtpState.bannerUrl) {
+          try { localStorage.setItem('dc_banner_' + uid, hgOtpState.bannerUrl); } catch (e) {}
+        }
+
+        await dbSet('hg_users', uid, newUserObj);
+        hgRevealMainAppWithAnimation(uid, false);
+      } catch (err) {
+        hgShowAuthError('Не удалось сохранить аккаунт: ' + (err.message || err));
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Создать аккаунт и войти'; }
       }
     };
+
+    function hgRevealMainAppWithAnimation(uid, restored = false) {
+      loginSuccess(uid, restored);
+      const appEl = document.getElementById('app');
+      if (appEl) {
+        appEl.classList.remove('hg-main-enter');
+        void appEl.offsetWidth;
+        appEl.classList.add('hg-main-enter');
+      }
+    }
+
+    // Сброс экрана входа к шагу «почта» (после входа/выхода)
+    function hgResetAuthFlow() {
+      try {
+        if (hgOtpState.resendTimer) clearInterval(hgOtpState.resendTimer);
+        hgOtpState = { step: 'email', email: '', code: '', expiresAt: 0, existingUser: null, avatarUrl: '', bannerUrl: '', bannerColor: '#4f46e5', resendLeft: 0, resendTimer: null };
+        ['authEmailInput', 'authCodeInput', 'regDisplayNameInput', 'regUsernameInput'].forEach(id => { const e = document.getElementById(id); if (e) e.value = ''; });
+        const ini = document.getElementById('regAvatarInitials'); if (ini) ini.textContent = 'HG';
+        hgRegRenderPreview();
+        hgSetAuthStep('email');
+      } catch (e) { console.warn('hgResetAuthFlow:', e); }
+    }
+
 
     const PUSH_WORKER_URL = 'https://hypergram-push.zeqbpes.workers.dev';
 
@@ -3615,7 +3963,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       currentUserId = uid;
       document.getElementById('authScreen').classList.add('hidden');
       document.getElementById('app').classList.remove('hidden');
-      document.getElementById('authForm').reset();
+      if (typeof hgResetAuthFlow === 'function') hgResetAuthFlow();
       activeChatId = getLastChat(uid);
 
       saveSession(uid, restored);
@@ -4337,6 +4685,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       safe(() => clearSession());
       currentUserId = null;
       isFeedOpen = false;
+      safe(() => hgSetAuthStep('email'));
       safe(() => prefillLastLogin());
       safe(() => showToast('Вы вышли из аккаунта'));
       // 2) Остальное — фоном, любой сбой не мешает выходу
@@ -8176,7 +8525,7 @@ async function addAccount(){
     return;
   }
   const ok = window.hgM3Confirm
-    ? await window.hgM3Confirm({title:'Добавить аккаунт',desc:'Откроется экран входа. Введите логин и пароль другого аккаунта — он сохранится в левой панели.',confirmText:'Продолжить'})
+    ? await window.hgM3Confirm({title:'Добавить аккаунт',desc:'Откроется экран входа. Введите почту и код другого аккаунта — он сохранится в левой панели.',confirmText:'Продолжить'})
     : true;
   if(!ok)return;
   track();
@@ -8184,10 +8533,8 @@ async function addAccount(){
   LS.removeItem('hyperchat_last_login_v1');
   try{sessionStorage.removeItem('hyperchat_last_login_v1')}catch(e){}
   if(window.logout)window.logout();
-  const uInp=document.getElementById('authUsername');
-  const pInp=document.getElementById('authPassword');
-  if(uInp){uInp.value='';uInp.setAttribute('autocomplete','off');}
-  if(pInp){pInp.value='';pInp.setAttribute('autocomplete','new-password');}
+  const eInp=document.getElementById('authEmailInput');
+  if(eInp){eInp.value='';}
 }
 async function removeAccount(id){
   if(id===uid()){
