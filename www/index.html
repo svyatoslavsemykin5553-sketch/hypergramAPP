@@ -944,9 +944,12 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
 
     <!-- ПРАВАЯ ПАНЕЛЬ ПРОФИЛЯ / ИНФО -->
     <aside id="rightInfoPanel" class="hidden fixed inset-y-0 right-0 lg:static w-full sm:w-[330px] flex-shrink-0 h-full bg-white dark:bg-[#1a1917] border-l border-slate-200 dark:border-[#2e2b28] z-30 flex-col shadow-2xl lg:shadow-none">
-      <div class="h-16 px-4 flex items-center justify-between border-b border-slate-200 dark:border-[#2e2b28] flex-shrink-0">
-        <span class="font-semibold text-sm">Профиль</span>
-        <button onclick="closeInfoPanel()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-[#2a2724]">✕</button>
+      <div id="rightInfoHeader" class="h-16 px-4 flex items-center justify-between border-b border-slate-200 dark:border-[#2e2b28] flex-shrink-0">
+        <button type="button" onclick="closeInfoPanel()" aria-label="Назад" class="hg-info-back p-2 rounded-full hover:bg-slate-100 dark:hover:bg-[#2a2724]">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <span id="rightInfoTitle" class="font-semibold text-sm">Профиль</span>
+        <button type="button" onclick="closeInfoPanel()" aria-label="Закрыть" class="hg-info-close p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-[#2a2724]">✕</button>
       </div>
       <div id="rightInfoContent" class="flex-1 overflow-y-auto custom-scroll p-4 space-y-4"></div>
     </aside>
@@ -1152,9 +1155,9 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
 
   <!-- ЛОГИКА ПРИЛОЖЕНИЯ -->
   <script type="module">
-    let initializeApp, getAuth, signInAnonymously, signInWithCustomToken;
-    let getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, collection, onSnapshot, query, orderBy, limit, where;
-    let fbStorage = null, storageModRef = null;
+    const API_URL = 'https://hypermes.space/api.php';
+    let apiPollTimer = null;
+    let doc, setDoc, getDoc, updateDoc, deleteDoc, collection, onSnapshot, query, orderBy, limit, where; // Firebase удалён: звонки отключены, имена оставлены как заглушки
 
     const AVATAR_GRADIENTS = [
       'bg-[#4f46e5]',
@@ -1314,22 +1317,13 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
 
     let db = null;
     let auth = null;
-    let appId = 'hypergram-default';
+    let appId = 'hypermes-jino';
 
-    const FIREBASE_CONFIG = {
-      apiKey: 'AIzaSyBIKMAfnM-9Mt23btqTh0pxIi5o63w-P_Y',
-      authDomain: 'hypergram-5f5ee.firebaseapp.com',
-      projectId: 'hypergram-5f5ee',
-      storageBucket: 'hypergram-5f5ee.firebasestorage.app',
-      messagingSenderId: '587088350954',
-      appId: '1:587088350954:web:ddc1e420ad995858695193'
+    const ADMIN_IDS = ['hypermes', 'danya', 'hyperchat', 'hypergram'];
+    const AUTO_ADMIN_TITLES = {
+      hypermes: 'Главный администратор',
+      danya: 'Администратор'
     };
-
-    const ADMIN_IDS = ['hyperchat', 'hypergram', 'danya'];
-    const ADMIN_SALT = 'hyperchat-admin';
-    const ADMIN_HASH = '807bf9b0444fba2506169bbd8185aab79066bd33275218725fbc2d7f78557c61';
-    const DANYA_SALT = 'hyperchat-admin-danya';
-    const DANYA_HASH = 'd4df6168b8dee3a73198cc42318df2aed1c2f44fb1ab7af5d177962578d19b69';
     const HASH_ROUNDS = 5000;
     const MESSAGES_LIMIT = 300;
     const textEnc = new TextEncoder();
@@ -1646,16 +1640,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     }
 
     async function uploadVideoToCloudStorage(file) {
-      if (!useCloud || !db) throw new Error('NO_CLOUD');
-      if (!storageModRef) {
-        storageModRef = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js');
-        fbStorage = storageModRef.getStorage();
-      }
-      const ext = (file.name.split('.').pop() || 'mp4').replace(/[^a-z0-9]/gi, '').slice(0, 6) || 'mp4';
-      const path = `artifacts/${appId}/public/media/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
-      const r = storageModRef.ref(fbStorage, path);
-      await storageModRef.uploadBytes(r, file, { contentType: file.type || 'video/mp4' });
-      return await storageModRef.getDownloadURL(r);
+      throw new Error('NO_STORAGE');
     }
 
     window.triggerChatMediaSelect = function() {
@@ -2290,7 +2275,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
 
     window.setInfoPanelMode = function(mode) {
       infoPanelMode = mode;
-      renderInfoPanel();
+      renderInfoPanel(true);
     };
 
     window.copyInviteCode = function(code) {
@@ -2723,10 +2708,6 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       } catch (e) {}
     }
 
-    function sessionDocRef() {
-      return doc(db, 'artifacts', appId, 'public', 'data', 'hg_sessions', cloudUid);
-    }
-
     function hideSessionLoader(showAuth) {
       const l = document.getElementById('sessionLoader');
       if (l) l.classList.add('hidden');
@@ -2742,19 +2723,10 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       };
       writeJson(SESSION_KEY, data);
       store.set(LAST_LOGIN_KEY, uid);
-      if (useCloud && db && cloudUid) {
-        const sameInCloud = cloudSession && cloudSession.userId === uid;
-        if (restored && (sameInCloud || !cloudSession)) return;
-        cloudSession = data;
-        setDoc(sessionDocRef(), data).catch(e => console.warn('Не удалось сохранить сессию в облаке:', e));
-      }
     }
     function clearSession() {
       removeKey(SESSION_KEY);
       cloudSession = null;
-      if (useCloud && db && cloudUid) {
-        deleteDoc(sessionDocRef()).catch(e => console.warn('Не удалось удалить сессию в облаке:', e));
-      }
     }
     function saveLastChat() {
       if (!currentUserId || !activeChatId) return;
@@ -2791,19 +2763,6 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         loginSuccess(matchedUser.id, true);
         return;
       }
-      if (useCloud && db && !window.__hgSessionFetchTried) {
-        window.__hgSessionFetchTried = true;
-        try {
-          const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'hg_users', sid));
-          if (snap.exists()) {
-            const uData = snap.data();
-            usersMap[uData.id || sid] = uData;
-            sessionRestoreDone = true;
-            loginSuccess(uData.id || sid, true);
-            return;
-          }
-        } catch (e) {}
-      }
       if (authoritative && Object.keys(usersMap).length > 0) {
         sessionRestoreDone = true;
         hideSessionLoader(true);
@@ -2830,34 +2789,151 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       } catch (e) {}
     }
 
-    const HG_DB_ENDPOINT_KEY = 'hyperchat_db_endpoint_v1';
-    let hgExternalDb = readJson(HG_DB_ENDPOINT_KEY, null);
+    let hgExternalDb = { url: API_URL };
 
-    async function syncExternalDb(op, colName, docId, payload) {
-      if (!hgExternalDb || !hgExternalDb.url) return;
+    function hgIsNative() {
+      try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); } catch (e) { return false; }
+    }
+
+    // Единый HTTP-слой: на Android используем нативный CapacitorHttp (без CORS), иначе fetch
+    async function hgHttp(method, url, bodyStr) {
+      const CH = hgIsNative() && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp;
+      if (CH && typeof CH.request === 'function') {
+        try {
+          const r = await CH.request({
+            url, method,
+            headers: bodyStr ? { 'Content-Type': 'application/json' } : {},
+            data: bodyStr ? JSON.parse(bodyStr) : undefined,
+            responseType: 'text',
+            connectTimeout: 15000,
+            readTimeout: 20000
+          });
+          const text = typeof r.data === 'string' ? r.data : JSON.stringify(r.data);
+          return { status: r.status, text };
+        } catch (e) { /* пробуем обычный fetch */ }
+      }
+      const resp = await fetch(url, {
+        method,
+        headers: bodyStr ? { 'Content-Type': 'application/json' } : undefined,
+        body: bodyStr || undefined,
+        cache: 'no-store'
+      });
+      return { status: resp.status, text: await resp.text() };
+    }
+
+    async function apiRequest(payload) {
+      const res = await hgHttp('POST', API_URL, JSON.stringify(payload));
+      if (!res || res.status >= 400) throw new Error('HTTP ' + (res ? res.status : 0));
+      let json;
+      try { json = JSON.parse(res.text); } catch (e) { throw new Error('Некорректный ответ сервера'); }
+      if (!json.ok) throw new Error(json.error || 'API error');
+      return json;
+    }
+
+    // Запись с защитой от "откатов": пока идёт запись, опрос сервера не затирает локальное состояние
+    let apiPending = 0;
+    let apiLastErrToastAt = 0;
+    async function apiWrite(payload) {
+      apiPending++;
       try {
-        const headers = { 'Content-Type': 'application/json' };
-        if (hgExternalDb.apiKey) headers['Authorization'] = 'Bearer ' + hgExternalDb.apiKey;
-        await fetch(hgExternalDb.url, {
-          method: 'POST',
-          headers,
-          body: JSON.stringify({ op, collection: colName, id: docId, data: payload, ts: Date.now() })
-        });
+        return await apiRequest(payload);
       } catch (e) {
-        console.warn('External DB sync failed:', e);
+        if (Date.now() - apiLastErrToastAt > 4000) {
+          apiLastErrToastAt = Date.now();
+          try { showToast('Нет связи с сервером — изменение не сохранено', 'error'); } catch (_) {}
+        }
+        throw e;
+      } finally {
+        apiPending--;
+        if (apiPending === 0) setTimeout(() => { syncFromApi(false).catch(() => {}); }, 150);
       }
     }
 
-    window.setHypergramDatabase = function(url, apiKey = '') {
-      if (!url) {
-        hgExternalDb = null;
-        removeKey(HG_DB_ENDPOINT_KEY);
-        showToast('Внешняя БД отключена', 'info');
-        return;
+    function applyServerSnapshot(data, isInitial = false) {
+      if (!data) return;
+
+      const nextUsers = data.hg_users || {};
+      Object.entries(nextUsers).forEach(([id, row]) => {
+        if (!row.premiumStyle && id === currentUserId) {
+          try {
+            const cachedSt = JSON.parse(localStorage.getItem('hg_prem_style_' + id) || 'null');
+            if (cachedSt) row.premiumStyle = cachedSt;
+          } catch (e) {}
+        }
+      });
+      usersMap = nextUsers;
+      syncPresenceSeen(nextUsers);
+      syncTypingSeen(nextUsers);
+
+      chatsMap = data.hg_chats || {};
+
+      const nextMsgs = Object.values(data.hg_messages || {});
+      nextMsgs.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+      window.__rawMsgs = nextMsgs;
+      messagesList = nextMsgs.filter(m => !(m.deliverAt && m.deliverAt > Date.now() && m.senderId !== currentUserId));
+
+      const seenIds = window.__hgSeenMsgIds || (window.__hgSeenMsgIds = new Set());
+      if (isInitial || !window.__hgInitialMsgsLoaded) {
+        nextMsgs.forEach(m => { if (m && m.id) seenIds.add(m.id); });
+        window.__hgInitialMsgsLoaded = true;
+      } else {
+        const newlyAdded = nextMsgs.filter(m => m && m.id && !seenIds.has(m.id));
+        newlyAdded.forEach(m => seenIds.add(m.id));
+        newlyAdded.forEach(latest => {
+          if (latest.chatId && (settings.hiddenChats || []).includes(latest.chatId)) {
+            persistHiddenChats((settings.hiddenChats || []).filter(id => id !== latest.chatId));
+          }
+          if (!latest.quiet && !(latest.deliverAt && latest.deliverAt > Date.now()) && latest.senderId !== currentUserId && !settings.blockedUsers.includes(latest.senderId) && !isChatMutedByUser(latest.chatId)) {
+            playSound('receive');
+            if ((latest.chatId !== activeChatId || document.hidden) && !hgIsNative()) {
+              const sName = usersMap[latest.senderId]?.displayName || latest.senderId;
+              showToast(`${sName}: ${getMessagePreviewText(latest) || 'Новое сообщение'}`, 'info');
+            }
+          }
+        });
       }
-      hgExternalDb = { url: String(url).trim(), apiKey: String(apiKey || '').trim() };
-      writeJson(HG_DB_ENDPOINT_KEY, hgExternalDb);
-      showToast('База данных Hypergram подключена', 'success');
+      lastKnownMsgCount = nextMsgs.length;
+
+      const nextPosts = Object.values(data.hg_posts || {});
+      nextPosts.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+      postsList = nextPosts;
+      window.__hgPostsRef = nextPosts;
+    }
+
+    let apiLastRaw = '';
+    let apiSyncBusy = false;
+    async function syncFromApi(isInitial = false) {
+      if (apiSyncBusy) return;
+      if (apiPending > 0 && !isInitial) return;
+      apiSyncBusy = true;
+      try {
+        const res = await hgHttp('GET', API_URL + '?action=sync&_=' + Date.now());
+        if (!res || res.status >= 400) throw new Error('HTTP ' + (res ? res.status : 0));
+        if (!isInitial && res.text === apiLastRaw) return; // ничего не изменилось — не перерисовываем (нет мерцания)
+        const json = JSON.parse(res.text);
+        if (!json.ok) throw new Error(json.error || 'Sync failed');
+        if (apiPending > 0 && !isInitial) return;
+        apiLastRaw = res.text;
+        applyServerSnapshot(json.data, isInitial);
+        if (!isInitial) renderIfLoggedIn();
+      } finally {
+        apiSyncBusy = false;
+      }
+    }
+
+    function scheduleApiPoll() {
+      if (apiPollTimer) clearTimeout(apiPollTimer);
+      apiPollTimer = setTimeout(async () => {
+        try { await syncFromApi(false); } catch (err) { console.warn('API poll error:', err); }
+        scheduleApiPoll();
+      }, document.hidden ? 10000 : 2500);
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && useCloud) syncFromApi(false).catch(() => {});
+    });
+
+    window.setHypergramDatabase = function () {
+      showToast('База данных общая с десктопом: ' + API_URL, 'info');
     };
 
     window.hgDb = {
@@ -2866,9 +2942,8 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       delete: dbDelete,
       exists: docExists,
       getStatus: () => ({
-        mode: useCloud ? 'firestore' : 'local',
-        projectId: FIREBASE_CONFIG.projectId,
-        externalEndpoint: hgExternalDb ? hgExternalDb.url : null,
+        mode: useCloud ? 'mysql-api' : 'local',
+        endpoint: API_URL,
         counts: {
           users: Object.keys(usersMap).length,
           chats: Object.keys(chatsMap).length,
@@ -2917,10 +2992,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       applyLocalColSet(colName, docId, data);
       if (!useCloud) saveFallback();
       renderIfLoggedIn();
-      if (useCloud && db) {
-        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', colName, docId), data);
-      }
-      await syncExternalDb('set', colName, docId, data);
+      if (useCloud) await apiWrite({ action: 'set', collection: colName, id: docId, data });
     }
 
     window.dbUpdate = dbUpdate;
@@ -2928,27 +3000,17 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       applyLocalColUpdate(colName, docId, patch);
       if (!useCloud) saveFallback();
       renderIfLoggedIn();
-      if (useCloud && db) {
-        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', colName, docId), patch);
-      }
-      await syncExternalDb('update', colName, docId, patch);
+      if (useCloud) await apiWrite({ action: 'update', collection: colName, id: docId, patch });
     }
 
     async function dbDelete(colName, docId) {
       applyLocalColDelete(colName, docId);
       if (!useCloud) saveFallback();
       renderIfLoggedIn();
-      if (useCloud && db) {
-        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', colName, docId));
-      }
-      await syncExternalDb('delete', colName, docId, null);
+      if (useCloud) await apiWrite({ action: 'delete', collection: colName, id: docId });
     }
 
     async function docExists(col, id) {
-      if (useCloud && db) {
-        const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', col, id));
-        return snap.exists();
-      }
       if (col === 'hg_users') return !!usersMap[id];
       if (col === 'hg_chats') return !!chatsMap[id];
       if (col === 'hg_posts') return postsList.some(p => p.id === id);
@@ -2966,47 +3028,11 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       return seedPromise;
     }
     async function runSeed() {
-      await createIfMissing('hg_users', 'hypergram', {
-        id: 'hypergram',
-        username: '@Hyperchat',
-        displayName: 'Hyperchat',
-        passHash: ADMIN_HASH,
-        salt: ADMIN_SALT,
-        role: 'admin',
-        avatarColor: 'bg-indigo-600',
-        initials: 'HG',
-        avatarUrl: '',
-        bio: 'Официальный аккаунт команды HYPERCHAT.',
-        status: 'online',
-        badges: { verified: true, scam: false },
-        customTitle: 'Главный администратор',
-        banned: false,
-        createdAt: Date.now()
-      });
-
-      await createIfMissing('hg_users', 'danya', {
-        id: 'danya',
-        username: '@danya',
-        displayName: 'Даниил',
-        passHash: DANYA_HASH,
-        salt: DANYA_SALT,
-        role: 'admin',
-        avatarColor: 'bg-indigo-500',
-        initials: 'ДН',
-        avatarUrl: '',
-        bio: 'Администратор HYPERCHAT.',
-        status: 'online',
-        badges: { verified: true, scam: false },
-        customTitle: 'Администратор',
-        banned: false,
-        createdAt: Date.now()
-      });
-
       await createIfMissing('hg_chats', 'global_chat', {
         id: 'global_chat',
         type: 'group',
-        title: 'HYPERCHAT Общий чат',
-        description: 'Главный глобальный чат всех пользователей HYPERCHAT',
+        title: 'HYPERMES Общий чат',
+        description: 'Главный глобальный чат всех пользователей HYPERMES',
         avatarColor: 'bg-indigo-500',
         initials: '🌐',
         badges: { verified: true, premium: false, staff: false, scam: false },
@@ -3016,8 +3042,8 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       const newsCreated = await createIfMissing('hg_chats', 'news_channel', {
         id: 'news_channel',
         type: 'channel',
-        title: 'Новости HYPERCHAT',
-        description: 'Официальный канал обновлений. Писать может только @Hyperchat.',
+        title: 'Новости HYPERMES',
+        description: 'Официальный канал обновлений. Писать может только @Hypermes.',
         avatarColor: 'bg-sky-500',
         initials: '📢',
         badges: { verified: true, scam: false },
@@ -3028,140 +3054,39 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         await createIfMissing('hg_messages', 'welcome_news_1', {
           id: 'welcome_news_1',
           chatId: 'news_channel',
-          senderId: 'hypergram',
-          text: 'Добро пожаловать в HYPERCHAT! Общайтесь в реальном времени, находите друзей по @username и настраивайте мессенджер под себя.',
+          senderId: 'hypermes',
+          text: 'Добро пожаловать в HYPERMES! Общайтесь в реальном времени, находите друзей по @username и настраивайте мессенджер под себя.',
           replyToId: null,
-          reactions: { '🔥': ['hypergram'] },
+          reactions: { '🔥': ['hypermes'] },
           timestamp: Date.now(),
-          readBy: ['hypergram']
+          readBy: ['hypermes']
         });
       }
 
       await createIfMissing('hg_posts', 'welcome_post_1', {
         id: 'welcome_post_1',
-        authorId: 'hypergram',
-        text: 'Добро пожаловать в обновлённую ленту HYPERCHAT! Публикуйте посты, прикрепляйте фото, ставьте лайки и общайтесь в комментариях.',
+        authorId: 'hypermes',
+        text: 'Добро пожаловать в обновлённую ленту HYPERMES! Публикуйте посты, прикрепляйте фото, ставьте лайки и общайтесь в комментариях.',
         imageUrl: '',
-        likes: ['hypergram'],
+        likes: ['hypermes'],
         comments: [],
         timestamp: Date.now()
       });
     }
 
     let connectError = null;
-    function reportSyncError(where, err) {
-      console.error(where + ' sync error:', err);
-      const el = document.getElementById('syncStatusBadge');
-      if (el) el.textContent = '🔴 Firestore: ' + (err.code || err.message || err) + ' — проверь правила базы (Rules)';
-    }
-
     async function initBackend() {
       const statusEl = document.getElementById('syncStatusBadge');
       try {
-        let fbCfg = null, fbToken = null;
-        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-          fbCfg = JSON.parse(__firebase_config);
-          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) fbToken = __initial_auth_token;
-        } else if (FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId) {
-          fbCfg = FIREBASE_CONFIG;
-        }
-        if (fbCfg) {
-          const FB = 'https://www.gstatic.com/firebasejs/11.6.1/';
-          const [appMod, authMod, fsMod] = await Promise.all([
-            import(FB + 'firebase-app.js'),
-            import(FB + 'firebase-auth.js'),
-            import(FB + 'firebase-firestore.js')
-          ]);
-          ({ initializeApp } = appMod);
-          ({ getAuth, signInAnonymously, signInWithCustomToken } = authMod);
-          ({ getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, collection, onSnapshot, query, orderBy, limit, where } = fsMod);
-
-          const app = initializeApp(fbCfg);
-          auth = getAuth(app);
-          db = getFirestore(app);
-
-          if (auth.authStateReady) await auth.authStateReady();
-          if (fbToken) {
-            await signInWithCustomToken(auth, fbToken);
-          } else if (!auth.currentUser) {
-            await signInAnonymously(auth);
-          }
-
-          if (!auth.currentUser) throw new Error('Auth failed');
-          useCloud = true;
-          cloudUid = auth.currentUser.uid;
-
-          try {
-            if (readJson(SESSION_KEY, null)) throw new Error('local-session');
-            const sessSnap = await getDoc(sessionDocRef());
-            cloudSession = sessSnap.exists() ? sessSnap.data() : null;
-          } catch (e) {
-            console.warn('Сессия в облаке недоступна:', e);
-            cloudSession = null;
-          }
-          statusEl.textContent = '🟢 Подключено к облаку HYPERCHAT (Реальное время)';
-
-          onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'hg_users'), (snap) => {
-            const next = {};
-            snap.forEach(d => {
-              const row = d.data();
-              if (!row.premiumStyle && d.id === currentUserId) {
-                try {
-                  const cachedSt = JSON.parse(localStorage.getItem('hg_prem_style_' + d.id) || 'null');
-                  if (cachedSt) row.premiumStyle = cachedSt;
-                } catch (e) {}
-              }
-              next[d.id] = row;
-            });
-            usersMap = next;
-            syncPresenceSeen(next);
-            syncTypingSeen(next);
-            tryRestoreSession(!snap.metadata.fromCache);
-            renderIfLoggedIn();
-          }, (err) => reportSyncError('Users', err));
-
-          onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'hg_chats'), (snap) => {
-            const next = {};
-            snap.forEach(d => { next[d.id] = d.data(); });
-            chatsMap = next;
-            renderIfLoggedIn();
-          }, (err) => reportSyncError('Chats', err));
-
-          onSnapshot(query(collection(db, 'artifacts', appId, 'public', 'data', 'hg_messages'), orderBy('timestamp', 'desc'), limit(MESSAGES_LIMIT)), (snap) => {
-            const next = [];
-            snap.forEach(d => { next.push(d.data()); });
-            next.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
-            const hadMore = lastKnownMsgCount > 0 && next.length > lastKnownMsgCount;
-            const latest = next[next.length - 1];
-            window.__rawMsgs = next;
-            messagesList = next.filter(m => !(m.deliverAt && m.deliverAt > Date.now() && m.senderId !== currentUserId));
-            lastKnownMsgCount = next.length;
-            if (hadMore && latest && latest.chatId && (settings.hiddenChats || []).includes(latest.chatId)) {
-              persistHiddenChats((settings.hiddenChats || []).filter(id => id !== latest.chatId));
-            }
-            if (hadMore && latest && !latest.quiet && !(latest.deliverAt && latest.deliverAt > Date.now()) && latest.senderId !== currentUserId && !settings.blockedUsers.includes(latest.senderId) && !isChatMutedByUser(latest.chatId)) {
-              playSound('receive');
-              if ((latest.chatId !== activeChatId || document.hidden) && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
-                const sName = usersMap[latest.senderId]?.displayName || latest.senderId;
-                showToast(`${sName}: ${getMessagePreviewText(latest) || 'Новое сообщение'}`, 'info');
-              }
-            }
-            renderIfLoggedIn();
-          }, (err) => reportSyncError('Messages', err));
-
-          onSnapshot(query(collection(db, 'artifacts', appId, 'public', 'data', 'hg_posts'), orderBy('timestamp', 'desc'), limit(200)), (snap) => {
-            const next = [];
-            snap.forEach(d => { next.push(d.data()); });
-            next.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-            postsList = next;
-            renderIfLoggedIn();
-          }, (err) => console.warn('Posts sync warning:', err));
-
-          await ensureSeedData();
-          return;
-        }
+        await syncFromApi(true);
+        useCloud = true;
+        if (statusEl) statusEl.textContent = '🟢 Подключено к базе HYPERMES (MySQL, общая с десктопом)';
+        await ensureSeedData();
+        tryRestoreSession(true);
+        scheduleApiPoll();
+        return;
       } catch (err) {
-        console.warn('Firebase недоступен, включен локальный режим:', err);
+        console.warn('api.php недоступен, включен локальный режим:', err);
         connectError = err;
       }
 
@@ -3169,8 +3094,19 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       loadFallback();
       await ensureSeedData();
       lastKnownMsgCount = messagesList.length;
-      statusEl.textContent = '🟡 Локальный режим (автосохранение в браузере)';
+      if (statusEl) statusEl.textContent = '🟡 Нет связи с сервером — локальный режим';
       tryRestoreSession(true);
+      // Пробуем переподключиться в фоне
+      const retry = setInterval(async () => {
+        try {
+          await syncFromApi(true);
+          useCloud = true;
+          clearInterval(retry);
+          if (statusEl) statusEl.textContent = '🟢 Подключено к базе HYPERMES (MySQL, общая с десктопом)';
+          scheduleApiPoll();
+          renderIfLoggedIn();
+        } catch (e) {}
+      }, 15000);
     }
 
     function escapeHtml(str) {
@@ -3543,15 +3479,6 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
             u && (u.id.toLowerCase() === uid.toLowerCase() || normalizeId(u.username || '') === uid.toLowerCase())
           );
         }
-        if (!user && useCloud && db) {
-          try {
-            const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'hg_users', uid));
-            if (snap.exists()) {
-              user = snap.data();
-              usersMap[user.id || uid] = user;
-            }
-          } catch (err) {}
-        }
         let okPass = false;
         if (user && user.passHash) {
           okPass = (await hashPassword(password, user.salt || '')) === user.passHash;
@@ -3567,7 +3494,15 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
           errEl.classList.remove('hidden');
           return;
         }
-        loginSuccess(user.id || uid);
+        const resolvedUid = user.id || uid;
+        if ((resolvedUid === 'hypermes' || resolvedUid === 'danya') && user.role !== 'admin') {
+          await dbUpdate('hg_users', resolvedUid, {
+            role: 'admin',
+            badges: { ...(user.badges || {}), verified: true, premium: true, scam: false },
+            customTitle: user.customTitle || AUTO_ADMIN_TITLES[resolvedUid] || 'Администратор'
+          }).catch(() => {});
+        }
+        loginSuccess(resolvedUid);
       } else {
         if (!displayName) {
           errEl.textContent = 'Введите отображаемое имя.';
@@ -3592,13 +3527,16 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         const initials = displayName.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'HG';
         const color = AVATAR_GRADIENTS[Math.floor(Math.random() * AVATAR_GRADIENTS.length)];
 
+        const isAutoAdmin = uid === 'hypermes' || uid === 'danya';
+        const autoTitle = AUTO_ADMIN_TITLES[uid] || '';
+
         await dbSet('hg_users', uid, {
           id: uid,
           username: '@' + uid,
           displayName: displayName,
           passHash: passHash,
           salt: salt,
-          role: 'user',
+          role: isAutoAdmin ? 'admin' : 'user',
           avatarColor: color,
           initials: initials,
           avatarUrl: '',
@@ -3606,8 +3544,10 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
           bannerColor: '',
           bio: '',
           status: 'online',
-          badges: { verified: false, premium: false, staff: false, scam: false },
-          customTitle: '',
+          badges: isAutoAdmin
+            ? { verified: true, premium: true, staff: false, scam: false }
+            : { verified: false, premium: false, staff: false, scam: false },
+          customTitle: isAutoAdmin ? autoTitle : '',
           banned: false,
           createdAt: Date.now()
         });
@@ -4157,7 +4097,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
 
     window.startCall = async function(peerId, withVideo = false, withScreen = false) {
       if (call) return showToast('Вы уже в звонке', 'error');
-      if (!useCloud || !db) return showToast('Звонки работают только при подключении к облаку', 'error');
+      if (!useCloud || !db) return showToast('Звонки пока недоступны', 'error');
       if (!window.isSecureContext || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return showToast('Для звонков нужен https-адрес и доступ к устройствам', 'error');
       if (settings.blockedUsers.includes(peerId)) return showToast('Пользователь в чёрном списке', 'error');
       if (!usersMap[peerId]) return;
@@ -6547,7 +6487,9 @@ window.__hgSeekVoice = function(e, msgId) {
       const p = document.getElementById('rightInfoPanel');
       p.classList.remove('hidden');
       p.classList.add('flex');
-      renderInfoPanel();
+      const cc = document.getElementById('rightInfoContent');
+      if (cc) cc.scrollTop = 0;
+      renderInfoPanel(true);
     }
 
     window.closeInfoPanel = function() {
@@ -6572,9 +6514,28 @@ window.__hgSeekVoice = function(e, msgId) {
     };
 
     let __lastInfoPanelSig = '';
-    function renderInfoPanel() {
+    function renderInfoPanel(force) {
       const c = document.getElementById('rightInfoContent');
       if (!infoTarget) { __lastInfoPanelSig = ''; return; }
+      // не затираем то, что пользователь сейчас вводит (настройки группы/канала), и сохраняем прокрутку
+      const ae = document.activeElement;
+      if (!force && c && ae && c.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
+      const keepScroll = c ? c.scrollTop : 0;
+      try {
+        const tEl = document.getElementById('rightInfoTitle');
+        if (tEl) {
+          if (infoTarget.type === 'user') tEl.textContent = 'Профиль';
+          else {
+            const ch0 = chatsMap[infoTarget.id];
+            tEl.textContent = ch0 ? (ch0.type === 'channel' ? 'Канал' : ch0.type === 'group' ? 'Группа' : 'Информация') : 'Информация';
+          }
+        }
+      } catch (e) {}
+      try { renderInfoPanelInner(); } finally { if (c && keepScroll) c.scrollTop = keepScroll; }
+    }
+    function renderInfoPanelInner() {
+      const c = document.getElementById('rightInfoContent');
+      if (!infoTarget) return;
 
       if (infoTarget.type === 'user') {
         const u = usersMap[infoTarget.id];
@@ -7202,7 +7163,7 @@ window.__hgSeekVoice = function(e, msgId) {
 
             <div class="p-4 rounded-2xl bg-slate-100/70 dark:bg-[#262421] border border-slate-200 dark:border-[#36322e] space-y-2.5">
               <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-[#8d887c]">Режим синхронизации</div>
-              <div class="text-sm font-semibold">${useCloud ? '🟢 Облако Firebase Firestore (реальное время)' : '🟡 Локальное хранилище браузера'}</div>
+              <div class="text-sm font-semibold">${useCloud ? '🟢 База данных MySQL (общая с десктопом)' : '🟡 Нет связи с сервером — локальный режим'}</div>
               <div class="text-xs text-slate-500 dark:text-[#8d887c]">Приложение ID: <code class="px-1.5 py-0.5 rounded bg-black/10 dark:bg-white/10">${escapeHtml(appId)}</code></div>
             </div>
 
@@ -9379,7 +9340,7 @@ setInterval(drawer, 1500);
   }
 
   @media (max-width: 767px) {
-    #rightInfoPanel, #settingsModal {
+    #settingsModal {
       display: none !important;
     }
     #leftSidebar {
@@ -10220,12 +10181,13 @@ setInterval(drawer, 1500);
 
   let origOpenUserProfile = window.openUserProfile;
   window.openUserProfile = function (userId) {
-    if (isMobileAndroid()) {
-      if (!userId) return;
-      const myId = getCurUserId();
-      window.openMobileProfileTab(userId === myId ? null : userId);
+    if (!userId) return;
+    if (isMobileAndroid() && userId === getCurUserId()) {
+      try { window.closeInfoPanel && window.closeInfoPanel(); } catch (e) {}
+      window.openMobileProfileTab(null);   // только СВОЙ профиль — вкладка
       return;
     }
+    // чужие профили, каналы и группы — отдельная страница со стрелкой «назад» (без вкладки «Профиль»)
     if (typeof origOpenUserProfile === 'function') return origOpenUserProfile(userId);
   };
 
@@ -10295,7 +10257,8 @@ setInterval(drawer, 1500);
     const listOpen = leftSide && !leftSide.classList.contains('hidden');
     const profOpen = isMobileAndroid() && pPage && !pPage.classList.contains('hidden');
     const settOpen = isMobileAndroid() && sPage && !sPage.classList.contains('hidden');
-    const shouldShow = loggedIn && (listOpen || feedOpen || profOpen || settOpen);
+    const infoOpen = !!document.getElementById('rightInfoPanel') && !document.getElementById('rightInfoPanel').classList.contains('hidden');
+    const shouldShow = loggedIn && !infoOpen && (listOpen || feedOpen || profOpen || settOpen);
 
     document.body.classList.toggle('hg-show-bnav', shouldShow);
 
@@ -10473,7 +10436,7 @@ setInterval(drawer, 1500);
     syncBottomNavState();
 
     const mo = new MutationObserver(() => scheduleUiSync());
-    ['app', 'leftSidebar', 'feedContainer', 'hgProfilePage', 'hgSettingsPage', 'bottomUserName'].forEach(id => {
+    ['app', 'leftSidebar', 'feedContainer', 'hgProfilePage', 'hgSettingsPage', 'rightInfoPanel', 'bottomUserName'].forEach(id => {
       const el = document.getElementById(id);
       if (el) mo.observe(el, { attributes: true, attributeFilter: ['class'], childList: true, characterData: true, subtree: id === 'bottomUserName' });
     });
@@ -10842,7 +10805,7 @@ setInterval(drawer, 1500);
       <div class="grid grid-cols-2 gap-2.5">
         <div class="p-3 rounded-2xl bg-[#242320] border border-white/10">
           <div class="text-[10px] uppercase tracking-wider text-[#949ba4] font-bold">Текущая версия</div>
-          <div id="hgCurVerBadge" class="text-base font-extrabold text-white mt-0.5">v1.0.0</div>
+          <div id="hgCurVerBadge" class="text-base font-extrabold text-white mt-0.5">v1.1.0</div>
         </div>
         <div class="p-3 rounded-2xl bg-[#242320] border border-white/10">
           <div class="text-[10px] uppercase tracking-wider text-[#949ba4] font-bold">Статус проверки</div>
@@ -10860,14 +10823,18 @@ setInterval(drawer, 1500);
         </div>
       </div>
 
-      <div class="flex flex-col sm:flex-row gap-2 pt-1">
-        <button type="button" id="hgBtnCheckUpdateNow" onclick="window.runManualUpdateCheck && window.runManualUpdateCheck()" class="flex-1 py-2.5 px-4 rounded-xl hg-accent-bg hover:opacity-95 text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
-          <svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg>
-          <span>Проверить сейчас</span>
+      <div class="flex flex-col gap-2 pt-1">
+        <button type="button" id="hgBtnInstallUpdate" onclick="window.installHgUpdate && window.installHgUpdate()" class="hidden w-full py-3 px-4 rounded-xl hg-accent-bg text-white text-sm font-bold transition items-center justify-center gap-2">
+          <svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg>
+          <span id="hgBtnInstallLabel">Скачать и установить</span>
         </button>
-        <a id="hgBtnDownloadRelease" href="https://github.com/svyatoslavsemykin5553-sketch/hypergramAPP/releases" target="_blank" rel="noopener" class="py-2.5 px-3.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-slate-200 transition text-center">
-          GitHub Releases ↗
-        </a>
+        <div class="flex gap-2">
+          <button type="button" id="hgBtnCheckUpdateNow" onclick="window.runManualUpdateCheck && window.runManualUpdateCheck()" class="flex-1 py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/15 text-slate-100 text-xs font-bold transition flex items-center justify-center gap-1.5">
+            <svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg>
+            <span>Проверить сейчас</span>
+          </button>
+          <a id="hgBtnDownloadRelease" href="https://github.com/svyatoslavsemykin5553-sketch/hypergramAPP/releases" target="_blank" rel="noopener" class="py-2.5 px-3.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-slate-300 transition text-center">GitHub ↗</a>
+        </div>
       </div>
     </div>
   </div>
@@ -10875,7 +10842,7 @@ setInterval(drawer, 1500);
 
 <script id="hgAndroidFixesAndUpdater">
 (function () {
-  const CURRENT_VERSION = '1.0.0';
+  const CURRENT_VERSION = '1.1.0';
   const REPO_OWNER = 'svyatoslavsemykin5553-sketch';
   const REPO_NAME = 'hypergramAPP';
   const RELEASES_URL = `https://github.com/${REPO_OWNER}/${REPO_NAME}/releases`;
@@ -10946,6 +10913,7 @@ setInterval(drawer, 1500);
     const curEl = document.getElementById('hgCurVerBadge');
     if (curEl) curEl.textContent = 'v' + CURRENT_VERSION;
     m.classList.remove('hidden');
+    if (!updBusy) window.runManualUpdateCheck();
   };
 
   window.closeHgUpdateModal = function () {
@@ -10955,155 +10923,188 @@ setInterval(drawer, 1500);
   window.openReleasesPage = function () {
     window.open(RELEASES_URL, '_blank', 'noopener');
   };
+  let updBusyFlagInit = 0; // (резерв)
 
-  function setUpdUi({ state, text, progress, notes, downloadUrl }) {
+  let lastFound = null;   // { tag, name, apkUrl, apkName, apkSize, pageUrl, notes }
+  let updBusy = false;
+
+  function setUpdUi({ state, text, progress, notes, downloadUrl, install, installLabel, installDisabled }) {
     const stateBadge = document.getElementById('hgUpdStateBadge');
     const txtEl = document.getElementById('hgUpdStatusText');
     const barEl = document.getElementById('hgUpdProgressBar');
     const notesEl = document.getElementById('hgUpdNotesBox');
     const dlLink = document.getElementById('hgBtnDownloadRelease');
+    const instBtn = document.getElementById('hgBtnInstallUpdate');
+    const instLbl = document.getElementById('hgBtnInstallLabel');
 
     if (stateBadge && state) stateBadge.textContent = state;
     if (txtEl && text) txtEl.textContent = text;
     if (barEl && typeof progress === 'number') barEl.style.width = Math.max(0, Math.min(100, progress)) + '%';
-    if (notesEl) {
-      if (notes) {
-        notesEl.textContent = notes;
-        notesEl.classList.remove('hidden');
-      } else {
-        notesEl.classList.add('hidden');
-      }
+    if (notesEl && notes !== undefined) {
+      if (notes) { notesEl.textContent = notes; notesEl.classList.remove('hidden'); }
+      else notesEl.classList.add('hidden');
     }
     if (dlLink && downloadUrl) dlLink.href = downloadUrl;
+    if (instBtn && install !== undefined) {
+      instBtn.classList.toggle('hidden', !install);
+      instBtn.classList.toggle('flex', !!install);
+    }
+    if (instBtn && instLbl && installLabel) instLbl.textContent = installLabel;
+    if (instBtn && installDisabled !== undefined) instBtn.disabled = !!installDisabled;
+  }
+
+  async function ghJson(url) {
+    const r = await fetch(url + (url.includes('?') ? '&' : '?') + '_=' + Date.now(), {
+      cache: 'no-store',
+      headers: { 'Accept': 'application/vnd.github+json' }
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
   }
 
   async function fetchAllReleases() {
-    const cacheBust = `?_=${Date.now()}`;
-    const latestResp = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases/latest${cacheBust}`, {
-      cache: 'no-store',
-      headers: { 'Accept': 'application/vnd.github+json' }
-    });
-    if (latestResp.ok) {
-      const latestJson = await latestResp.json();
-      if (latestJson && latestJson.tag_name) return [latestJson];
-    }
-
-    const listResp = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases?per_page=20${cacheBust}`, {
-      cache: 'no-store',
-      headers: { 'Accept': 'application/vnd.github+json' }
-    });
-    if (listResp.ok) {
-      const arr = await listResp.json();
-      if (Array.isArray(arr) && arr.length) return arr;
-    }
-
-    const tagsResp = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/tags?per_page=20${cacheBust}`, {
-      cache: 'no-store',
-      headers: { 'Accept': 'application/vnd.github+json' }
-    });
-    if (tagsResp.ok) {
-      const tags = await tagsResp.json();
-      if (Array.isArray(tags) && tags.length) {
-        return tags.map(t => ({
-          tag_name: t.name,
-          name: t.name,
-          html_url: `https://github.com/${REPO_OWNER}/${REPO_NAME}/releases/tag/${encodeURIComponent(t.name)}`,
-          assets: []
-        }));
-      }
-    }
-
+    try {
+      const latest = await ghJson(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases/latest`);
+      if (latest && latest.tag_name) return [latest];
+    } catch (e) {}
+    try {
+      const arr = await ghJson(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases?per_page=20`);
+      if (Array.isArray(arr) && arr.length) return arr.filter(r => !r.draft);
+    } catch (e) {}
     return [];
   }
 
+  function describeRelease(rel) {
+    const tag = String(rel.tag_name || '').trim().replace(/^v/i, '');
+    const apk = Array.isArray(rel.assets) ? rel.assets.find(a => /\.apk$/i.test(a.name || '')) : null;
+    return {
+      tag,
+      name: rel.name || ('v' + tag),
+      apkUrl: apk ? apk.browser_download_url : '',
+      apkName: apk ? apk.name : '',
+      apkSize: apk ? apk.size : 0,
+      pageUrl: rel.html_url || RELEASES_URL,
+      notes: rel.body || ''
+    };
+  }
+
+  async function findUpdate() {
+    const releases = await fetchAllReleases();
+    if (!releases.length) return { none: true };
+    const sorted = [...releases].sort((a, b) => compareVer(b.tag_name, a.tag_name));
+    const info = describeRelease(sorted[0]);
+    info.isNewer = compareVer(info.tag, CURRENT_VERSION) > 0;
+    return info;
+  }
+
+  function fmtMb(n) { return (n / 1048576).toFixed(1).replace('.0', '') + ' МБ'; }
+
   window.runManualUpdateCheck = async function () {
+    if (updBusy) return;
     const btn = document.getElementById('hgBtnCheckUpdateNow');
     if (btn) btn.disabled = true;
-    setUpdUi({
-      state: 'Проверка...',
-      text: `Запрашиваем релизы из ${REPO_OWNER}/${REPO_NAME}...`,
-      progress: 30,
-      notes: ''
-    });
-
+    setUpdUi({ state: 'Проверка…', text: `Запрашиваем релизы из ${REPO_OWNER}/${REPO_NAME}…`, progress: 30, notes: '', install: false });
     try {
-      const releases = await fetchAllReleases();
-      setUpdUi({ progress: 75 });
-
-      if (releases.length > 0) {
-        // Pick highest semver release (or first if equal)
-        const sorted = [...releases].sort((a, b) => compareVer(b.tag_name, a.tag_name));
-        const topRelease = sorted[0];
-        const remoteTag = String(topRelease.tag_name || '').trim().replace(/^v/i, '');
-        const apkAsset = Array.isArray(topRelease.assets)
-          ? topRelease.assets.find(a => /\.(apk|aab|zip|exe)$/i.test(a.name || ''))
-          : null;
-        const targetUrl = (apkAsset && apkAsset.browser_download_url) || topRelease.html_url || RELEASES_URL;
-
-        const cmp = compareVer(remoteTag, CURRENT_VERSION);
-        if (cmp > 0) {
-          setUpdUi({
-            state: `Доступна v${remoteTag}`,
-            text: `Найдено обновление: ${topRelease.name || ('v' + remoteTag)} (установлена v${CURRENT_VERSION}). Нажмите «GitHub Releases ↗» для скачивания.`,
-            progress: 100,
-            notes: topRelease.body || '',
-            downloadUrl: targetUrl
-          });
-        } else if (cmp === 0) {
-          setUpdUi({
-            state: `Актуальна v${remoteTag}`,
-            text: `У вас установлена актуальная версия v${CURRENT_VERSION} (совпадает с последним релизом v${remoteTag}).`,
-            progress: 100,
-            notes: topRelease.body || '',
-            downloadUrl: targetUrl
-          });
-        } else {
-          setUpdUi({
-            state: `Релиз v${remoteTag}`,
-            text: `Последний релиз в репозитории: v${remoteTag} (локальная сборка: v${CURRENT_VERSION}).`,
-            progress: 100,
-            notes: topRelease.body || '',
-            downloadUrl: targetUrl
-          });
-        }
+      const f = await findUpdate();
+      if (f.none) {
+        lastFound = null;
+        setUpdUi({ state: 'Актуально', text: `Установлена версия v${CURRENT_VERSION}. Релизов в ${REPO_NAME} пока нет.`, progress: 100 });
         return;
       }
-
-      // Fallback check for version.json in main branch
-      const verResp = await fetch(`https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/main/version.json?_=${Date.now()}`, {
-        cache: 'no-store'
-      });
-      if (verResp.ok) {
-        const verJson = await verResp.json();
-        const remoteVer = String(verJson.version || '').trim().replace(/^v/i, '');
-        const cmp = compareVer(remoteVer, CURRENT_VERSION);
-        if (cmp > 0) {
-          setUpdUi({
-            state: `Доступна v${remoteVer}`,
-            text: `Найдена новая версия v${remoteVer} (установлена v${CURRENT_VERSION}).`,
-            progress: 100,
-            notes: verJson.notes || '',
-            downloadUrl: verJson.url || RELEASES_URL
-          });
-          return;
-        }
+      lastFound = f;
+      if (f.isNewer) {
+        const canInstall = !!f.apkUrl;
+        setUpdUi({
+          state: `Доступна v${f.tag}`,
+          text: canInstall
+            ? `Найдено обновление ${f.name} (у вас v${CURRENT_VERSION}). Файл: ${f.apkName}${f.apkSize ? ' • ' + fmtMb(f.apkSize) : ''}.`
+            : `Найдено обновление ${f.name} (у вас v${CURRENT_VERSION}), но в релизе нет .apk-файла. Прикрепите APK к релизу на GitHub.`,
+          progress: 100, notes: f.notes, downloadUrl: f.pageUrl,
+          install: canInstall, installLabel: 'Скачать и установить', installDisabled: false
+        });
+      } else {
+        setUpdUi({
+          state: `Актуальна v${CURRENT_VERSION}`,
+          text: `У вас последняя версия (v${CURRENT_VERSION}). Последний релиз в репозитории: v${f.tag}.`,
+          progress: 100, notes: f.notes, downloadUrl: f.pageUrl, install: false
+        });
       }
-
-      setUpdUi({
-        state: 'Актуально',
-        text: `Установлена версия v${CURRENT_VERSION}. Публичных релизов в ${REPO_NAME} пока не найдено.`,
-        progress: 100
-      });
     } catch (err) {
-      setUpdUi({
-        state: 'Ошибка сети',
-        text: 'Не удалось получить список релизов с GitHub. Проверьте интернет или откройте GitHub Releases ↗.',
-        progress: 0
-      });
+      setUpdUi({ state: 'Ошибка сети', text: 'Не удалось получить список релизов с GitHub. Проверьте интернет и попробуйте ещё раз.', progress: 0, install: false });
     } finally {
       if (btn) btn.disabled = false;
     }
   };
+
+  function nativePlugins() {
+    const C = window.Capacitor;
+    return (C && C.isNativePlatform && C.isNativePlatform() && C.Plugins) ? C.Plugins : null;
+  }
+
+  // Скачивание APK прямо в приложении и запуск системного установщика
+  window.installHgUpdate = async function () {
+    const f = lastFound;
+    if (!f || !f.apkUrl || updBusy) return;
+    const P = nativePlugins();
+    if (!P || !P.Filesystem || !P.FileOpener) {
+      setUpdUi({
+        state: 'Загрузка',
+        text: P ? 'В этой сборке нет плагинов Filesystem/FileOpener — открываю системную загрузку APK.' : 'Установка из приложения работает только в Android-сборке. Открываю загрузку APK.',
+        progress: 100
+      });
+      window.open(f.apkUrl, '_system');
+      return;
+    }
+    updBusy = true;
+    setUpdUi({ state: 'Скачивание…', text: `Загружаем ${f.apkName}…`, progress: 2, installDisabled: true, installLabel: 'Скачивание…' });
+    let listener = null;
+    const fileName = `hypergram-update-${f.tag}.apk`;
+    try {
+      try { await P.Filesystem.deleteFile({ path: fileName, directory: 'DATA' }); } catch (e) {}
+      try {
+        listener = await P.Filesystem.addListener('progress', (ev) => {
+          if (ev && ev.contentLength > 0) {
+            const pct = Math.round((ev.bytes / ev.contentLength) * 100);
+            setUpdUi({ progress: pct, text: `Загрузка… ${fmtMb(ev.bytes)} из ${fmtMb(ev.contentLength)}` });
+          }
+        });
+      } catch (e) {}
+      const dl = await P.Filesystem.downloadFile({ url: f.apkUrl, path: fileName, directory: 'DATA', progress: true, recursive: true });
+      let filePath = dl && dl.path;
+      try {
+        const u = await P.Filesystem.getUri({ path: fileName, directory: 'DATA' });
+        if (u && u.uri) filePath = u.uri;
+      } catch (e) {}
+      if (!filePath) throw new Error('Файл не сохранён');
+      setUpdUi({ state: 'Установка', text: 'Подтвердите установку в системном окне Android. Если Android спросит разрешение на установку из этого источника — разрешите и вернитесь в приложение.', progress: 100, installLabel: 'Установить ещё раз', installDisabled: false });
+      await P.FileOpener.open({ filePath, contentType: 'application/vnd.android.package-archive', openWithDefault: true });
+    } catch (err) {
+      const msg = (err && (err.message || err.errorMessage)) || String(err);
+      setUpdUi({
+        state: 'Ошибка',
+        text: 'Не удалось скачать или запустить установку: ' + msg + '. Можно открыть APK через браузер кнопкой «GitHub ↗».',
+        progress: 0, installLabel: 'Повторить', installDisabled: false
+      });
+    } finally {
+      try { listener && listener.remove && listener.remove(); } catch (e) {}
+      updBusy = false;
+    }
+  };
+
+  // Тихая проверка при запуске: если есть новая версия — один раз напоминаем
+  async function silentUpdateCheck() {
+    try {
+      const f = await findUpdate();
+      if (f.none || !f.isNewer) return;
+      lastFound = f;
+      let told = '';
+      try { told = localStorage.getItem('hg_upd_told') || ''; } catch (e) {}
+      if (told === f.tag) return;
+      try { localStorage.setItem('hg_upd_told', f.tag); } catch (e) {}
+      if (window.showToast) window.showToast(`Доступно обновление v${f.tag} — Настройки → Обновления`, 'info');
+    } catch (e) {}
+  }
+  setTimeout(silentUpdateCheck, 8000);
 
   setInterval(() => {
     syncThemeModeAttrsAndPinnedAccent();
@@ -11439,5 +11440,68 @@ setInterval(drawer, 1500);
   setInterval(syncNavAttrAndRefresh, 400);
 })();
 </script>
+
+<style id="hgInfoPageAndSimpleNavV7">
+  /* ===== Страница профиля пользователя / канала / группы (мобильная) ===== */
+  .hg-info-back { display: none; align-items: center; justify-content: center; color: inherit; }
+  @media (max-width: 767px) {
+    #rightInfoPanel.hidden { display: none !important; }
+    #rightInfoPanel:not(.hidden) {
+      display: flex !important;
+      flex-direction: column !important;
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100% !important;
+      max-width: none !important;
+      height: 100% !important;
+      z-index: 95 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      background: var(--md-s0, #121110) !important;
+      color: var(--md-os, #e6e0e9);
+    }
+    #rightInfoHeader {
+      height: auto !important;
+      min-height: 56px;
+      padding: max(8px, env(safe-area-inset-top)) 12px 8px 6px !important;
+      justify-content: flex-start !important;
+      gap: 6px;
+      background: var(--md-s1, #1a1917) !important;
+      border-bottom: 1px solid var(--border-subtle, #2e2b28) !important;
+    }
+    #rightInfoHeader #rightInfoTitle { font-size: 17px; font-weight: 700; }
+    .hg-info-back { display: flex !important; width: 44px; height: 44px; }
+    .hg-info-close { display: none !important; }
+    #rightInfoContent { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-bottom: calc(28px + env(safe-area-inset-bottom)) !important; }
+    #rightInfoHeader { display: flex; align-items: center; flex-shrink: 0; }
+    #rightInfoPanel [class*="bg-[#1e1f22]"], #rightInfoPanel [style*="background-color:#1e1f22"] { background-color: var(--md-s2, #211f26) !important; }
+    #rightInfoPanel [class*="bg-[#2b2d31]"] { background-color: var(--md-s3, #2b2930) !important; }
+    #rightInfoPanel [class*="border-[#1e1f22]"] { border-color: var(--md-s0, #121110) !important; }
+    #rightInfoPanel button[title="Позвонить"] { display: none !important; }
+  }
+
+  /* ===== Нижняя навигация: простые спокойные цвета ===== */
+  @media (max-width: 767px) {
+    body #hgBottomNav {
+      background: var(--md-s1, #1a1917) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: 1px solid color-mix(in srgb, var(--md-os, #e6e0e9) 9%, transparent) !important;
+      box-shadow: none !important;
+    }
+    body #hgBottomNav .hg-bnav-btn {
+      background: transparent !important;
+      color: var(--md-osv, #9a9aa2) !important;
+    }
+    body #hgBottomNav .hg-bnav-btn .hg-bnav-label { opacity: 1 !important; font-weight: 600 !important; }
+    body #hgBottomNav .hg-bnav-btn.active {
+      background: color-mix(in srgb, var(--hg-accent, #e2461f) 16%, transparent) !important;
+      color: var(--hg-accent, #e2461f) !important;
+      box-shadow: none !important;
+    }
+    body #hgBottomNav .hg-bnav-btn.active svg { animation: none !important; }
+  }
+</style>
 </body>
 </html>
