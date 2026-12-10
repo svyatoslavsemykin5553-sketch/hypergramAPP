@@ -11503,5 +11503,108 @@ setInterval(drawer, 1500);
     body #hgBottomNav .hg-bnav-btn.active svg { animation: none !important; }
   }
 </style>
+
+<style id="hgThemeUnifyV8">
+  /* ===== Единая палитра: всё берётся из выбранной темы (--md-*), без «чужих» серых/чёрных ===== */
+  html.dark.dark.dark,
+  html.dark.dark.dark[data-hg-dark-mode],
+  html.dark.dark.dark[data-hg-dark-mode="ash"],
+  html.dark.dark.dark[data-hg-dark-mode="onyx"] {
+    --hg-bg-main: var(--md-s0, #121110);
+    --hg-bg-card: var(--md-s1, #1a1917);
+    --hg-bg-elev: var(--md-s2, #211f26);
+    --hg-border-sub: color-mix(in srgb, var(--md-os, #e6e0e9) 12%, transparent);
+  }
+  :root { --border-subtle: color-mix(in srgb, var(--md-os, #e6e0e9) 12%, transparent); }
+  html.dark.dark body, html.dark.dark #app, html.dark.dark #leftSidebar, html.dark.dark #chatArea,
+  html.dark.dark #hgProfilePage:not(.hidden), html.dark.dark #hgSettingsPage:not(.hidden) {
+    background-color: var(--md-s0, #121110) !important;
+    color: var(--md-os, #e6e0e9) !important;
+  }
+  html.dark.dark #leftSidebar, html.dark.dark #hgProfilePageHeader, html.dark.dark #hgSettingsPageHeader,
+  html.dark.dark #hgSettingsPagerBar, html.dark.dark #feedHeader, html.dark.dark #activeChatContainer > header,
+  html.dark.dark #activeChatContainer > div:last-child, html.dark.dark #hgAccSheet, html.dark.dark #rightInfoHeader {
+    background-color: var(--md-s1, #1a1917) !important;
+    border-color: color-mix(in srgb, var(--md-os, #e6e0e9) 10%, transparent) !important;
+  }
+  html.dark.dark #rightInfoPanel:not(.hidden) { background-color: var(--md-s0, #121110) !important; }
+  html.dark.dark .chat-wallpaper-dark { background-color: var(--md-s0, #121110) !important; }
+  html.dark.dark #feedContainer .p-4.rounded-2xl, html.dark.dark #feedPostsList > article,
+  html.dark.dark #hgProfilePageBody .rounded-2xl, html.dark.dark #hgSettingsPageBody .p-4.rounded-2xl,
+  html.dark.dark #composerInputPill, html.dark.dark #searchInput {
+    background-color: var(--md-s2, #211f26) !important;
+    border-color: color-mix(in srgb, var(--md-os, #e6e0e9) 10%, transparent) !important;
+  }
+  html.dark.dark #hgUpdateModal > div, html.dark.dark #hgAccSheet { background-color: var(--md-s1, #1a1917) !important; border-color: color-mix(in srgb, var(--md-os, #e6e0e9) 10%, transparent) !important; }
+  html.dark.dark #hgUpdateModal .bg-\[\#262421\], html.dark.dark #hgUpdateModal [class*="bg-[#2"] { background-color: var(--md-s2, #211f26) !important; }
+  /* Цветные блоки, которые были заданы вручную */
+  html.dark #rightInfoPanel [class*="bg-[#1e1f22]"], html.dark #rightInfoPanel [style*="background-color:#1e1f22"] { background-color: var(--md-s2, #211f26) !important; }
+  html.dark [class~="bg-[#111214]"]{background-color:var(--md-s0)!important}
+  html.dark [class~="bg-[#111214]/95"]{background-color:color-mix(in srgb, var(--md-s0) 95%, transparent)!important}
+  html.dark [class~="bg-[#121110]"]{background-color:var(--md-s0)!important}
+  html.dark [class~="bg-[#141312]"]{background-color:var(--md-s0)!important}
+  html.dark [class~="bg-[#141517]"]{background-color:var(--md-s0)!important}
+  html.dark [class~="bg-[#151412]"]{background-color:var(--md-s0)!important}
+  html.dark [class~="bg-[#161513]"]{background-color:var(--md-s0)!important}
+  html.dark [class~="bg-[#18191c]"]{background-color:var(--md-s0)!important}
+  html.dark [class~="bg-[#1a1917]"]{background-color:var(--md-s1)!important}
+  html.dark [class~="bg-[#1e1f22]"]{background-color:var(--md-s2)!important}
+  html.dark [class~="bg-[#232428]"]{background-color:var(--md-s2)!important}
+  html.dark [class~="bg-[#242320]"]{background-color:var(--md-s2)!important}
+  html.dark [class~="bg-[#262421]"]{background-color:var(--md-s2)!important}
+  html.dark [class~="bg-[#2b2d31]"]{background-color:var(--md-s3)!important}
+  html.dark [class~="bg-[#2e2e36]"]{background-color:var(--md-s3)!important}
+  html.dark [class~="bg-[#313338]"]{background-color:var(--md-s1)!important}
+  html.dark [class~="bg-[#383a40]"]{background-color:var(--md-s4)!important}
+  html.dark [class~="border-[#1e1f22]"]{border-color:var(--md-s0)!important}
+  html.dark [class~="border-[#2b2d31]"]{border-color:var(--md-s0)!important}
+  html.dark [class~="border-[#2e2b28]"]{border-color:color-mix(in srgb, var(--md-os) 10%, transparent)!important}
+  html.dark [class~="border-[#36322e]"]{border-color:color-mix(in srgb, var(--md-os) 13%, transparent)!important}
+  html.dark [class~="divide-[#2e2b28]"] > * + *{border-color:color-mix(in srgb, var(--md-os) 10%, transparent)!important}
+  html.dark [class~="text-[#8d887c]"]{color:var(--md-ol)!important}
+  html.dark [class~="text-[#949ba4]"]{color:var(--md-ol)!important}
+  html.dark [class~="text-[#b5bac1]"]{color:var(--md-osv)!important}
+  html.dark [class~="text-[#dbdee1]"]{color:var(--md-os)!important}
+  html.dark [class~="dark:bg-[#111214]"]{background-color:var(--md-s0)!important}
+  html.dark [class~="dark:bg-[#121110]"]{background-color:var(--md-s0)!important}
+  html.dark [class~="dark:bg-[#141517]"]{background-color:var(--md-s0)!important}
+  html.dark [class~="dark:bg-[#161513]"]{background-color:var(--md-s0)!important}
+  html.dark [class~="dark:bg-[#18191c]"]{background-color:var(--md-s0)!important}
+  html.dark [class~="dark:bg-[#1a1917]"]{background-color:var(--md-s1)!important}
+  html.dark [class~="dark:bg-[#1a1917]/80"]{background-color:color-mix(in srgb, var(--md-s1) 80%, transparent)!important}
+  html.dark [class~="dark:bg-[#1a1917]/95"]{background-color:color-mix(in srgb, var(--md-s1) 95%, transparent)!important}
+  html.dark [class~="dark:bg-[#1e1f22]"]{background-color:var(--md-s2)!important}
+  html.dark [class~="dark:bg-[#232428]"]{background-color:var(--md-s2)!important}
+  html.dark [class~="dark:bg-[#262421]"]{background-color:var(--md-s2)!important}
+  html.dark [class~="dark:bg-[#2a2724]"]{background-color:var(--md-s3)!important}
+  html.dark [class~="dark:bg-[#2b2d31]"]{background-color:var(--md-s3)!important}
+  html.dark [class~="dark:bg-[#313338]"]{background-color:var(--md-s1)!important}
+  html.dark [class~="dark:bg-[#383a40]"]{background-color:var(--md-s4)!important}
+  html.dark [class~="dark:border-[#1e1f22]"]{border-color:var(--md-s0)!important}
+  html.dark [class~="dark:border-[#2b2d31]"]{border-color:var(--md-s0)!important}
+  html.dark [class~="dark:border-[#2e2b28]"]{border-color:color-mix(in srgb, var(--md-os) 10%, transparent)!important}
+  html.dark [class~="dark:border-[#36322e]"]{border-color:color-mix(in srgb, var(--md-os) 13%, transparent)!important}
+  html.dark [class~="dark:border-[#403b36]"]{border-color:color-mix(in srgb, var(--md-os) 13%, transparent)!important}
+  html.dark [class~="dark:text-[#8d887c]"]{color:var(--md-ol)!important}
+  html.dark [class~="dark:text-[#949ba4]"]{color:var(--md-ol)!important}
+  html.dark [class~="dark:text-[#b5bac1]"]{color:var(--md-osv)!important}
+  html.dark [class~="dark:text-[#dbdee1]"]{color:var(--md-os)!important}
+  html.dark [class~="dark:hover:bg-[#1e1f22]"]:hover{background-color:var(--md-s3)!important}
+  html.dark [class~="dark:hover:bg-[#2a2724]"]:hover{background-color:var(--md-s4)!important}
+  html.dark [class~="dark:hover:bg-[#2b2d31]"]:hover{background-color:var(--md-s4)!important}
+  html.dark [class~="dark:hover:bg-[#322f2b]"]:hover{background-color:var(--md-s4)!important}
+  html.dark [class~="dark:hover:bg-[#35373c]"]:hover{background-color:var(--md-s4)!important}
+  html.dark [class~="dark:hover:bg-[#383a40]"]:hover{background-color:var(--md-s4)!important}
+  html.dark [class~="dark:hover:bg-[#3f4147]"]:hover{background-color:var(--md-s4)!important}
+  html.dark [class~="hover:bg-[#313338]"]:hover{background-color:var(--md-s2)!important}
+  html.dark [class~="hover:bg-[#322f2b]"]:hover{background-color:var(--md-s4)!important}
+  html.dark [class~="hover:bg-[#383a40]"]:hover{background-color:var(--md-s4)!important}
+  html.dark [class~="hover:bg-[#43464d]"]:hover{background-color:var(--md-s4)!important}
+  html.dark [style*="background-color: #151412"]:not([style*="!important"]){background-color:var(--md-s0)!important}
+  html.dark [style*="background-color:#1e1f22"]:not([style*="!important"]){background-color:var(--md-s2)!important}
+  html.dark [style*="background: #1e1f22"]:not([style*="!important"]){background-color:var(--md-s2)!important}
+  html.dark [style*="background:#1e1f22"]:not([style*="!important"]){background-color:var(--md-s2)!important}
+  html.dark [style*="background:#2b2d31"]:not([style*="!important"]){background-color:var(--md-s3)!important}
+</style>
 </body>
 </html>
