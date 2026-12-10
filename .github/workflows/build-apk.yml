@@ -35,13 +35,13 @@ jobs:
             exit 1
           fi
 
-      - name: Иконки и разрешения (микрофон для звонков)
+      - name: Иконки и разрешения (микрофон и камера)
         run: |
           RES=android/app/src/main/res
           rm -f $RES/mipmap-*/ic_launcher*
           cp -r icons/* $RES/
           printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#121110</color>\n</resources>\n' > $RES/values/ic_launcher_background.xml
-          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
 
       - name: Синхронизация сайта с приложением
         run: npx cap sync android
