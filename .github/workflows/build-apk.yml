@@ -63,7 +63,8 @@ jobs:
             mkdir -p ~/.android
             echo "$KEYSTORE" | base64 -d > ~/.android/debug.keystore
           else
-            echo "::warning::Нет секрета DEBUG_KEYSTORE_BASE64 - APK не установится поверх старого"
+            echo "::error::Нет секрета DEBUG_KEYSTORE_BASE64 - без него обновление не установится"
+            exit 1
           fi
 
       - name: Синхронизация сайта с приложением
