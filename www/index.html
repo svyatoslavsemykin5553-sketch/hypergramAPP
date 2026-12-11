@@ -2323,6 +2323,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       if (!raw) { showToast('Введите код или @тег', 'error'); return; }
       const upper = raw.toUpperCase();
       const handle = normalizeHandle(raw);
+      try { await apiRequest({ action: 'join_by_code', code: upper }); await syncFromApi(true); } catch (e) {}
       const found = Object.values(chatsMap).find(c =>
         (c.type === 'group' || c.type === 'channel') &&
         ((c.inviteCode && c.inviteCode.toUpperCase() === upper) || (handle && c.handle && c.handle.toLowerCase() === handle))
@@ -2895,15 +2896,12 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     function getAuthToken() {
       return store.get(AUTH_TOKEN_KEY) || '';
     }
-    async function ensureSessionToken(uid) {
-      if (!uid || !useCloud) return;
-      try {
-        const res = await hgHttp('POST', API_URL, JSON.stringify({ action: 'session_token', userId: uid }));
-        const j = JSON.parse(res.text || '{}');
-        if (j && j.ok && j.token) {
-          store.set(AUTH_TOKEN_KEY, j.token);
-        }
-      } catch (e) {}
+    async function ensureSessionToken(uid) { 
+      const t = getAuthToken();
+      if (!t || !uid) return;
+      const m = JSON.parse(localStorage.getItem('hg_tokens') || '{}');
+      m[uid] = t;
+      localStorage.setItem('hg_tokens', JSON.stringify(m));
     }
 
     // Единый HTTP-слой: на Android используем нативный CapacitorHttp (без CORS), иначе fetch
@@ -3050,7 +3048,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       if (apiPending > 0 && !isInitial) return;
       apiSyncBusy = true;
       try {
-        const res = await hgHttp('GET', `${API_URL}?action=sync&uid=${encodeURIComponent(currentUserId || '')}&token=${encodeURIComponent(getAuthToken())}&_=${Date.now()}`);
+        const res = await hgHttp('GET', `${API_URL}?action=sync&uid=${encodeURIComponent(currentUserId || '')}&_=${Date.now()}`);
         if (!res || res.status >= 400) throw new Error('HTTP ' + (res ? res.status : 0));
         if (!isInitial && res.text === apiLastRaw) return; // ничего не изменилось — не перерисовываем (нет мерцания)
         const json = JSON.parse(res.text);
@@ -3253,7 +3251,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     }
 
     function escapeHtml(str) {
-      return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
     }
 
     function avatarContent(avatarUrl, initials) {
@@ -3647,7 +3645,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         const badgeEl = document.getElementById('authFlowModeBadge');
         if (targetEmailEl) targetEmailEl.textContent = hgOtpState.email;
         if (badgeEl) {
-          badgeEl.textContent = hgOtpState.existingUser ? 'Вход в существующий аккаунт' : 'Регистрация нового аккаунта';
+          badgeEl.textContent = 'Подтверждение почты';
         }
         const codeInp = document.getElementById('authCodeInput');
         if (codeInp) { codeInp.value = ''; setTimeout(() => codeInp.focus(), 60); }
@@ -3708,29 +3706,11 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       if (btn) { btn.disabled = true; btn.textContent = 'Отправка кода...'; }
 
       try {
-        if (!Object.keys(usersMap).length) {
-          try { await syncFromApi(true); } catch (e) {}
-        }
-        const lookupRes = await hgHttp('POST', API_URL, JSON.stringify({ action: 'find_by_email', email }));
-        const lookup = JSON.parse(lookupRes.text || '{}');
-        if (!lookup.ok) throw new Error('Не удалось проверить аккаунт');
-        const existingUser = lookup.user;
-        const rnd = new Uint32Array(1);
-        (window.crypto || window.msCrypto).getRandomValues(rnd);
-        const generatedCode = String(100000 + (rnd[0] % 900000));
-        const mode = existingUser ? 'login' : 'register';
-
-        const res = await hgHttp('POST', OTP_ENDPOINT, JSON.stringify({ email, code: generatedCode, mode }));
-        let data = {};
-        try { data = JSON.parse(res.text); } catch (e) {}
-        if (!res || res.status >= 400 || !data.ok) {
-          throw new Error(data.error || ('Не удалось отправить письмо (HTTP ' + (res ? res.status : 0) + ')'));
-        }
+        await apiRequest({ action: 'auth_request_code', email });
 
         hgOtpState.email = email;
-        hgOtpState.code = generatedCode;
+        hgOtpState.code = 'sent';
         hgOtpState.expiresAt = Date.now() + 10 * 60 * 1000;
-        hgOtpState.existingUser = existingUser;
 
         hgSetAuthStep('code');
         hgStartResendCountdown(60);
@@ -3754,23 +3734,17 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         hgShowAuthError('Срок действия кода истёк. Запросите новый код.');
         return;
       }
-      if (codeVal !== hgOtpState.code) {
-        hgShowAuthError('Неверный код подтверждения.');
-        return;
-      }
-
-      const existingUser = hgOtpState.existingUser || hgFindUserByEmail(hgOtpState.email);
-      if (existingUser && existingUser.id) {
-        const resolvedUid = existingUser.id;
-        if ((resolvedUid === 'hypermes' || resolvedUid === 'danya') && existingUser.role !== 'admin') {
-          await dbUpdate('hg_users', resolvedUid, {
-            role: 'admin',
-            badges: { ...(existingUser.badges || {}), verified: true, premium: true, scam: false },
-            customTitle: existingUser.customTitle || AUTO_ADMIN_TITLES[resolvedUid] || 'Администратор'
-          }).catch(() => {});
+      try {
+        const r = await apiRequest({ action: 'auth_verify', email: hgOtpState.email, code: codeVal });
+        store.set(AUTH_TOKEN_KEY, r.token);
+        if (r.userId) {
+          await syncFromApi(true);
+          hgOtpState.code = '';
+          hgRevealMainAppWithAnimation(r.userId, false);
+          return;
         }
-        hgOtpState.code = '';
-        hgRevealMainAppWithAnimation(resolvedUid, false);
+      } catch (err) {
+        hgShowAuthError(err.message || 'Ошибка входа.');
         return;
       }
 
@@ -4971,6 +4945,17 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     });
 
     window.logout = function() {
+      const hgTok = getAuthToken();
+      const hgMap = JSON.parse(localStorage.getItem('hg_tokens') || '{}');
+      if (localStorage.getItem('dc_pending_add') === '1') {
+        // добавляем ещё один аккаунт: сессию текущего сохраняем
+        if (hgTok && currentUserId) hgMap[currentUserId] = hgTok;
+      } else {
+        if (hgTok) apiRequest({ action: 'logout', token: hgTok }).catch(() => {});
+        delete hgMap[currentUserId];
+      }
+      localStorage.setItem('hg_tokens', JSON.stringify(hgMap));
+      store.set(AUTH_TOKEN_KEY, '');
       const uid = currentUserId;
       const safe = (fn) => { try { fn(); } catch (e) { console.warn('logout step failed:', e); } };
       // 1) Мгновенно переключаем интерфейс — без ожидания остальной очистки
@@ -10390,6 +10375,9 @@ setInterval(drawer, 1500);
   }
 
   function switchAccountTo(targetId) {
+      const hgNext = JSON.parse(localStorage.getItem('hg_tokens') || '{}')[targetId];
+      if (!hgNext) { showToast('Войдите в этот аккаунт один раз по почте через кнопку «+»', 'error'); return; }
+      store.set(AUTH_TOKEN_KEY, hgNext);
     if (!targetId) return;
     window.closeHgAccSheet();
     if (targetId === getCurUserId()) return;
