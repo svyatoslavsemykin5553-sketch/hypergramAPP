@@ -413,7 +413,7 @@ div:has(>.hg-actions){flex-wrap:wrap;gap:8px}
   <div id="pinLockScreen" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 chat-wallpaper-dark wp-lines">
     <div class="w-full max-w-xs bg-white dark:bg-[#1a1917] border border-slate-300 dark:border-[#36322e] p-6 space-y-5 text-center msg-animate">
       <div>
-        <div class="font-display text-3xl font-extrabold leading-none">hyperchat<span class="hg-accent-text">.</span></div>
+        <div class="font-display text-3xl font-extrabold leading-none">hypermes<span class="hg-accent-text">.</span></div>
         <p class="text-[11px] uppercase tracking-[0.14em] text-slate-500 dark:text-[#8d887c] mt-1.5">Введите PIN-код</p>
       </div>
 
@@ -459,7 +459,7 @@ div:has(>.hg-actions){flex-wrap:wrap;gap:8px}
     <div id="authCard" class="w-full max-w-md bg-white dark:bg-[#1a1917] border border-slate-300 dark:border-[#36322e] rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl hg-auth-card-anim my-auto">
       <div class="flex items-start justify-between gap-3">
         <div class="space-y-1">
-          <div class="font-display text-4xl font-extrabold leading-none">hyperchat<span class="hg-accent-text">.</span></div>
+          <div class="font-display text-4xl font-extrabold leading-none">hypermes<span class="hg-accent-text">.</span></div>
           <p id="authSubtitleStep" class="text-[11px] uppercase tracking-[0.14em] text-slate-500 dark:text-[#8d887c]">вход и регистрация по почте</p>
         </div>
         <button type="button" id="authBackStepBtn" onclick="hgAuthBackStep()" class="hidden px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] text-xs font-semibold text-slate-600 dark:text-slate-300 transition">
@@ -581,7 +581,7 @@ div:has(>.hg-actions){flex-wrap:wrap;gap:8px}
 
   <!-- ОСНОВНОЙ ИНТЕРФЕЙС МЕССЕНДЖЕРА -->
   <div id="sessionLoader" class="hidden fixed inset-0 z-[55] flex items-center justify-center bg-[#121110]">
-    <div class="font-display text-4xl font-extrabold text-white">hyperchat<span class="hg-accent-text">.</span></div>
+    <div class="font-display text-4xl font-extrabold text-white">hypermes<span class="hg-accent-text">.</span></div>
   </div>
   <script>
     try {
@@ -607,7 +607,7 @@ div:has(>.hg-actions){flex-wrap:wrap;gap:8px}
 
         <div class="flex-1 min-w-0 flex flex-col items-center justify-center text-center">
           <button type="button" id="hgTopTitleAccBtn" onclick="event.stopPropagation(); window.openHgAccSheet && window.openHgAccSheet()" class="relative z-30 inline-flex items-center gap-1 px-2.5 py-1 rounded-xl hover:bg-white/5 active:scale-95 transition cursor-pointer" style="pointer-events:auto;touch-action:manipulation;">
-            <span class="font-display font-extrabold text-xl leading-none">hyperchat<span class="hg-accent-text">.</span></span>
+            <span class="font-display font-extrabold text-xl leading-none">hypermes<span class="hg-accent-text">.</span></span>
             <svg class="w-4 h-4 text-[#949ba4] mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg>
           </button>
           <div id="sidebarUserSubtitle" hidden style="display:none!important" class="text-[11px] text-slate-500 dark:text-[#8d887c] truncate max-w-full mt-0.5"></div>
@@ -661,7 +661,7 @@ div:has(>.hg-actions){flex-wrap:wrap;gap:8px}
     <!-- ЦЕНТРАЛЬНАЯ ОБЛАСТЬ ЧАТА -->
     <main id="chatArea" class="hidden md:flex flex-1 flex-col h-full relative min-w-0">
       <div id="emptyChatState" class="flex-1 flex flex-col items-center justify-center p-6 text-center chat-wallpaper-dark wp-lines">
-        <div class="font-display text-5xl font-extrabold mb-4">hyperchat<span class="hg-accent-text">.</span></div>
+        <div class="font-display text-5xl font-extrabold mb-4">hypermes<span class="hg-accent-text">.</span></div>
         <h2 class="text-lg font-bold">Выберите чат или откройте ленту</h2>
         <p class="text-xs text-slate-500 dark:text-[#8d887c] mt-1 max-w-xs">Откройте общий чат, ленту постов или найдите любого пользователя по @нику в поиске слева.</p>
         <button onclick="openFeedView()" class="mt-4 px-5 py-2.5 rounded-xl hg-accent-bg text-white text-xs font-bold transition">Открыть ленту постов</button>
@@ -674,7 +674,7 @@ div:has(>.hg-actions){flex-wrap:wrap;gap:8px}
             <div class="w-12 flex-shrink-0"></div>
             <div class="flex-1 min-w-0 text-center flex flex-col items-center">
               <div class="font-display font-extrabold text-base sm:text-lg leading-tight inline-flex items-center justify-center gap-1.5">
-                <span>Лента HYPERCHAT</span>
+                <span>Лента HYPERMES</span>
                 <span id="feedTotalBadge" class="text-[11px] px-2 py-0.5 rounded-full hg-accent-soft hg-accent-text font-bold">0</span>
               </div>
               <div class="text-[11px] text-slate-500 dark:text-[#8d887c] truncate max-w-full">Публикации, фото и хэштеги</div>
@@ -717,7 +717,7 @@ div:has(>.hg-actions){flex-wrap:wrap;gap:8px}
                       <option value="Новости">Тема: Новости</option>
                       <option value="Юмор">Тема: Юмор</option>
                     </select>
-                    <input id="feedHashtagsInput" type="text" maxlength="120" placeholder="#хэштеги (например: #android #hyperchat)" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#141517] text-slate-900 dark:text-slate-100 placeholder-slate-400 text-xs focus:outline-none" />
+                    <input id="feedHashtagsInput" type="text" maxlength="120" placeholder="#хэштеги (например: #android #hypermes)" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#141517] text-slate-900 dark:text-slate-100 placeholder-slate-400 text-xs focus:outline-none" />
                   </div>
                   <textarea id="feedPostInput" rows="3" maxlength="500" oninput="updateFeedCharCount()" placeholder="Что нового? Поделитесь мыслями или фото..." class="w-full p-3 rounded-xl bg-slate-100 dark:bg-[#141517] text-slate-900 dark:text-slate-100 placeholder-slate-400 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-sky-500/50 transition"></textarea>
                   
@@ -951,7 +951,7 @@ div:has(>.hg-actions){flex-wrap:wrap;gap:8px}
                   <div id="epPaneStickers" class="hidden p-3 space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
                       <div>
-                        <div class="text-xs font-bold hg-ep-title">Стикеры HYPERCHAT</div>
+                        <div class="text-xs font-bold hg-ep-title">Стикеры HYPERMES</div>
                         <div class="text-[10px] hg-ep-muted">Нажмите на стикер для отправки</div>
                       </div>
                       <button type="button" onclick="window.triggerCustomStickerUpload && window.triggerCustomStickerUpload()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl hg-accent-bg text-white text-[11px] font-bold transition">
@@ -1015,7 +1015,7 @@ div:has(>.hg-actions){flex-wrap:wrap;gap:8px}
       <div id="rightInfoContent" class="flex-1 overflow-y-auto custom-scroll p-4 space-y-4"></div>
     </aside>
 
-    <!-- МОДАЛЬНОЕ ОКНО: НАСТРОЙКИ HYPERCHAT -->
+    <!-- МОДАЛЬНОЕ ОКНО: НАСТРОЙКИ HYPERMES -->
     <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/60  flex items-center justify-center p-2 sm:p-4">
       <div class="w-full max-w-4xl h-[88vh] max-h-[720px] rounded-3xl bg-white dark:bg-[#1a1917] border border-slate-200 dark:border-[#36322e] shadow-2xl flex flex-col overflow-hidden msg-animate">
         <div class="px-5 py-4 bg-slate-100 dark:bg-[#262421] border-b border-slate-200 dark:border-[#2e2b28] flex items-center justify-between flex-shrink-0">
@@ -1038,14 +1038,14 @@ div:has(>.hg-actions){flex-wrap:wrap;gap:8px}
       </div>
     </div>
 
-    <!-- МОДАЛЬНОЕ ОКНО: АДМИН-ПАНЕЛЬ HYPERCHAT -->
+    <!-- МОДАЛЬНОЕ ОКНО: АДМИН-ПАНЕЛЬ HYPERMES -->
     <div id="adminModal" class="hidden fixed inset-0 z-50 bg-black/60  flex items-center justify-center p-2 sm:p-4">
       <div class="w-full max-w-3xl max-h-[90vh] rounded-3xl bg-white dark:bg-[#1a1917] border border-slate-200 dark:border-[#36322e] shadow-2xl flex flex-col overflow-hidden">
         <div class="px-5 py-4 bg-slate-100 dark:bg-[#262421] border-b border-slate-200 dark:border-[#2e2b28] flex items-center justify-between">
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl hg-accent-bg flex items-center justify-center text-white font-display font-bold">A</div>
             <div>
-              <h3 class="font-bold text-base">Админ-панель Hyperchat</h3>
+              <h3 class="font-bold text-base">Админ-панель Hypermes</h3>
               <p class="text-xs text-slate-500 dark:text-[#8d887c]">Верификация, баны, титулы и новости</p>
             </div>
           </div>
@@ -1087,7 +1087,7 @@ div:has(>.hg-actions){flex-wrap:wrap;gap:8px}
     </div>
 
     <div id="bannedBanner" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 px-4 py-2.5 rounded-xl bg-red-600 text-white text-xs font-bold shadow-2xl flex items-center gap-2">
-      <span>Ваш аккаунт заблокирован администратором @Hyperchat. Вы не можете отправлять сообщения.</span>
+      <span>Ваш аккаунт заблокирован администратором @Hypermes. Вы не можете отправлять сообщения.</span>
     </div>
   </div>
 
@@ -1907,7 +1907,7 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
 
     window.downloadAnyFile = async function(url, filename = 'file') {
       if (!url) { showToast('Файл недоступен для скачивания', 'error'); return; }
-      const safeName = String(filename || 'hyperchat-file').replace(/[\\/:*?"<>|]/g, '_');
+      const safeName = String(filename || 'hypermes-file').replace(/[\\/:*?"<>|]/g, '_');
       try {
         if (url.startsWith('data:')) {
           const res = await fetch(url);
@@ -1975,7 +1975,7 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
       const vidEl = document.getElementById('mediaLightboxVideo');
       const dlBtn = document.getElementById('mediaLightboxDownload');
       const titleEl = document.getElementById('mediaLightboxTitle');
-      const defaultName = fileName || (isVid ? 'hyperchat-video.mp4' : 'hyperchat-photo.jpg');
+      const defaultName = fileName || (isVid ? 'hypermes-video.mp4' : 'hypermes-photo.jpg');
 
       if (isVid) {
         imgEl.classList.add('hidden');
@@ -2072,7 +2072,7 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
     function canWriteToChat(chat, uid = currentUserId) {
       if (!chat || !uid) return { ok: false, reason: '' };
       const u = usersMap[uid];
-      if (u?.banned) return { ok: false, reason: ' Ваш аккаунт заблокирован администратором @Hyperchat.' };
+      if (u?.banned) return { ok: false, reason: ' Ваш аккаунт заблокирован администратором @Hypermes.' };
       if (chat.type === 'dm') {
         const peerId = (chat.participants || []).find(id => id !== uid);
         if (peerId && settings.blockedUsers.includes(peerId)) {
@@ -2085,7 +2085,7 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
       }
       if (chat.type === 'channel') {
         if (chat.id === 'news_channel') {
-          return isAdmin() ? { ok: true, reason: '' } : { ok: false, reason: ' Писать в канал «Новости HYPERCHAT» может только администратор Hyperchat.' };
+          return isAdmin() ? { ok: true, reason: '' } : { ok: false, reason: ' Писать в канал «Новости HYPERMES» может только администратор Hypermes.' };
         }
         return isChatAdmin(chat, uid)
           ? { ok: true, reason: '' }
@@ -3487,7 +3487,7 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
       premiumRequest: (plan, note) => apiRequest({ action: 'premium_request', plan, note }),
       premiumCancel: () => apiRequest({ action: 'premium_cancel' })
     };
-    window.hgx = { messages: () => messagesList, chats: () => Object.values(chatsMap).filter(isChatMember).map(c => ({ id: c.id, title: getChatMeta(c).title })), settings: () => settings, users: () => usersMap, filter: () => chatFilter, setFilter: f => window.setChatFilter(f), save: () => { saveSettings(); renderChatList(); } };
+    window.hgx = { messages: () => messagesList, chats: () => Object.values(chatsMap).filter(c => isChatMember(c)).map(c => ({ id: c.id, title: getChatMeta(c).title })), settings: () => settings, users: () => usersMap, filter: () => chatFilter, setFilter: f => window.setChatFilter(f), save: () => { saveSettings(); renderChatList(); } };
     window.__hg = {
       user: () => usersMap[currentUserId] || null,
       peer: () => { const c = chatsMap[activeChatId]; if (!c || c.type !== 'dm') return null; const id = (c.participants || []).find(i => i !== currentUserId); return id ? (usersMap[id] || null) : null; },
@@ -5219,7 +5219,7 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
       applyAvatarEl(document.getElementById('drawerAvatar'), u, 'w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center text-xl font-bold mb-3');
       setHtmlIfChanged(document.getElementById('drawerName'), `<span>${escapeHtml(u.displayName)}</span>${renderBadges(u.badges, true)}`);
       __txt('drawerUsername', u.username);
-      __txt('drawerTitle', u.customTitle || u.bio || (admin ? 'Главный администратор' : 'Пользователь HYPERCHAT'));
+      __txt('drawerTitle', u.customTitle || u.bio || (admin ? 'Главный администратор' : 'Пользователь HYPERMES'));
     }
 
     function getChatMeta(chat) {
@@ -8299,7 +8299,7 @@ window.__hgSeekVoice = function(e, msgId) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `hyperchat-export-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `hypermes-export-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('Экспорт чатов скачан', 'success');
@@ -8369,7 +8369,7 @@ window.__hgSeekVoice = function(e, msgId) {
       if (adminTab === 'broadcast') {
         body.innerHTML = `
           <div class="space-y-3">
-            <div class="p-3 rounded-2xl hg-accent-soft border hg-accent-border text-xs"> Сообщение будет опубликовано от имени <b>Hyperchat</b> в канале «Новости HYPERCHAT».</div>
+            <div class="p-3 rounded-2xl hg-accent-soft border hg-accent-border text-xs"> Сообщение будет опубликовано от имени <b>Hypermes</b> в канале «Новости HYPERMES».</div>
             <textarea id="broadcastInput" rows="4" placeholder="Введите текст новости или объявления..." class="w-full p-3.5 rounded-xl bg-slate-100 dark:bg-[#262421] text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/60"></textarea>
             <button onclick="sendAdminBroadcast()" class="w-full py-3 rounded-xl hg-accent-bg text-white font-semibold text-sm">Опубликовать в Новости</button>
           </div>
@@ -9898,7 +9898,7 @@ setInterval(drawer, 1500);
       const inEl = document.getElementById('hgM3DialogInput');
       const actEl = document.getElementById('hgM3DialogActions');
 
-      titleEl.textContent = opts.title || 'Hyperchat';
+      titleEl.textContent = opts.title || 'Hypermes';
       if (opts.desc) {
         descEl.textContent = opts.desc;
         descEl.classList.remove('hidden');
@@ -10880,7 +10880,7 @@ setInterval(drawer, 1500);
 
           <div class="rounded-2xl bg-[#1a1917] border border-[#2e2b28] p-3.5 flex items-center justify-between gap-2">
             <div>
-              <div class="text-xs font-bold text-white">HYPERCHAT Premium</div>
+              <div class="text-xs font-bold text-white">HYPERMES Premium</div>
               <div class="text-[11px] text-[#949ba4]">${isPremUser ? 'Активен • Оформление карточки' : 'Уникальный стиль имени и карточки'}</div>
             </div>
             <button type="button" onclick="window.openPremium && window.openPremium()" class="px-3.5 py-2 rounded-xl hg-accent-bg text-white text-xs font-bold">${isPremUser ? 'Настроить' : 'Открыть'}</button>
@@ -11703,12 +11703,12 @@ setInterval(drawer, 1500);
   }
 </style>
 
-<!-- ОКНО ОБНОВЛЕНИЙ HYPERCHAT (GITHUB: svyatoslavsemykin5553-sketch/hypergramAPP) -->
+<!-- ОКНО ОБНОВЛЕНИЙ HYPERMES (GITHUB: svyatoslavsemykin5553-sketch/hypergramAPP) -->
 <div id="hgUpdateModal" onclick="if(event.target===this)window.closeHgUpdateModal()" class="hidden fixed inset-0 z-[85] bg-black/70 flex items-center justify-center p-4">
   <div onclick="event.stopPropagation()" class="w-full max-w-md rounded-3xl bg-[#1a1917] border border-[#36322e] shadow-2xl overflow-hidden msg-animate">
     <div class="px-5 py-4 bg-[#262421] border-b border-[#2e2b28] flex items-center justify-between">
       <div>
-        <h3 class="font-display font-bold text-base text-white">Обновления HYPERCHAT</h3>
+        <h3 class="font-display font-bold text-base text-white">Обновления HYPERMES</h3>
         <div class="text-[11px] text-[#949ba4]">Репозиторий: <span class="text-slate-200 font-medium">svyatoslavsemykin5553-sketch/hypergramAPP</span></div>
       </div>
       <button type="button" onclick="window.closeHgUpdateModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/15 text-[#949ba4] hover:text-white flex items-center justify-center transition"></button>
@@ -11971,7 +11971,7 @@ setInterval(drawer, 1500);
     updBusy = true;
     setUpdUi({ state: 'Скачивание…', text: `Загружаем ${f.apkName}…`, progress: 2, installDisabled: true, installLabel: 'Скачивание…' });
     let listener = null;
-    const fileName = `hypergram-update-${f.tag}.apk`;
+    const fileName = `hypermes-update-${f.tag}.apk`;
     try {
       try { await P.Filesystem.deleteFile({ path: fileName, directory: 'DATA' }); } catch (e) {}
       try {
