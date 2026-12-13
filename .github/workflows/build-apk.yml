@@ -59,13 +59,21 @@ jobs:
         env:
           KEYSTORE: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
         run: |
-          if [ -n "$KEYSTORE" ]; then
-            mkdir -p ~/.android
-            echo "$KEYSTORE" | base64 -d > ~/.android/debug.keystore
-          else
+          if [ -z "$KEYSTORE" ]; then
             echo "::error::Нет секрета DEBUG_KEYSTORE_BASE64 - без него обновление не установится"
             exit 1
           fi
+          # ключ кладём внутрь проекта и указываем Gradle явно
+          echo "$KEYSTORE" | base64 -d > android/app/hypermes.keystore
+          cat >> android/app/build.gradle <<'EOF'
+
+          android.signingConfigs.debug {
+              storeFile file('hypermes.keystore')
+              storePassword 'android'
+              keyAlias 'androiddebugkey'
+              keyPassword 'android'
+          }
+          EOF
 
       - name: Синхронизация сайта с приложением
         run: npx cap sync android
@@ -75,6 +83,13 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
+
+      - name: Проверка, что APK подписан постоянным ключом
+        run: |
+          WANT=$(keytool -list -v -keystore android/app/hypermes.keystore -storepass android -alias androiddebugkey | grep -m1 'SHA256:' | awk '{print $2}')
+          GOT=$(keytool -printcert -jarfile android/app/build/outputs/apk/debug/app-debug.apk | grep -m1 'SHA256:' | awk '{print $2}')
+          echo "ключ: $WANT"; echo "APK:  $GOT"
+          [ -n "$WANT" ] && [ "$WANT" = "$GOT" ] || { echo "::error::APK подписан не тем ключом"; exit 1; }
 
       - uses: actions/upload-artifact@v4
         with:
