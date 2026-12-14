@@ -7973,14 +7973,9 @@ window.__hgSeekVoice = function(e, msgId) {
       }
 
       if (settingsTab === 'appearance') {
-        const P = Object.assign({ theme: '', accent: '#6750a4', font: 15, navStyle: 'tg-pill' }, (() => { try { return JSON.parse(localStorage.getItem('dc_prefs')) || {}; } catch (e) { return {}; } })());
+        const P = Object.assign({ theme: '', accent: '#6750a4', font: 15 }, (() => { try { return JSON.parse(localStorage.getItem('dc_prefs')) || {}; } catch (e) { return {}; } })());
         const seeds = ['#6750a4', '#006a6a', '#0b6bcb', '#386a20', '#a8452a', '#984061', '#7d5700'];
         const themes = [['', 'Тёмная'], ['ash', 'Графит'], ['onyx', 'AMOLED'], ['light', 'Светлая'], ['auto', 'Авто']];
-        const navStyles = [
-          ['tg-pill', 'Telegram (парящая)'],
-          ['compact-icons', 'Только иконки'],
-          ['docked', 'Классическая полоса']
-        ];
         body.innerHTML = `
           <div class="space-y-7">
             <section>
@@ -7991,20 +7986,11 @@ window.__hgSeekVoice = function(e, msgId) {
               <h3 class="m3h">Цвет темы</h3>
               <div class="flex flex-wrap items-center gap-3">
                 ${seeds.map(c => `<button type="button" onclick="m3Set('accent','${c}')" class="m3sw ${P.accent === c ? 'on' : ''}" style="background:${c}"></button>`).join('')}
-                ${true ? `<input type="color" value="${P.accent}" onchange="m3Set('accent',this.value)" class="m3col" title="Свой цвет">` : `<button type="button" class="m3col lock" onclick="openPremium()" title="Любой цвет — в Premium"><svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.5L9.75 6.25L14.5 8L9.75 9.75L8 14.5L6.25 9.75L1.5 8L6.25 6.25L8 1.5Z"/></svg></button>`}
+                <input type="color" value="${P.accent}" onchange="m3Set('accent',this.value)" class="m3col" title="Свой цвет">
               </div>
             </section>
             <section>
-              <h3 class="m3h">Стиль навигационной панели</h3>
-              <div class="flex flex-wrap gap-2">${navStyles.map(([k, l]) => `<button type="button" onclick="m3Set('navStyle','${k}')" class="m3chip ${(P.navStyle || 'tg-pill') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
-            </section>
-            <section>
-              <h3 class="m3h">Размер текста сообщений: <span id="m3fv">${P.font}</span> px</h3>
-              <input type="range" min="12" max="20" step="1" value="${P.font}" oninput="m3Font(this.value)" class="w-full">
-            </section>
-            <section>
               ${switchRow('compactMode', 'Компактный режим', 'Меньше отступов в списке чатов и между сообщениями')}
-              ${switchRow('reduceMotion', 'Уменьшить анимации', 'Отключает плавные переходы')}
             </section>
           </div>
         `;
@@ -11199,6 +11185,7 @@ setInterval(drawer, 1500);
     profileEditMode = false;
     lastProfileHtml = '';
 
+    document.getElementById('leftSidebar')?.classList.add('hidden');
     document.getElementById('hgSettingsPage')?.classList.add('hidden');
     document.getElementById('emptyChatState')?.classList.add('hidden');
     document.getElementById('activeChatContainer')?.classList.add('hidden');
@@ -11229,6 +11216,7 @@ setInterval(drawer, 1500);
     }
     lastSettingsHtml = '';
 
+    document.getElementById('leftSidebar')?.classList.add('hidden');
     document.getElementById('hgProfilePage')?.classList.add('hidden');
     document.getElementById('emptyChatState')?.classList.add('hidden');
     document.getElementById('activeChatContainer')?.classList.add('hidden');
@@ -11312,6 +11300,7 @@ setInterval(drawer, 1500);
     viewingPeerUserId = null;
     profileEditMode = false;
     hideAllMobilePages();
+    if (isMobileAndroid()) document.getElementById('leftSidebar')?.classList.add('hidden');
     if (typeof origOpenFeed === 'function') origOpenFeed();
     syncBottomNavState();
   };
@@ -13606,13 +13595,22 @@ html,body{background:var(--md-s,#141218)!important}
 <style id="hgFixV9">
 /* ===== V9: навбар, настройки, «Мой стиль», адаптация окон ===== */
 
-/* --- 1. Нижняя панель: ничего не закрашено за ней, плавный уход вниз/возврат снизу --- */
+/* --- 1. Нижняя панель и сплошной фон под ней в Профиле и Настройках --- */
 @media (max-width: 767px) {
   body #leftSidebar { padding-bottom: 0 !important; }
   body.hg-bnav-on #chatList { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
   body.hg-bnav-on #feedScrollArea { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important; }
   body.hg-bnav-on #hgSettingsPageBody,
   body.hg-bnav-on #hgProfilePageBody { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important; }
+
+  #hgProfilePage:not(.hidden),
+  #hgSettingsPage:not(.hidden) {
+    position: fixed !important;
+    inset: 0 !important;
+    bottom: 0 !important;
+    z-index: 42 !important;
+    background: var(--md-s0, #121110) !important;
+  }
 
   body.hg-bnav-on #hgBottomNav {
     display: flex !important;
@@ -13680,14 +13678,40 @@ html,body{background:var(--md-s,#141218)!important}
   body.hg-no-anim #hgSettingsChips .hg-chip-ind { transition: none; }
 }
 
-/* --- 3. «Мой стиль» — обычный блок внутри «Оформления», не выпадающий список --- */
-#hgStyle { display: block; animation: none !important; }
+/* --- 3. «Мой стиль» — выпадающий блок только внутри «Оформления» --- */
+#hgStyle {
+  display: block;
+  border: 1px solid rgba(127, 127, 127, .18);
+  border-radius: 20px;
+  padding: 6px 14px !important;
+  background: rgba(127, 127, 127, .06);
+  margin-bottom: 12px;
+  animation: none !important;
+}
 #hgStyle[hidden] { display: none !important; }
-#hgStyle .hgm-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
-#hgStyle .hgm-head svg { color: var(--hg-accent); flex-shrink: 0; }
-#hgStyle .hgm-head b { flex: 1; font-size: 17px; font-weight: 800; }
+#hgStyle > summary {
+  list-style: none;
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 800;
+  user-select: none;
+}
+#hgStyle > summary::-webkit-details-marker { display: none; }
+#hgStyle > summary svg.hgm-ic { color: var(--hg-accent); flex-shrink: 0; }
+#hgStyle > summary .hgm-chev {
+  margin-left: auto;
+  opacity: .65;
+  flex-shrink: 0;
+  transition: transform .22s ease;
+}
+#hgStyle[open] > summary .hgm-chev { transform: rotate(180deg); }
+#hgStyle .hgm-body { padding: 4px 0 8px; }
 #hgStyle .hgm-reset {
-  min-height: 34px; padding: 0 14px; border-radius: 999px; border: 0;
+  min-height: 36px; padding: 0 16px; border-radius: 999px; border: 0;
   background: rgba(127,127,127,.16); color: inherit; font-size: 12px; font-weight: 700;
 }
 #hgStyle .hgm-row { padding: 12px 0 4px; border-top: 1px solid rgba(127,127,127,.16); margin-top: 8px; }
@@ -13704,9 +13728,6 @@ html,body{background:var(--md-s,#141218)!important}
 #hgStyle .hgm-o:active { transform: scale(.94); }
 #hgStyle .hgm-o.on { background: var(--hg-accent); border-color: var(--hg-accent); color: #fff; }
 #hgStyle .hgm-o i { display: inline-block; width: 20px; height: 20px; background: currentColor; opacity: .9; }
-#hgStyle .hgm-sw { width: 44px; height: 44px; padding: 0; min-height: 44px; border-radius: 50% !important; }
-#hgStyle .hgm-sw.on { border-color: var(--hg-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--hg-accent) 35%, transparent); }
-#hgStyle .hgm-sw.def { background: conic-gradient(#121110 0 50%, #2a2724 0); }
 
 /* --- 4. Адаптация: ничего не вылезает за экран и под строку состояния --- */
 @media (max-width: 767px) {
@@ -13758,7 +13779,6 @@ html,body{background:var(--md-s,#141218)!important}
     var info = !!$('rightInfoPanel') && !hid('rightInfoPanel');
     var away = !open || info;
     if (!navStarted) {
-      // первый показ: сначала «внизу», на следующем кадре выезжает
       navStarted = true;
       B.classList.add('hg-bnav-on', 'hg-nav-away');
       if (!away) requestAnimationFrame(function () { requestAnimationFrame(function () { navSync(); }); });
@@ -13776,7 +13796,7 @@ html,body{background:var(--md-s,#141218)!important}
   navSync();
 
   /* ---------- 2. Переключатель разделов настроек со скользящим индикатором ---------- */
-  var chips = $('hgSettingsChips'), lastBox = null, savedScroll = 0, chipTimer = 0;
+  var chips = $('hgSettingsChips'), lastBox = null, savedScroll = 0;
   function placeInd() {
     if (!chips) return;
     var act = chips.querySelector('.hg-chip.active');
@@ -13810,7 +13830,7 @@ html,body{background:var(--md-s,#141218)!important}
     placeInd();
   }
 
-  /* ---------- 3. «Мой стиль» ---------- */
+  /* ---------- 3. «Мой стиль» (выпадающий блок только в «Оформлении») ---------- */
   var KEY = 'hg_ui';
   var get = function () { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
   var put = function (o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} };
@@ -13819,20 +13839,19 @@ html,body{background:var(--md-s,#141218)!important}
     { k: 'font', t: 'Шрифт', o: [['', 'Стандартный'], ['system-ui', 'Системный'], ['serif', 'С засечками'], ['monospace', 'Моноширинный']] },
     { k: 'radius', t: 'Скругление углов', o: [['4px', 'Прямые'], ['', 'Обычные'], ['26px', 'Очень круглые']] },
     { k: 'avatar', t: 'Форма аватарок', shape: true, o: [['', 'Круг', '50%'], ['30%', 'Мягкий', '30%'], ['8px', 'Квадрат', '8px']] },
-    { k: 'bg', t: 'Фон тёмной темы', sw: true, o: [['', 'Стандартный'], ['#000000', 'AMOLED'], ['#0d1526', 'Ночной синий'], ['#17101f', 'Фиолетовый'], ['#0f1a14', 'Лесной']] },
     { k: 'anim', t: 'Анимации', o: [['', 'Включены'], ['off', 'Выключены']] }
   ];
-  var AV = '.rounded-full.overflow-hidden:not(.h-1):not(.h-1\\.5):not(.h-2):not(.h-2\\.5):not(.w-full),img.rounded-full,#chatHeaderAvatar,#bottomUserAvatar';
+  var AV = '.rounded-full.overflow-hidden:not(.h-1):not(.h-1\.5):not(.h-2):not(.h-2\.5):not(.w-full),img.rounded-full,#chatHeaderAvatar,#bottomUserAvatar';
 
   function apply() {
     var u = get(), h = document.documentElement;
     h.style.fontSize = u.size || '';
     h.style.setProperty('--hg-avatar-r', u.avatar || '50%');
+    document.body.classList.toggle('hg-no-anim', u.anim === 'off');
     var css = '';
     if (u.font) css += 'body,body *{font-family:' + u.font + '!important}';
     if (u.radius) css += '.rounded-lg,.rounded-xl,.rounded-2xl,.rounded-3xl{border-radius:' + u.radius + '!important}';
     css += AV + '{border-radius:' + (u.avatar || '50%') + '!important}';
-    if (u.bg) css += 'html.dark body,html.dark #app,html.dark main{background:' + u.bg + '!important}';
     if (u.anim) css += '*{animation:none!important;transition:none!important}';
     var st = $('hgUiUser');
     if (!st) { st = document.createElement('style'); st.id = 'hgUiUser'; document.head.appendChild(st); }
@@ -13841,7 +13860,7 @@ html,body{background:var(--md-s,#141218)!important}
 
   function mark(card) {
     var u = get();
-    card.querySelectorAll('.hgm-row').forEach(function (row) {
+    card.querySelectorAll('.hgm-row[data-k]').forEach(function (row) {
       var cur = u[row.dataset.k] || '';
       row.querySelectorAll('[data-v]').forEach(function (b) {
         var on = b.dataset.v === cur;
@@ -13853,17 +13872,17 @@ html,body{background:var(--md-s,#141218)!important}
 
   var card = null;
   function build() {
-    var c = document.createElement('div');
+    var c = document.createElement('details');
     c.id = 'hgStyle';
-    var html = '<div class="hgm-head">'
-      + '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 100 18c1.5 0 2-1 1.5-2-.5-1 0-2 1.5-2h2a3 3 0 003-3c0-6-4-11-8-11z"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="10" cy="7.5" r="1" fill="currentColor"/><circle cx="15" cy="7.5" r="1" fill="currentColor"/></svg>'
-      + '<b>Мой стиль</b><button type="button" class="hgm-reset" data-reset="1">Сбросить</button></div>';
+    var html = '<summary>'
+      + '<svg class="hgm-ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 100 18c1.5 0 2-1 1.5-2-.5-1 0-2 1.5-2h2a3 3 0 003-3c0-6-4-11-8-11z"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="10" cy="7.5" r="1" fill="currentColor"/><circle cx="15" cy="7.5" r="1" fill="currentColor"/></svg>'
+      + '<span>Мой стиль</span>'
+      + '<svg class="hgm-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>'
+      + '</summary><div class="hgm-body">';
     OPT.forEach(function (r) {
       html += '<div class="hgm-row" data-k="' + r.k + '"><div class="hgm-t">' + r.t + '</div><div class="hgm-seg">';
       r.o.forEach(function (o) {
-        if (r.sw) {
-          html += '<button type="button" class="hgm-o hgm-sw' + (o[0] ? '' : ' def') + '" data-v="' + o[0] + '" aria-label="' + o[1] + '"' + (o[0] ? ' style="background:' + o[0] + '"' : '') + '></button>';
-        } else if (r.shape) {
+        if (r.shape) {
           html += '<button type="button" class="hgm-o" data-v="' + o[0] + '"><i style="border-radius:' + o[2] + '"></i>' + o[1] + '</button>';
         } else {
           var f = r.k === 'font' && o[0] ? ' style="font-family:' + o[0] + '"' : '';
@@ -13872,6 +13891,7 @@ html,body{background:var(--md-s,#141218)!important}
       });
       html += '</div></div>';
     });
+    html += '<div class="hgm-row"><button type="button" class="hgm-reset" data-reset="1">Сбросить всё</button></div></div>';
     c.innerHTML = html;
     c.addEventListener('click', function (e) {
       var rs = e.target.closest('[data-reset]');
@@ -13886,21 +13906,35 @@ html,body{background:var(--md-s,#141218)!important}
     return c;
   }
 
+  function isAppearanceActive() {
+    var chip = document.querySelector('#hgSettingsChips .hg-chip.active');
+    if (chip) return chip.dataset.chip === '0' || chip.textContent.trim() === 'Оформление';
+    var tabName = $('hgSettingsCurTabName');
+    return !tabName || tabName.textContent.trim() === 'Оформление';
+  }
+
   function mount() {
     var body = $('hgSettingsPageBody');
     if (!body) return;
     if (!card) card = build();
-    var old = document.querySelectorAll('#hgStyle');
-    old.forEach(function (n) { if (n !== card) n.remove(); });   // старый выпадающий блок
-    var chip = document.querySelector('#hgSettingsChips .hg-chip.active');
-    card.hidden = !!chip && chip.dataset.chip !== '0';          // только в «Оформлении»
-    if (body.firstElementChild !== card) body.insertBefore(card, body.firstChild);
+    document.querySelectorAll('#hgStyle').forEach(function (n) { if (n !== card) n.remove(); });
+    var show = isAppearanceActive();
+    card.hidden = !show;
+    if (show) {
+      if (body.firstElementChild !== card) body.insertBefore(card, body.firstElementChild);
+    } else if (card.parentElement) {
+      card.remove();
+    }
   }
+
   var body0 = $('hgSettingsPageBody');
-  if (body0) new MutationObserver(function () { if (!card || body0.firstElementChild !== card) mount(); }).observe(body0, { childList: true });
+  if (body0) new MutationObserver(function () {
+    var show = isAppearanceActive();
+    if ((show && (!card || body0.firstElementChild !== card)) || (!show && card && card.parentElement)) mount();
+  }).observe(body0, { childList: true });
   apply();
   mount();
-  setInterval(mount, 1200);
+  setInterval(mount, 900);
 })();
 </script>
 
