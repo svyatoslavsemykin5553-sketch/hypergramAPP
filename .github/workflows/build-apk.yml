@@ -75,6 +75,18 @@ jobs:
           }
           EOF
 
+      - name: Тёмный фон окна (без белых полос и вспышки при запуске)
+        run: |
+          python3 - <<'EOF'
+          import re
+          p='android/app/src/main/res/values/styles.xml'
+          s=open(p,encoding='utf-8').read()
+          item='\n        <item name="android:windowBackground">@android:color/black</item>'
+          s,n=re.subn(r'(<style name="AppTheme\.NoActionBar"[^>]*>)',lambda m:m.group(1)+item,s,count=1)
+          assert n==1,'AppTheme.NoActionBar не найден'
+          open(p,'w',encoding='utf-8').write(s)
+          EOF
+
       - name: Синхронизация сайта с приложением
         run: npx cap sync android
 
