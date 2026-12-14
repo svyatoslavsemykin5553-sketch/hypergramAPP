@@ -2,6 +2,14 @@
   "appId": "com.hypergram.app",
   "appName": "Hypermes",
   "webDir": "www",
+  "backgroundColor": "#141218",
   "android": { "backgroundColor": "#141218" },
-  "server": { "androidScheme": "https" }
+  "server": { "androidScheme": "https" },
+  "plugins": {
+    "StatusBar": {
+      "overlaysWebView": false,
+      "backgroundColor": "#141218",
+      "style": "DARK"
+    }
+  }
 }
