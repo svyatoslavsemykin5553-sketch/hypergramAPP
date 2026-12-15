@@ -405,6 +405,62 @@ div:has(>.hg-actions){flex-wrap:wrap;gap:8px}
 :where(.fixed.inset-0>div){max-width:100vw;box-sizing:border-box}
 #chatContextMenu,#hgFrNote{max-width:100vw;box-sizing:border-box}
 </style>
+<style id="hg-feed-comments-fix">
+/* Hypermes: feed actions + Material You comments sheet */
+#feedPostsList .hgx-act{display:flex!important;align-items:center!important;gap:8px!important;width:100%;min-width:0;margin:12px 0 2px!important;padding-top:9px;border-top:1px solid var(--md-outline-variant,rgba(127,127,127,.2))!important}
+#feedPostsList .hgx-act .hgx-btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-width:42px!important;min-height:40px!important;padding:7px 11px!important;border:0!important;border-radius:999px!important;background:transparent!important;color:inherit!important;font-size:13px!important;font-weight:600!important;line-height:1!important;opacity:.9!important;cursor:pointer!important}
+#feedPostsList .hgx-act .hgx-btn:hover{background:var(--md-surface-container-high,rgba(127,127,127,.14))!important;opacity:1!important}
+#feedPostsList .hgx-act .hgx-btn svg,#feedPostsList .hgx-views svg{display:block!important;width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;flex:0 0 20px!important;visibility:visible!important;opacity:1!important}
+#feedPostsList .hgx-act .hgx-btn .hg-like-heart{width:20px!important;height:20px!important;flex-basis:20px!important}
+#feedPostsList .hgx-act .hgx-btn.is-liked{color:var(--md-error,#f04468)!important;opacity:1!important}
+#feedPostsList .hgx-views{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;margin-left:auto!important;padding:7px 8px!important;font-size:13px!important;line-height:1!important;opacity:.72!important;white-space:nowrap!important}
+#hgPostCommentsModal{position:relative;z-index:2147483000;color:var(--md-on-surface,#f4f4f5)}
+#hgPostCommentsModal .hgx-thread-backdrop{position:fixed!important;inset:0!important;z-index:2147483000!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:24px!important;background:rgba(8,10,16,.58)!important;backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important;animation:hgThreadFade .18s ease-out both}
+#hgPostCommentsModal .hgx-thread-panel{display:flex!important;flex-direction:column!important;width:min(680px,100%)!important;height:min(820px,88dvh)!important;max-height:calc(100dvh - 48px)!important;min-height:360px!important;overflow:hidden!important;border:1px solid var(--md-outline-variant,rgba(145,145,145,.2))!important;border-radius:28px!important;background:var(--md-surface-container, var(--md-s1,#1d1b20))!important;color:var(--md-on-surface,#f4f4f5)!important;box-shadow:0 24px 80px rgba(0,0,0,.42)!important;animation:hgThreadRise .22s cubic-bezier(.2,.8,.2,1) both}
+#hgPostCommentsModal .hgx-thread-header{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:16px!important;flex:0 0 auto!important;padding:18px 22px 14px!important;border-bottom:1px solid var(--md-outline-variant,rgba(127,127,127,.18))!important;background:var(--md-surface-container, #1d1b20)!important}
+#hgPostCommentsModal .hgx-thread-header>div{display:flex!important;flex-direction:column!important;gap:3px!important;min-width:0!important}
+#hgPostCommentsModal .hgx-thread-header strong{font-size:18px!important;font-weight:700!important;letter-spacing:-.2px!important}
+#hgPostCommentsModal .hgx-thread-header span{font-size:12px!important;color:var(--md-on-surface-variant, #aaa)!important}
+#hgPostCommentsModal .hgx-thread-close{display:flex!important;align-items:center!important;justify-content:center!important;width:40px!important;height:40px!important;flex:0 0 40px!important;border:0!important;border-radius:50%!important;background:var(--md-surface-container-high,rgba(127,127,127,.14))!important;color:inherit!important;cursor:pointer!important;transition:background .16s,transform .16s!important}
+#hgPostCommentsModal .hgx-thread-close:hover{background:var(--md-surface-container-highest,rgba(127,127,127,.24))!important;transform:rotate(90deg)}
+#hgPostCommentsModal .hgx-thread-close svg{width:20px!important;height:20px!important}
+#hgPostCommentsModal .hgx-thread-post{flex:0 1 auto!important;min-height:0!important;max-height:clamp(90px,22dvh,190px)!important;overflow:auto!important;padding:13px 22px 15px!important;border-bottom:1px solid var(--md-outline-variant,rgba(127,127,127,.16))!important;background:var(--md-surface-container-low,rgba(127,127,127,.035))!important;overscroll-behavior:contain!important}
+#hgPostCommentsModal .hgx-thread-post-author{display:flex!important;align-items:center!important;gap:9px!important;min-width:0!important;font-size:12px!important;color:var(--md-on-surface-variant,#aaa)!important}
+#hgPostCommentsModal .hgx-thread-post-author strong{font-size:13px!important;color:var(--md-on-surface,#f4f4f5)!important}
+#hgPostCommentsModal .hgx-thread-post-author span{margin-left:auto!important;white-space:nowrap!important;opacity:.7!important}
+#hgPostCommentsModal .hgx-thread-post-text{margin:8px 0 0!important;font-size:14px!important;line-height:1.5!important;overflow-wrap:anywhere!important;white-space:pre-wrap!important}
+#hgPostCommentsModal .hgx-thread-list{display:flex!important;flex:1 1 0!important;flex-direction:column!important;gap:14px!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding:18px 22px!important;scrollbar-gutter:stable}
+#hgPostCommentsModal .hgx-thread-row{display:flex!important;align-items:flex-start!important;gap:10px!important;width:100%!important;min-width:0!important}
+#hgPostCommentsModal .hgx-thread-bubble{flex:1 1 auto!important;min-width:0!important;padding:11px 14px!important;border:1px solid var(--md-outline-variant,rgba(127,127,127,.12))!important;border-radius:5px 18px 18px 18px!important;background:var(--md-surface-container-high,rgba(127,127,127,.09))!important}
+#hgPostCommentsModal .hgx-thread-meta{display:flex!important;align-items:center!important;gap:9px!important;min-width:0!important;margin-bottom:5px!important;font-size:11px!important;color:var(--md-on-surface-variant,#aaa)!important}
+#hgPostCommentsModal .hgx-thread-name{font-size:13px!important;font-weight:700!important;color:var(--md-primary,#b7c4ff)!important;cursor:pointer!important;opacity:1!important}
+#hgPostCommentsModal .hgx-thread-delete{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:30px!important;height:30px!important;margin-left:auto!important;border:0!important;border-radius:50%!important;background:transparent!important;color:inherit!important;opacity:.65!important;cursor:pointer!important}
+#hgPostCommentsModal .hgx-thread-delete:hover{background:var(--md-surface-container-highest,rgba(127,127,127,.2))!important;opacity:1!important}
+#hgPostCommentsModal .hgx-thread-text{font-size:14px!important;line-height:1.5!important;overflow-wrap:anywhere!important;white-space:pre-wrap!important}
+#hgPostCommentsModal .hgx-thread-empty{margin:auto!important;padding:30px 24px!important;text-align:center!important;font-size:14px!important;color:var(--md-on-surface-variant,#aaa)!important}
+#hgPostCommentsModal .hgx-thread-compose{display:flex!important;align-items:center!important;gap:10px!important;flex:0 0 auto!important;padding:14px 18px!important;padding-bottom:max(14px,env(safe-area-inset-bottom))!important;border-top:1px solid var(--md-outline-variant,rgba(127,127,127,.18))!important;background:var(--md-surface-container, #1d1b20)!important}
+#hgPostCommentsModal .hgx-thread-compose input{display:block!important;flex:1 1 auto!important;min-width:0!important;height:48px!important;padding:0 18px!important;border:1px solid var(--md-outline,rgba(127,127,127,.35))!important;border-radius:999px!important;outline:none!important;background:var(--md-surface-container-high,rgba(127,127,127,.12))!important;color:var(--md-on-surface,#f4f4f5)!important;font:inherit!important;font-size:14px!important;transition:border-color .15s,box-shadow .15s!important}
+#hgPostCommentsModal .hgx-thread-compose input:focus{border-color:var(--md-primary,#b7c4ff)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--md-primary,#b7c4ff) 18%,transparent)!important}
+#hgPostCommentsModal .hgx-thread-compose input::placeholder{color:var(--md-on-surface-variant,#aaa)!important}
+#hgPostCommentsModal .hgx-thread-compose button{display:flex!important;align-items:center!important;justify-content:center!important;width:48px!important;height:48px!important;flex:0 0 48px!important;padding:0!important;border:0!important;border-radius:50%!important;background:var(--md-primary,#b7c4ff)!important;color:var(--md-on-primary,#202b55)!important;cursor:pointer!important;box-shadow:0 2px 6px rgba(0,0,0,.18)!important;transition:transform .15s,filter .15s!important}
+#hgPostCommentsModal .hgx-thread-compose button:hover{filter:brightness(1.08);transform:scale(1.04)}
+#hgPostCommentsModal .hgx-thread-compose button svg{display:block!important;width:21px!important;height:21px!important}
+body.hg-comments-open{overflow:hidden!important}
+@keyframes hgThreadFade{from{opacity:0}to{opacity:1}}
+@keyframes hgThreadRise{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.hg-post-link-highlight{outline:2px solid var(--md-primary,#b7c4ff)!important;outline-offset:4px!important;box-shadow:0 0 0 7px color-mix(in srgb,var(--md-primary,#b7c4ff) 16%,transparent)!important;transition:outline-color .3s,box-shadow .3s!important}
+@media(max-width:640px){
+ #feedPostsList .hgx-act{gap:3px!important}
+ #feedPostsList .hgx-act .hgx-btn{min-width:38px!important;min-height:38px!important;padding:7px 8px!important;gap:5px!important}
+ #hgPostCommentsModal .hgx-thread-backdrop{align-items:flex-end!important;padding:0!important;background:rgba(8,10,16,.48)!important}
+ #hgPostCommentsModal .hgx-thread-panel{width:100%!important;height:94dvh!important;max-height:94dvh!important;min-height:65dvh!important;border-radius:28px 28px 0 0!important;border-left:0!important;border-right:0!important;border-bottom:0!important}
+ #hgPostCommentsModal .hgx-thread-header{padding:18px 18px 13px!important}
+ #hgPostCommentsModal .hgx-thread-post{max-height:17dvh!important;padding:11px 18px 13px!important}
+ #hgPostCommentsModal .hgx-thread-list{padding:15px 16px!important;gap:12px!important}
+ #hgPostCommentsModal .hgx-thread-compose{padding:11px 13px!important;padding-bottom:max(11px,env(safe-area-inset-bottom))!important}
+}
+@media(prefers-reduced-motion:reduce){#hgPostCommentsModal *{animation:none!important;transition:none!important}}
+</style>
 </head>
 
 <body class="bg-[#121110] text-slate-100 select-none">
@@ -563,11 +619,11 @@ div:has(>.hg-actions){flex-wrap:wrap;gap:8px}
         Подключение к серверу...
       </div>
       <div class="pt-2 border-t border-slate-200/70 dark:border-[#2e2b28] flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-slate-400 dark:text-[#8d887c]">
-        <a href="https://telegra.ph/Politika-Konficialnosti-Hypermes-12-10" target="_blank" rel="noopener noreferrer" class="hg-accent-text hover:underline font-medium">
+        <a href="#" onclick="event.preventDefault();openLegalInfo('privacy')" class="hg-accent-text hover:underline font-medium">
           Политика конфиденциальности
         </a>
         <span>•</span>
-        <a href="https://telegra.ph/Informaciya-o-vladelce-messendzhera-Hypermes-12-10" target="_blank" rel="noopener noreferrer" class="hg-accent-text hover:underline font-medium">
+        <a href="#" onclick="event.preventDefault();openLegalInfo('authors')" class="hg-accent-text hover:underline font-medium">
           О владельце мессенджера
         </a>
       </div>
@@ -697,10 +753,10 @@ div:has(>.hg-actions){flex-wrap:wrap;gap:8px}
             <button type="button" id="btnToggleFeedTopicTagBar" onclick="window.toggleFeedTopicTagBar && window.toggleFeedTopicTagBar()" title="Фильтр по темам и тегам" class="relative w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] text-slate-600 dark:text-[#dbdee1] flex items-center justify-center transition">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16l-6.2 7.3v5.4l-3.6 2v-7.4z"/></svg>
               <span id="feedFilterActiveDot" class="hidden w-2 h-2 rounded-full hg-accent-bg absolute -top-0.5 -right-0.5"></span>
-            </button><button onclick="setFeedFilter('all')" id="feedTabAll" class="px-2.5 sm:px-3 py-1 rounded-xl text-xs font-semibold hg-accent-bg text-white transition">Все</button>
-            <button onclick="setFeedFilter('verified')" id="feedTabVerified" class="px-2.5 sm:px-3 py-1 rounded-xl text-xs font-semibold text-slate-500 dark:text-[#8d887c] hover:bg-slate-100 dark:hover:bg-[#2a2724] transition">С галочкой</button>
-            <button onclick="setFeedFilter('mine')" id="feedTabMine" class="px-2.5 sm:px-3 py-1 rounded-xl text-xs font-semibold text-slate-500 dark:text-[#8d887c] hover:bg-slate-100 dark:hover:bg-[#2a2724] transition">Мои</button>
-          </div>
+            </button><div class="flex items-center gap-1 flex-shrink-0">
+              <button onclick="setFeedFilter('all')" id="feedTabAll" class="px-3.5 py-2 rounded-full text-xs font-semibold hg-accent-bg text-white transition">Для вас</button>
+              <button onclick="setFeedFilter('mine')" id="feedTabMine" class="px-3.5 py-2 rounded-full text-xs font-semibold text-slate-500 dark:text-[#8d887c] hover:bg-slate-100 dark:hover:bg-[#2a2724] transition">Мои</button>
+            </div>
         </header>
 
         <div id="feedScrollArea" class="flex-1 overflow-y-auto custom-scroll px-3 sm:px-6 py-4 select-text">
@@ -736,6 +792,7 @@ div:has(>.hg-actions){flex-wrap:wrap;gap:8px}
                         <svg class="w-4 h-4 hg-accent-text" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2zM8.5 9.5a1.2 1.2 0 100 .01M3 17l5-5 4 4 3-3 6 6"/></svg>
                         <span>Фото</span>
                       </button>
+                      <button type="button" onclick="createFeedPoll()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#2b2d31] hover:bg-slate-200 dark:hover:bg-[#383a40] text-xs font-semibold transition">Опрос</button>
                       <span id="feedCharCounter" class="text-[11px] text-slate-400">0 / 500</span>
                     </div>
                     <button type="button" onclick="publishFeedPost()" class="px-5 py-2 rounded-xl hg-accent-bg text-white text-xs font-bold transition active:translate-y-px">
@@ -872,38 +929,50 @@ div:has(>.hg-actions){flex-wrap:wrap;gap:8px}
             </div>
 
 <div id="composerNormalPill" class="flex-1 min-w-0 flex items-end gap-1.5">            <!-- Анимированная панель записи голосового в стиле Telegram -->
-            <div id="voiceRecordingBar" class="hidden hg-rec-bar">
-              <span class="hg-rec-dot"></span>
-              <span id="voiceRecTimer" class="hg-rec-timer">0:00</span>
+            <div id="voiceRecordingBar" class="hidden hg-rec-bar hg-tg-desk-rec">
+              <div class="hg-rec-left">
+                <span class="hg-rec-dot"></span>
+                <span id="voiceRecTimer" class="hg-rec-timer">00:00,0</span>
+              </div>
               <div id="voiceRecWave" class="hg-rec-wave">
                 <span class="hg-rec-bar-item is-anim" style="animation-delay:0.00s"></span>
-                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.08s"></span>
-                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.16s"></span>
-                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.24s"></span>
-                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.32s"></span>
-                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.40s"></span>
-                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.48s"></span>
-                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.56s"></span>
-                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.64s"></span>
-                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.00s"></span>
-                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.08s"></span>
-                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.16s"></span>
-                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.24s"></span>
-                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.32s"></span>
-                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.40s"></span>
-                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.48s"></span>
-                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.56s"></span>
-                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.64s"></span>
-                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.00s"></span>
-                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.08s"></span>
-                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.16s"></span>
-                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.24s"></span>
-                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.32s"></span>
-                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.40s"></span>
-                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.48s"></span>
-                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.56s"></span>
+<span class="hg-rec-bar-item is-anim" style="animation-delay:0.07s"></span>
+<span class="hg-rec-bar-item is-anim" style="animation-delay:0.14s"></span>
+<span class="hg-rec-bar-item is-anim" style="animation-delay:0.21s"></span>
+<span class="hg-rec-bar-item is-anim" style="animation-delay:0.28s"></span>
+<span class="hg-rec-bar-item is-anim" style="animation-delay:0.35s"></span>
+<span class="hg-rec-bar-item is-anim" style="animation-delay:0.42s"></span>
+<span class="hg-rec-bar-item is-anim" style="animation-delay:0.49s"></span>
+<span class="hg-rec-bar-item is-anim" style="animation-delay:0.00s"></span>
+<span class="hg-rec-bar-item is-anim" style="animation-delay:0.07s"></span>
+<span class="hg-rec-bar-item is-anim" style="animation-delay:0.14s"></span>
+<span class="hg-rec-bar-item is-anim" style="animation-delay:0.21s"></span>
+<span class="hg-rec-bar-item is-anim" style="animation-delay:0.28s"></span>
+<span class="hg-rec-bar-item is-anim" style="animation-delay:0.35s"></span>
+<span class="hg-rec-bar-item is-anim" style="animation-delay:0.42s"></span>
+<span class="hg-rec-bar-item is-anim" style="animation-delay:0.49s"></span>
+<span class="hg-rec-bar-item is-anim" style="animation-delay:0.00s"></span>
+<span class="hg-rec-bar-item is-anim" style="animation-delay:0.07s"></span>
+<span class="hg-rec-bar-item is-anim" style="animation-delay:0.14s"></span>
+<span class="hg-rec-bar-item is-anim" style="animation-delay:0.21s"></span>
+<span class="hg-rec-bar-item is-anim" style="animation-delay:0.28s"></span>
+<span class="hg-rec-bar-item is-anim" style="animation-delay:0.35s"></span>
+<span class="hg-rec-bar-item is-anim" style="animation-delay:0.42s"></span>
+<span class="hg-rec-bar-item is-anim" style="animation-delay:0.49s"></span>
+<span class="hg-rec-bar-item is-anim" style="animation-delay:0.00s"></span>
+<span class="hg-rec-bar-item is-anim" style="animation-delay:0.07s"></span>
+<span class="hg-rec-bar-item is-anim" style="animation-delay:0.14s"></span>
+<span class="hg-rec-bar-item is-anim" style="animation-delay:0.21s"></span>
+<span class="hg-rec-bar-item is-anim" style="animation-delay:0.28s"></span>
+<span class="hg-rec-bar-item is-anim" style="animation-delay:0.35s"></span>
+<span class="hg-rec-bar-item is-anim" style="animation-delay:0.42s"></span>
+<span class="hg-rec-bar-item is-anim" style="animation-delay:0.49s"></span>
               </div>
-              <button type="button" onclick="cancelVoiceRecording()" title="Отменить запись" class="hg-rec-cancel"> Отмена</button>
+              <div id="voiceRecHint" class="hg-rec-hint">Нажмите «Отмена», чтобы удалить запись</div>
+              <button type="button" onclick="cancelVoiceRecording()" title="Отменить запись" class="hg-rec-cancel">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                <span>Отмена</span>
+              </button>
             </div>
 
             <!-- Единая современная капсула ввода в стиле Discord / Telegram -->
@@ -996,9 +1065,22 @@ div:has(>.hg-actions){flex-wrap:wrap;gap:8px}
 
             </div>
 
-            <div class="hg-voice-send-wrap">
+            <div id="hgVoiceSendWrap" class="hg-voice-send-wrap relative flex items-center justify-center">
+              <!-- Всплывающая капсула замка / быстрой отправки как в Telegram Desktop -->
+              <div id="voiceLockPill" class="hidden hg-voice-lock-pill">
+                <div class="hg-lock-icon" title="Запись закреплена">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11V8a7 7 0 0114 0v3M5.5 11h13a1.5 1.5 0 011.5 1.5v7a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 014 19.5v-7A1.5 1.5 0 015.5 11zM12 15v2.5"/></svg>
+                </div>
+                <button type="button" onclick="handleMainActionBtn()" title="Отправить сейчас" class="hg-lock-send-up">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14.5l6-6 6 6"/></svg>
+                </button>
+              </div>
+              <!-- Живая органическая аура звука вокруг кнопки -->
+              <span id="voiceAuraOuter" class="hidden hg-voice-aura-outer"></span>
+              <span id="voiceAuraBlob" class="hidden hg-voice-aura"></span>
+              <span id="voiceAuraRipple" class="hidden hg-voice-ripple"></span>
               <button id="btnMainSend" onclick="handleMainActionBtn()" title="Отправить" class="relative z-10 w-12 h-12 rounded-full hg-accent-bg text-white flex items-center justify-center transition active:scale-95 flex-shrink-0">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M20.6 3.4L3.9 10.1a.8.8 0 00.05 1.5l4.5 1.6 1.7 5.3a.8.8 0 001.4.2l2.3-2.9 4.1 3a.8.8 0 001.3-.5L21.6 4.4a.8.8 0 00-1-1z"/></svg>
+                <svg id="btnMainSendIcon" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M20.6 3.4L3.9 10.1a.8.8 0 00.05 1.5l4.5 1.6 1.7 5.3a.8.8 0 001.4.2l2.3-2.9 4.1 3a.8.8 0 001.3-.5L21.6 4.4a.8.8 0 00-1-1z"/></svg>
               </button>
             </div>
           </div>
@@ -1702,6 +1784,7 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
     let feedFilter = 'all';
     let feedPendingImage = '';
     const openCommentsPosts = new Set();
+    let activePostCommentsId = null;
 
     let currentUserId = null;
     let activeChatId = 'global_chat';
@@ -5315,6 +5398,8 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
     }
     function renderIfLoggedInNow() {
       if (!currentUserId || !usersMap[currentUserId]) return;
+        hgResolvePublicProfileRoute();
+        hgSyncAdminVisibility();
       const safe = (name, fn) => { try { fn(); } catch (e) { console.warn('render step failed:', name, e); } };
       // Сначала главное — открытый чат/лента, чтобы сообщение появлялось мгновенно
       if (isFeedOpen) safe('feed', renderFeedView);
@@ -5852,7 +5937,7 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
       }
       const inp = document.getElementById('feedPostInput');
       const text = (inp?.value || '').trim();
-      if (!text && !feedPendingImage) {
+      if (!text && !feedPendingImage && !window.__hgPendingFeedPoll) {
         showToast('Напишите текст или добавьте фото', 'error');
         return;
       }
@@ -5876,6 +5961,7 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
         imageUrl: feedPendingImage || '',
         likes: [],
         comments: [],
+        ...(window.__hgPendingFeedPoll ? { poll: window.__hgPendingFeedPoll } : {}),
         timestamp: Date.now()
       };
       if (inp) inp.value = '';
@@ -5883,9 +5969,32 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
       if (tagsInp) tagsInp.value = '';
       updateFeedCharCount();
       clearFeedPostImage();
+      window.__hgPendingFeedPoll = null;
+      document.getElementById('hgFeedPollPending')?.remove();
       await dbSet('hg_posts', id, postObj);
       playSound('send');
       showToast('Пост опубликован!', 'success');
+    };
+
+    window.createFeedPoll = function() {
+      const question = (window.prompt('Вопрос для опроса:') || '').trim();
+      if (!question) return;
+      const raw = window.prompt('Варианты ответа через точку с запятой (от 2 до 6):', 'Да;Нет');
+      if (raw === null) return;
+      const options = [...new Set(raw.split(';').map(x => x.trim()).filter(Boolean))].slice(0, 6);
+      if (options.length < 2) { showToast('Добавьте минимум два варианта', 'error'); return; }
+      window.__hgPendingFeedPoll = { question: question.slice(0, 180), options: options.map(x => x.slice(0, 90)), votes: {} };
+      const input = document.getElementById('feedPostInput'); input?.focus();
+      let state = document.getElementById('hgFeedPollPending');
+      if (!state && input) { state=document.createElement('div'); state.id='hgFeedPollPending'; state.className='text-xs hg-accent-text font-semibold'; input.after(state); }
+      if (state) state.textContent = 'Опрос готов: ' + question;
+      showToast('Опрос будет добавлен к публикации', 'success');
+    };
+    window.voteFeedPoll = async function(postId, optionIndex) {
+      const post = postsList.find(p => p.id === postId);
+      if (!post || !currentUserId || !post.poll || !Array.isArray(post.poll.options) || optionIndex < 0 || optionIndex >= post.poll.options.length) return;
+      const poll = { ...post.poll, votes: { ...(post.poll.votes || {}), [currentUserId]: optionIndex } };
+      await dbUpdate('hg_posts', postId, { poll });
     };
 
     window.togglePostLike = async function(postId) {
@@ -5899,39 +6008,110 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
     };
 
     window.togglePostComments = function(postId) {
-      if (openCommentsPosts.has(postId)) openCommentsPosts.delete(postId);
-      else openCommentsPosts.add(postId);
-      renderFeedView();
+      window.openPostCommentsModal(postId);
+    };
+
+    window.closePostComments = function() {
+      activePostCommentsId = null;
+      window.__hgPendingCommentImage = '';
+      document.getElementById('hgPostCommentsModal')?.remove();
+      document.body.classList.remove('hg-comments-open');
+      document.removeEventListener('keydown', hgCommentsEscapeHandler);
+    };
+    function hgCommentsEscapeHandler(event) { if (event.key === 'Escape') window.closePostComments(); }
+
+    window.openPostCommentsModal = function(postId) {
+      const post = postsList.find(p => String(p.id) === String(postId));
+      if (!post) return;
+      activePostCommentsId = postId;
+      const comments = Array.isArray(post.comments) ? post.comments : [];
+      const author = usersMap[post.authorId] || { id: post.authorId, displayName: 'Пользователь', initials: '?', avatarColor: 'bg-slate-600', badges: {} };
+      const rows = comments.length ? comments.map(c => {
+        const ca = usersMap[c.authorId] || { id: c.authorId, displayName: 'Пользователь', initials: '?', avatarColor: 'bg-slate-600', badges: {} };
+        const canDel = c.authorId === currentUserId || post.authorId === currentUserId || isAdmin();
+        const likes = Array.isArray(c.likes) ? c.likes : [];
+        const liked = !!currentUserId && likes.includes(currentUserId);
+        const own = c.authorId === currentUserId;
+        return `<article class="hgx-thread-row ${own ? 'is-own' : ''}" data-comment-id="${escapeHtml(c.id)}">
+          ${avatarBoxHtml(ca, 'w-10 h-10 rounded-full text-[10px] cursor-pointer flex-shrink-0', `onclick="openUserProfile('${escapeHtml(ca.id)}')"`)}
+          <div class="hgx-thread-content">
+            <div class="hgx-thread-bubble">
+              <div class="hgx-thread-meta"><span class="hgx-thread-name" onclick="openUserProfile('${escapeHtml(ca.id)}')">${escapeHtml(ca.displayName || ca.username || 'Пользователь')}</span><span class="hgx-thread-time">${formatPostRelativeTime(c.timestamp)}</span>${canDel ? `<button type="button" class="hgx-thread-delete" title="Удалить комментарий" aria-label="Удалить комментарий" onclick="deletePostComment('${escapeHtml(postId)}','${escapeHtml(c.id)}')">${hgIco('trash','w-4 h-4')}</button>` : ''}</div>
+              ${c.text ? `<div class="hgx-thread-text">${formatMessageBodyHtml(c.text)}</div>` : ''}
+              ${c.imageUrl ? `<img class="hgx-thread-image" src="${escapeHtml(c.imageUrl)}" alt="Фото в комментарии" loading="lazy" onclick="window.openMediaLightbox&&openMediaLightbox('${escapeHtml(c.imageUrl)}','','image','comment.jpg')">` : ''}
+            </div>
+            <div class="hgx-thread-actions"><span>${formatPostRelativeTime(c.timestamp)}</span><button type="button" class="hgx-thread-like ${liked ? 'is-liked' : ''}" onclick="togglePostCommentLike('${escapeHtml(postId)}','${escapeHtml(c.id)}')" aria-label="Нравится комментарий">${hgIco('heart','w-4 h-4')}<span>${likes.length || ''}</span></button></div>
+          </div>
+        </article>`;
+      }).join('') : `<div class="hgx-thread-empty"><div class="hgx-thread-empty-icon">${hgIco('message-circle','w-7 h-7')}</div><strong>Пока нет комментариев</strong><span>Напишите первое сообщение в обсуждении.</span></div>`;
+      let modal = document.getElementById('hgPostCommentsModal');
+      if (!modal) { modal = document.createElement('div'); modal.id = 'hgPostCommentsModal'; document.body.appendChild(modal); }
+      document.body.classList.add('hg-comments-open');
+      document.removeEventListener('keydown', hgCommentsEscapeHandler);
+      document.addEventListener('keydown', hgCommentsEscapeHandler);
+      const commentCountLabel = comments.length === 1 ? '1 комментарий' : (comments.length > 1 && comments.length < 5 ? `${comments.length} комментария` : `${comments.length} комментариев`);
+      const pendingImage = window.__hgPendingCommentImage || '';
+      modal.innerHTML = `<div class="hgx-thread-backdrop" onclick="if(event.target===this)closePostComments()"><section class="hgx-thread-panel" role="dialog" aria-modal="true" aria-label="Комментарии к публикации"><header class="hgx-thread-header"><div><strong>Обсуждение</strong><span>${commentCountLabel}</span></div><button type="button" class="hgx-thread-close" onclick="closePostComments()" aria-label="Закрыть">${hgIco('close')}</button></header><div class="hgx-thread-post"><div class="hgx-thread-post-author">${avatarBoxHtml(author,'w-8 h-8 rounded-full text-[10px]')}<strong>${escapeHtml(author.displayName || author.username || 'Пользователь')}</strong><span>${formatPostRelativeTime(post.timestamp || post.createdAt)}</span></div>${post.text ? `<div class="hgx-thread-post-text">${formatMessageBodyHtml(post.text)}</div>` : ''}${post.imageUrl ? `<img src="${escapeHtml(post.imageUrl)}" alt="" loading="lazy" class="hgx-thread-post-image">` : ''}</div><div class="hgx-thread-list" role="log" aria-live="polite">${rows}</div><form class="hgx-thread-compose" onsubmit="event.preventDefault();submitPostComment('${escapeHtml(postId)}')"><input id="hgCommentImageInput" type="file" accept="image/*" hidden onchange="handlePostCommentImage(event,'${escapeHtml(postId)}')"><button class="hgx-thread-attach" type="button" title="Прикрепить фото" aria-label="Прикрепить фото" onclick="document.getElementById('hgCommentImageInput').click()">${hgIco('image','w-5 h-5')}</button><div class="hgx-thread-compose-main">${pendingImage ? `<div class="hgx-thread-preview"><img src="${escapeHtml(pendingImage)}" alt="Предпросмотр"><button type="button" onclick="clearPostCommentImage()" aria-label="Убрать фото">${hgIco('close','w-4 h-4')}</button></div>` : ''}<input id="commentInput_${escapeHtml(postId)}" type="text" maxlength="250" autocomplete="off" placeholder="Написать сообщение…" aria-label="Написать комментарий"></div><button type="submit" title="Отправить сообщение" aria-label="Отправить комментарий">${hgIco('send','w-5 h-5')}</button></form></section></div>`;
+      const inp = document.getElementById('commentInput_' + postId);
+      if (inp) setTimeout(() => inp.focus({ preventScroll: true }), 80);
+      const list = modal.querySelector('.hgx-thread-list');
+      if (list) list.scrollTop = list.scrollHeight;
+    };
+
+    window.handlePostCommentImage = async function(event, postId) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) { showToast('Можно прикрепить только изображение', 'error'); return; }
+      if (file.size > 12 * 1024 * 1024) { showToast('Фото должно быть меньше 12 МБ', 'error'); event.target.value=''; return; }
+      try {
+        const data = await compressChatImage(file);
+        if (data.length > 950000) { showToast('Не удалось сжать фото до допустимого размера', 'error'); return; }
+        window.__hgPendingCommentImage = data;
+        window.openPostCommentsModal(postId);
+      } catch (e) { showToast('Не удалось обработать изображение', 'error'); }
+      finally { if (event.target) event.target.value = ''; }
+    };
+    window.clearPostCommentImage = function() { window.__hgPendingCommentImage = ''; if (activePostCommentsId) window.openPostCommentsModal(activePostCommentsId); };
+
+    window.togglePostCommentLike = async function(postId, commentId) {
+      const post = postsList.find(p => String(p.id) === String(postId));
+      if (!post || !currentUserId) { showToast('Войдите, чтобы поставить отметку', 'error'); return; }
+      const comments = (Array.isArray(post.comments) ? post.comments : []).map(c => {
+        if (String(c.id) !== String(commentId)) return c;
+        const likes = Array.isArray(c.likes) ? [...c.likes] : [];
+        const i = likes.indexOf(currentUserId);
+        if (i >= 0) likes.splice(i, 1); else likes.push(currentUserId);
+        return { ...c, likes };
+      });
+      await dbUpdate('hg_posts', postId, { comments });
+      if (activePostCommentsId === postId) window.openPostCommentsModal(postId);
     };
 
     window.submitPostComment = async function(postId) {
-      const post = postsList.find(p => p.id === postId);
+      const post = postsList.find(p => String(p.id) === String(postId));
       if (!post || !currentUserId) return;
-      if (getCurrentUser()?.banned) {
-        showToast('Ваш аккаунт заблокирован', 'error');
-        return;
-      }
+      if (getCurrentUser()?.banned) { showToast('Ваш аккаунт заблокирован', 'error'); return; }
       const inp = document.getElementById('commentInput_' + postId);
       const text = (inp?.value || '').trim();
-      if (!text) return;
+      const imageUrl = window.__hgPendingCommentImage || '';
+      if (!text && !imageUrl) return;
       const comments = Array.isArray(post.comments) ? [...post.comments] : [];
-      comments.push({
-        id: 'cmt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-        authorId: currentUserId,
-        text: applyEmoticons(text),
-        timestamp: Date.now()
-      });
-      if (inp) inp.value = '';
+      comments.push({ id: 'cmt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7), authorId: currentUserId, text: applyEmoticons(text), imageUrl, likes: [], timestamp: Date.now() });
+      window.__hgPendingCommentImage = '';
       openCommentsPosts.add(postId);
       await dbUpdate('hg_posts', postId, { comments });
-      showToast('Комментарий добавлен', 'success');
+      if (activePostCommentsId === postId) window.openPostCommentsModal(postId);
+      showToast('Сообщение добавлено', 'success');
     };
 
     window.deletePostComment = async function(postId, commentId) {
-      const post = postsList.find(p => p.id === postId);
+      const post = postsList.find(p => String(p.id) === String(postId));
       if (!post) return;
-      const comments = (post.comments || []).filter(c => c.id !== commentId);
+      const comment = (post.comments || []).find(c => String(c.id) === String(commentId));
+      if (!comment || (comment.authorId !== currentUserId && post.authorId !== currentUserId && !isAdmin())) return;
+      const comments = (post.comments || []).filter(c => String(c.id) !== String(commentId));
       await dbUpdate('hg_posts', postId, { comments });
+      if (activePostCommentsId === postId) window.openPostCommentsModal(postId);
       showToast('Комментарий удалён');
     };
 
@@ -5964,9 +6144,277 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
       return new Date(ts).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }) + ' • ' + formatTime(ts);
     }
 
-    function renderFeedView() {
+        /* ===== HG FEED V2: новая карточка поста, просмотры, «Поделиться», жалобы ===== */
+    const HG_SITE_BASE = 'https://hypermes.space';
+    const hgSvg = {
+      like: '<path d="M12 20.4s-8-4.7-8-10.6A4.6 4.6 0 0112 7.5a4.6 4.6 0 018 2.3c0 5.9-8 10.6-8 10.6z"/>',
+      comment: '<path d="M5 5h14a2 2 0 012 2v8a2 2 0 01-2 2h-7l-4 3.5V17H5a2 2 0 01-2-2V7a2 2 0 012-2z"/>',
+      share: '<path d="M12 3v12M7.5 7.5L12 3l4.5 4.5M5 13v5a2 2 0 002 2h10a2 2 0 002-2v-5"/>',
+      eye: '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>',
+      more: '<circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/>',
+      flag: '<path d="M5 21V4M5 4h11l-1.6 3.5L16 11H5"/>',
+      trash: '<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.8 12.5a1 1 0 00.9.9h7.6a1 1 0 00.9-.9L17.5 7M10 11v6M14 11v6"/>',
+      pin: '<path d="M9 4h6l-1 6 3 3H7l3-3-1-6zM12 13v7"/>',
+      user: '<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.5-5.4 7-5.4s6.2 1.8 7 5.4"/>',
+      send: '<path d="M4 12l16-8-6 16-2.5-6.5L4 12z"/>',
+      close: '<path d="M6 6l12 12M18 6L6 18"/>'
+    };
+    function hgIco(name, cls) {
+      return `<svg class="${cls || 'w-[18px] h-[18px]'}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">${hgSvg[name] || ''}</svg>`;
+    }
+    function hgCompactNum(n) {
+      n = Number(n) || 0;
+      if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace('.0', '') + 'M';
+      if (n >= 1e3) return (n / 1e3).toFixed(n >= 1e4 ? 0 : 1).replace('.0', '') + 'K';
+      return String(n);
+    }
+
+    function hgPostCardHtml(post, author) {
+      const likes = Array.isArray(post.likes) ? post.likes : [];
+      const isLiked = likes.includes(currentUserId);
+      const comments = Array.isArray(post.comments) ? post.comments : [];
+      const commentsExpanded = openCommentsPosts.has(post.id);
+      const views = Array.isArray(post.views) ? post.views.length : 0;
+      const longText = String(post.text || '').length > 260 || String(post.text || '').split('\n').length > 6;
+      const topics = (post.topic || (Array.isArray(post.hashtags) && post.hashtags.length)) ? `
+        <div class="hgx-tags">
+          ${post.topic ? `<span data-v="${escapeHtml(post.topic)}" onclick="${window.HGFeed ? 'window.HGFeed.pickTopic(this.dataset.v)' : 'window.setFeedSearchFilter && window.setFeedSearchFilter(this.dataset.v)'}" class="hgx-topic">${escapeHtml(post.topic)}</span>` : ''}
+          ${(Array.isArray(post.hashtags) ? post.hashtags : []).map(tag => `<span data-v="${escapeHtml(tag)}" onclick="${window.HGFeed ? 'window.HGFeed.pickTag(this.dataset.v)' : 'window.setFeedSearchFilter && window.setFeedSearchFilter(\'#\'+this.dataset.v)'}" class="hgx-tag">#${escapeHtml(tag)}</span>`).join('')}
+        </div>` : '';
+
+      const commentsHtml = !commentsExpanded ? '' : `
+        <div class="hgx-cm">
+          ${comments.length ? comments.map(c => {
+            const cAuthor = usersMap[c.authorId] || { id: c.authorId, displayName: 'Пользователь', initials: '?', avatarColor: 'bg-slate-600', badges: {} };
+            const canDelCmt = c.authorId === currentUserId || post.authorId === currentUserId || isAdmin();
+            return `
+              <div class="hgx-cm-row">
+                ${avatarBoxHtml(cAuthor, 'w-8 h-8 rounded-full text-[10px] cursor-pointer flex-shrink-0', `onclick="openUserProfile('${cAuthor.id}')"`)}
+                <div class="hgx-main">
+                  <div class="hgx-head">
+                    <span class="hgx-name" style="font-size:13.5px" onclick="openUserProfile('${cAuthor.id}')"><span class="truncate">${escapeHtml(cAuthor.displayName)}</span>${renderBadges(cAuthor.badges, true)}</span>
+                    <span class="hgx-time">${formatPostRelativeTime(c.timestamp)}</span>
+                    ${canDelCmt ? `<button type="button" class="hgx-more" style="width:26px;height:26px" title="Удалить комментарий" onclick="deletePostComment('${post.id}','${c.id}')">${hgIco('trash', 'w-4 h-4')}</button>` : ''}
+                  </div>
+                  <div class="hgx-ctext">${formatMessageBodyHtml(c.text)}</div>
+                </div>
+              </div>`;
+          }).join('') : `<div class="hgx-muted" style="font-size:12.5px;padding:4px 0">Комментариев пока нет. Напишите первый!</div>`}
+          <div class="hgx-cm-in">
+            <input id="commentInput_${post.id}" type="text" maxlength="250" onkeydown="if(event.key==='Enter'){event.preventDefault();submitPostComment('${post.id}');}" placeholder="Написать комментарий..." />
+            <button type="button" title="Отправить" onclick="submitPostComment('${post.id}')">${hgIco('send', 'w-[18px] h-[18px]')}</button>
+          </div>
+        </div>`;
+
+      return `
+        <article class="hgx-post msg-animate" data-post-id="${post.id}">
+          <div class="hgx-row">
+            <div onclick="openUserProfile('${author.id}')" style="cursor:pointer;flex-shrink:0">${avatarBoxHtml(author, 'w-11 h-11 rounded-full text-xs')}</div>
+            <div class="hgx-main">
+              <div class="hgx-head">
+                <span class="hgx-name" title="${escapeHtml(author.username || '')}" onclick="openUserProfile('${author.id}')"><span class="truncate">${hgNameHtml(author)}</span>${renderBadges(author.badges, true)}${author.customTitle ? `<span class="hgx-chip">${escapeHtml(author.customTitle)}</span>` : ''}</span>
+                <span class="hgx-time">${formatPostRelativeTime(post.timestamp)}</span>
+                ${post.pinned ? `<span class="hgx-chip">Закреплено</span>` : ''}
+                <button type="button" class="hgx-more" title="Ещё" onclick="hgPostMenu('${post.id}', this, event)">${hgIco('more', 'w-5 h-5')}</button>
+              </div>
+              ${topics}
+              ${post.text ? `<div class="hg-ptext hgx-text" ${longText ? 'data-long' : ''}>${formatMessageBodyHtml(post.text)}</div>` : ''}
+              ${post.imageUrl ? `<img class="hgx-img" src="${escapeHtml(post.imageUrl)}" alt="" loading="lazy" decoding="async" onclick="openFeedPostMedia('${post.id}')" />` : ''}
+              ${post.poll && Array.isArray(post.poll.options) ? `<div class="hg-post-poll"><div class="hg-post-poll-q">${escapeHtml(post.poll.question || 'Опрос')}</div>${post.poll.options.map((opt, oi) => { const votes = post.poll.votes || {}; const total = Object.keys(votes).length; const count = Object.values(votes).filter(v => Number(v) === oi).length; const selected = String(votes[currentUserId]) === String(oi); return `<button type="button" class="hg-post-poll-option ${selected ? 'is-selected' : ''}" onclick="voteFeedPoll('${post.id}',${oi})"><span>${escapeHtml(opt)}</span><span class="hg-post-poll-count">${total ? Math.round(count / total * 100) : 0}% · ${count}</span><i style="width:${total ? count / total * 100 : 0}%"></i></button>`; }).join('')}<div class="hg-post-poll-total">${Object.keys(post.poll.votes || {}).length} голосов</div></div>` : ''}
+              <div class="hgx-act">
+                <button type="button" data-like-post="${post.id}" onclick="togglePostLike('${post.id}', this)" class="hgx-btn hg-like-btn relative ${isLiked ? 'is-liked text-rose-500' : ''}" title="Нравится">
+                  <svg class="hg-like-heart w-[18px] h-[18px]" fill="${isLiked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">${hgSvg.like}</svg>
+                  <span class="hg-like-count tabular-nums">${likes.length}</span>
+                </button>
+                <button type="button" onclick="togglePostComments('${post.id}')" class="hgx-btn ${commentsExpanded ? 'hg-accent-text' : ''}" title="Комментарии">
+                  ${hgIco('comment')}<span class="tabular-nums">${comments.length}</span>
+                </button>
+                <button type="button" onclick="shareFeedPost('${post.id}')" class="hgx-btn" title="Поделиться">${hgIco('share')}</button>
+                <span class="hgx-views" title="Просмотры">${hgIco('eye', 'w-[17px] h-[17px]')}<span class="tabular-nums">${hgCompactNum(views)}</span></span>
+              </div>
+              ${commentsHtml}
+            </div>
+          </div>
+        </article>`;
+    }
+
+    /* ---- просмотры: пост засчитывается, когда его видно ≥50% хотя бы 1.2 сек ---- */
+    const hgSeenPosts = new Set();
+    let hgViewIO = null;
+    let hgViewChain = Promise.resolve();
+    function hgCountView(id) {
+      if (hgSeenPosts.has(id) || document.hidden || !currentUserId) return;
+      const p = postsList.find(x => x.id === id);
+      if (!p) return;
+      hgSeenPosts.add(id);
+      if ((Array.isArray(p.views) ? p.views : []).includes(currentUserId)) return;
+      hgViewChain = hgViewChain.then(() => {
+        const cur = postsList.find(x => x.id === id);
+        if (!cur) return;
+        const v = Array.isArray(cur.views) ? cur.views : [];
+        if (v.includes(currentUserId)) return;
+        return dbUpdate('hg_posts', id, { views: [...v, currentUserId] });
+      }).catch(() => hgSeenPosts.delete(id));
+    }
+    function hgObservePostViews() {
+      if (!('IntersectionObserver' in window)) return;
+      if (!hgViewIO) {
+        hgViewIO = new IntersectionObserver(entries => {
+          entries.forEach(en => {
+            const el = en.target;
+            if (en.isIntersecting && en.intersectionRatio >= 0.5) {
+              if (!el.__hgT) el.__hgT = setTimeout(() => { el.__hgT = 0; hgCountView(el.dataset.postId); }, 1200);
+            } else if (el.__hgT) { clearTimeout(el.__hgT); el.__hgT = 0; }
+          });
+        }, { threshold: [0, 0.5] });
+      }
+      document.querySelectorAll('#feedPostsList article[data-post-id]').forEach(el => {
+        if (el.__hgObs) return;
+        el.__hgObs = 1;
+        hgViewIO.observe(el);
+      });
+    }
+
+    /* ---- «Поделиться» ---- */
+    window.shareFeedPost = async function(postId) {
+      const post = postsList.find(p => p.id === postId);
+      if (!post) return;
+      const ch = post.channelId && chatsMap[post.channelId];
+      const name = (ch && hgCanPostAs(ch, post.authorId) ? ch.title : usersMap[post.authorId]?.displayName) || 'Hyperchat';
+      const snippet = String(post.text || '').replace(/\s+/g, ' ').trim().slice(0, 140);
+      const url = `${HG_SITE_BASE}/?post=${encodeURIComponent(postId)}`;
+      const text = `${name} в Hyperchat${snippet ? ': «' + snippet + (String(post.text).length > 140 ? '…' : '') + '»' : ''}`;
+      try {
+        if (navigator.share) { await navigator.share({ title: 'Hyperchat', text, url }); return; }
+      } catch (e) { if (e && e.name === 'AbortError') return; }
+      try { await navigator.clipboard.writeText(`${text}\n${url}`); showToast('Ссылка на пост скопирована', 'success'); }
+      catch (e) { showToast(url); }
+    };
+
+    /* ---- меню поста ---- */
+    function hgCloseMenus() { document.querySelectorAll('.hgx-menu').forEach(m => m.remove()); }
+    document.addEventListener('click', e => { if (!e.target.closest('.hgx-menu') && !e.target.closest('.hgx-more')) hgCloseMenus(); }, true);
+    window.addEventListener('scroll', hgCloseMenus, true);
+
+    window.hgPostMenu = function(postId, btn, ev) {
+      if (ev) ev.stopPropagation();
+      const had = document.querySelector('.hgx-menu[data-for="' + postId + '"]');
+      hgCloseMenus();
+      if (had) return;
+      const post = postsList.find(p => p.id === postId);
+      if (!post) return;
+      const ch = post.channelId && chatsMap[post.channelId];
+      const asChannel = !!(ch && hgCanPostAs(ch, post.authorId));
+      const mine = post.authorId === currentUserId;
+      const items = [];
+      items.push(['share', 'Поделиться', `shareFeedPost('${postId}')`, '']);
+      if ((mine || isAdmin()) && typeof window.togglePinFeedPost === 'function') items.push(['pin', post.pinned ? 'Открепить' : 'Закрепить', `togglePinFeedPost('${postId}')`, '']);
+      if (!mine) {
+        items.push(['flag', 'Пожаловаться на пост', `hgOpenReport('post','${postId}','${postId}')`, 'hgx-dan']);
+        if (asChannel) items.push(['flag', 'Пожаловаться на канал', `hgOpenReport('${ch.type === 'group' ? 'group' : 'channel'}','${ch.id}','${postId}')`, 'hgx-dan']);
+        else items.push(['user', 'Пожаловаться на автора', `hgOpenReport('user','${post.authorId}','${postId}')`, 'hgx-dan']);
+      }
+      if (mine || isAdmin()) items.push(['trash', 'Удалить пост', `deleteFeedPost('${postId}')`, 'hgx-dan']);
+      const m = document.createElement('div');
+      m.className = 'hgx-menu';
+      m.dataset.for = postId;
+      m.innerHTML = items.map(([ic, label, fn, cls]) => `<button type="button" class="hgx-mi ${cls}" onclick="hgCloseMenus();${fn}">${hgIco(ic, 'w-[18px] h-[18px]')}<span>${label}</span></button>`).join('');
+      document.body.appendChild(m);
+      const r = btn.getBoundingClientRect();
+      const mw = m.offsetWidth, mh = m.offsetHeight;
+      let left = Math.min(Math.max(8, r.right - mw), window.innerWidth - mw - 8);
+      let top = r.bottom + 4;
+      if (top + mh > window.innerHeight - 8) top = Math.max(8, r.top - mh - 4);
+      m.style.left = left + 'px';
+      m.style.top = top + 'px';
+    };
+
+    /* ---- жалобы ---- */
+    const HG_REPORT_REASONS = [
+      ['spam', 'Спам или реклама'],
+      ['abuse', 'Оскорбления, травля'],
+      ['violence', 'Насилие или угрозы'],
+      ['adult', 'Контент 18+'],
+      ['scam', 'Мошенничество'],
+      ['illegal', 'Незаконный контент'],
+      ['other', 'Другое']
+    ];
+    window.hgOpenReport = function(kind, target, postId) {
+      hgCloseMenus();
+      document.getElementById('hgxReport')?.remove();
+      const titles = { post: 'Пожаловаться на пост', user: 'Пожаловаться на пользователя', channel: 'Пожаловаться на канал', group: 'Пожаловаться на группу' };
+      const ov = document.createElement('div');
+      ov.id = 'hgxReport';
+      ov.className = 'hgx-ov';
+      ov.innerHTML = `
+        <div class="hgx-sheet" role="dialog" aria-modal="true">
+          <div class="hgx-sheet-h"><b>${titles[kind] || 'Пожаловаться'}</b><button type="button" class="hgx-more" onclick="document.getElementById('hgxReport').remove()">${hgIco('close', 'w-5 h-5')}</button></div>
+          <div class="hgx-muted" style="font-size:12.5px;margin:2px 0 8px">Выберите причину. Жалоба уйдёт модераторам, автор её не увидит.</div>
+          <div class="hgx-reasons">
+            ${HG_REPORT_REASONS.map(([k, l], i) => `<label class="hgx-reason"><input type="radio" name="hgxReason" value="${k}" ${i === 0 ? 'checked' : ''}><span>${l}</span></label>`).join('')}
+          </div>
+          <textarea id="hgxReportNote" maxlength="400" rows="2" placeholder="Комментарий (необязательно)"></textarea>
+          <div class="hgx-sheet-f">
+            <button type="button" class="hgx-sec" onclick="document.getElementById('hgxReport').remove()">Отмена</button>
+            <button type="button" class="hgx-pri" id="hgxReportSend">Отправить</button>
+          </div>
+        </div>`;
+      ov.addEventListener('mousedown', e => { if (e.target === ov) ov.remove(); });
+      document.body.appendChild(ov);
+      document.getElementById('hgxReportSend').onclick = async function() {
+        const reason = (ov.querySelector('input[name="hgxReason"]:checked') || {}).value || 'other';
+        const note = (document.getElementById('hgxReportNote').value || '').trim();
+        this.disabled = true;
+        try {
+          if (typeof useCloud === 'undefined' || useCloud) await (typeof apiWrite === 'function' ? apiWrite : apiRequest)({ action: 'report_submit', kind, target, postId: postId || '', reason, note });
+          ov.remove();
+          showToast('Жалоба отправлена. Спасибо!', 'success');
+        } catch (e) {
+          this.disabled = false;
+          showToast(String((e && e.message) || 'Не удалось отправить жалобу'), 'error');
+        }
+      };
+    };
+    window.hgCloseMenus = hgCloseMenus;
+    /* ===== /HG FEED V2 ===== */
+
+function hgSyncAdminVisibility() {
+      const allowed = isAdmin();
+      document.querySelectorAll('button,a').forEach(el => {
+        const label = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        if (label === 'Админ-панель' || el.id === 'btnHeaderAdmin') { el.hidden = !allowed; el.style.display = allowed ? '' : 'none'; }
+      });
+    }
+
+function hgHandlePostDeepLink() {
+      if (window.__hgPostLinkHandled) return;
+      let requestedId = '';
+      try { requestedId = new URLSearchParams(window.location.search).get('post') || ''; } catch (_) {}
+      if (!requestedId) return;
+      const found = postsList.some(p => String(p.id) === String(requestedId));
+      if (!found) return; // the post may arrive on a later sync; retry on the next render
+      window.__hgPostLinkHandled = true;
+      if (feedFilter !== 'all') feedFilter = 'all';
+      if (window.__hgFeedSearchQuery) window.__hgFeedSearchQuery = '';
+      try { if (window.HGFeed && window.HGFeed.isActive()) window.HGFeed.reset(); } catch (_) {}
+      const target = document.querySelector(`#feedPostsList article[data-post-id="${CSS.escape(String(requestedId))}"]`);
+      if (!target) {
+        window.__hgPostLinkHandled = false;
+        setTimeout(() => { try { renderFeedView(); } catch (_) {} }, 80);
+        return;
+      }
+      setTimeout(() => {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        target.classList.add('hg-post-link-highlight');
+        setTimeout(() => target.classList.remove('hg-post-link-highlight'), 2600);
+      }, 100);
+    }
+
+function renderFeedView() {
       const cur = getCurrentUser();
       if (!cur) return;
+      hgResolvePublicProfileRoute();
+      hgSyncAdminVisibility();
 
       applyAvatarEl(document.getElementById('feedComposerAvatar'), cur, 'w-10 h-10 rounded-full flex items-center justify-center font-bold text-white text-sm flex-shrink-0');
       const compName = document.getElementById('feedComposerName');
@@ -5974,7 +6422,7 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
         compName.innerHTML = `<span class="truncate">${escapeHtml(cur.displayName)}</span>${renderBadges(cur.badges, true)}<span class="text-xs font-normal text-slate-400">${escapeHtml(cur.username)}</span>`;
       }
 
-      [['feedTabAll', 'all'], ['feedTabVerified', 'verified'], ['feedTabMine', 'mine']].forEach(([id, key]) => {
+      [['feedTabAll', 'all'], ['feedTabMine', 'mine']].forEach(([id, key]) => {
         const el = document.getElementById(id);
         if (!el) return;
         el.className = feedFilter === key
@@ -6049,109 +6497,11 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
         const commentsExpanded = openCommentsPosts.has(post.id);
         const canDelete = post.authorId === currentUserId || isAdmin();
 
-        return `
-          <article class="rounded-2xl bg-white dark:bg-[#1e1f22] border border-slate-200 dark:border-[#2e2b28] overflow-hidden msg-animate">
-            <!-- Шапка поста -->
-            <div class="px-4 pt-3.5 pb-2.5 flex items-center justify-between gap-2">
-              <div onclick="openUserProfile('${author.id}')" class="flex items-center gap-2.5 min-w-0 cursor-pointer group">
-                ${avatarBoxHtml(author, 'w-10 h-10 rounded-full text-xs')}
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1 flex-wrap">
-                    <span class="text-sm font-bold truncate group-hover:underline">${hgNameHtml(author)}</span>
-                    ${renderBadges(author.badges, true)}
-                    ${author.customTitle ? `<span class="text-[10px] px-1.5 py-0.2 rounded hg-accent-soft hg-accent-text font-semibold">${escapeHtml(author.customTitle)}</span>` : ''}
-                  </div>
-                  <div class="text-[11px] text-slate-500 dark:text-[#8d887c] truncate">
-                    ${escapeHtml(author.username)} • ${formatPostRelativeTime(post.timestamp)}
-                  </div>
-                </div>
-              </div>
-
-              ${canDelete ? `
-                <button onclick="deleteFeedPost('${post.id}')" title="Удалить пост" class="p-1.5 rounded-lg hover:bg-red-500/15 text-slate-400 hover:text-red-500 transition text-xs">
-                  
-                </button>
-              ` : ''}
-            </div>
-
-            <!-- Тема и хэштеги поста -->
-            ${(post.topic || (Array.isArray(post.hashtags) && post.hashtags.length)) ? `
-              <div class="px-4 pb-2 flex items-center gap-1.5 flex-wrap">
-                ${post.topic ? `<span onclick="window.setFeedSearchFilter && window.setFeedSearchFilter('${escapeHtml(post.topic)}')" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold hg-accent-soft hg-accent-text cursor-pointer">${escapeHtml(post.topic)}</span>` : ''}
-                ${(Array.isArray(post.hashtags) ? post.hashtags : []).map(tag => `<span onclick="window.setFeedSearchFilter && window.setFeedSearchFilter('#${escapeHtml(tag)}')" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-[#2b2d31] text-sky-400 cursor-pointer">#${escapeHtml(tag)}</span>`).join('')}
-              </div>
-            ` : ''}
-
-            <!-- Текст поста -->
-            ${post.text ? `
-              <div class="hg-ptext px-4 pb-3 text-sm leading-relaxed whitespace-pre-wrap break-words" ${String(post.text||'').length > 260 || String(post.text||'').split('\n').length > 6 ? 'data-long' : ''}>${formatMessageBodyHtml(post.text)}</div>
-            ` : ''}
-
-            <!-- Картинка поста (Instagram style) -->
-            ${post.imageUrl ? `
-              <div class="bg-black/30 border-y border-slate-200/70 dark:border-[#2b2d31]">
-                <img src="${escapeHtml(post.imageUrl)}" alt="" loading="lazy" onclick="openFeedPostMedia('${post.id}')" class="w-full max-h-[460px] object-contain mx-auto cursor-pointer hover:opacity-95 transition" />
-              </div>
-            ` : ''}
-
-            <!-- Панель действий (Лайк, Комментарии, Поделиться) -->
-            <div class="px-4 py-2.5 flex items-center gap-5 border-t border-slate-200/70 dark:border-[#2b2d31] text-xs font-semibold">
-              <button onclick="togglePostLike('${post.id}')" class="flex items-center gap-1.5 transition ${isLiked ? 'text-rose-500' : 'text-slate-500 dark:text-[#949ba4] hover:text-rose-500'}">
-                <svg class="w-4 h-4" fill="${isLiked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.4s-8-4.7-8-10.6A4.6 4.6 0 0112 7.5a4.6 4.6 0 018 2.3c0 5.9-8 10.6-8 10.6z"/></svg>
-                <span>${likes.length}</span>
-              </button>
-
-              <button onclick="togglePostComments('${post.id}')" class="flex items-center gap-1.5 transition ${commentsExpanded ? 'hg-accent-text' : 'text-slate-500 dark:text-[#949ba4] hover:text-slate-900 dark:hover:text-white'}">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a2 2 0 012 2v8a2 2 0 01-2 2h-7l-4 3.5V17H5a2 2 0 01-2-2V7a2 2 0 012-2z"/></svg>
-                <span>${comments.length}</span>
-              </button>
-
-              <button onclick="shareFeedPost('${post.id}')" class="flex items-center gap-1.5 text-slate-500 dark:text-[#949ba4] hover:text-slate-900 dark:hover:text-white transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a2.6 2.6 0 100-5.2A2.6 2.6 0 0018 8zM6 14.6a2.6 2.6 0 100-5.2 2.6 2.6 0 000 5.2zM18 21.2a2.6 2.6 0 100-5.2 2.6 2.6 0 000 5.2zM8.3 10.9l7.4-4.2M8.3 13.1l7.4 4.2"/></svg>
-                <span>Поделиться</span>
-              </button>
-            </div>
-
-            <!-- Комментарии -->
-            ${commentsExpanded ? `
-              <div class="px-4 py-3 bg-slate-50/70 dark:bg-[#18191c] border-t border-slate-200/70 dark:border-[#2b2d31] space-y-2.5">
-                ${comments.length ? `
-                  <div class="space-y-2 max-h-60 overflow-y-auto custom-scroll pr-1">
-                    ${comments.map(c => {
-                      const cAuthor = usersMap[c.authorId] || { id: c.authorId, displayName: 'Пользователь', initials: '?', avatarColor: 'bg-slate-600', badges: {} };
-                      const canDelCmt = c.authorId === currentUserId || post.authorId === currentUserId || isAdmin();
-                      return `
-                        <div class="flex items-start gap-2 text-xs">
-                          ${avatarBoxHtml(cAuthor, 'w-7 h-7 rounded-full text-[10px] cursor-pointer mt-0.5', `onclick="openUserProfile('${cAuthor.id}')"`)}
-                          <div class="flex-1 min-w-0 p-2 rounded-xl bg-white dark:bg-[#232428]">
-                            <div class="flex items-center justify-between gap-1">
-                              <div onclick="openUserProfile('${cAuthor.id}')" class="font-bold flex items-center gap-1 cursor-pointer hover:underline truncate">
-                                <span class="truncate">${escapeHtml(cAuthor.displayName)}</span>
-                                ${renderBadges(cAuthor.badges, true)}
-                              </div>
-                              <div class="flex items-center gap-1.5 flex-shrink-0 text-[10px] text-slate-400">
-                                <span>${formatPostRelativeTime(c.timestamp)}</span>
-                                ${canDelCmt ? `<button onclick="deletePostComment('${post.id}','${c.id}')" class="text-red-400 hover:text-red-500"></button>` : ''}
-                              </div>
-                            </div>
-                            <div class="mt-0.5 whitespace-pre-wrap break-words">${formatMessageBodyHtml(c.text)}</div>
-                          </div>
-                        </div>
-                      `;
-                    }).join('')}
-                  </div>
-                ` : `<div class="text-[11px] text-slate-400">Комментариев пока нет. Напишите первый!</div>`}
-
-                <div class="flex items-center gap-2 pt-1">
-                  <input id="commentInput_${post.id}" type="text" maxlength="250" onkeydown="if(event.key==='Enter'){event.preventDefault();submitPostComment('${post.id}');}" placeholder="Написать комментарий..." class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-[#111214] text-xs focus:outline-none" />
-                  <button onclick="submitPostComment('${post.id}')" class="px-3.5 py-2 rounded-xl hg-accent-bg text-white text-xs font-bold transition"></button>
-                </div>
-              </div>
-            ` : ''}
-          </article>
-        `;
+        return hgPostCardHtml(post, author);
       }).join('');
       setHtmlIfChanged(listEl, nextFeedHtml);
+      hgObservePostViews();
+      hgHandlePostDeepLink();
     }
 
     window.selectChat = function(chatId) {
@@ -7466,11 +7816,34 @@ window.__hgSeekVoice = function(e, msgId) {
       }
     };
 
-    window.openUserProfile = function(userId) {
-      if (!usersMap[userId]) return;
+    window.openUserProfile = function(userId, fromRoute = false) {
+      const profileUser = usersMap[userId];
+      if (!profileUser) return;
       infoTarget = { type: 'user', id: userId };
       showInfoPanel();
+      const handle = String(profileUser.username || '').replace(/^@/, '').trim();
+      if (!fromRoute && handle && /^[\p{L}\p{N}_.-]+$/u.test(handle)) {
+        try { history.pushState({ hgProfile: userId }, '', '/@' + encodeURIComponent(handle)); } catch (e) {}
+      }
     };
+    let __hgProfileRouteHandled = false;
+    function hgResolvePublicProfileRoute() {
+      const m = location.pathname.match(/^\/@([^/]+)(?:\/(channel|group)(?:\/([^/]+))?)?\/?$/);
+      if (!m || __hgProfileRouteHandled) return;
+      let handle = ''; try { handle = decodeURIComponent(m[1]).replace(/^@/, '').toLowerCase(); } catch (e) { return; }
+      const user = Object.values(usersMap).find(u => String(u.username || '').replace(/^@/, '').toLowerCase() === handle);
+      if (!user) return;
+      if (m[2]) {
+        const type = m[2] === 'channel' ? 'channel' : 'group';
+        const publicChats = Object.values(chatsMap).filter(c => c && c.isPublic && c.ownerId === user.id && c.type === type && (!m[3] || String(c.id) === decodeURIComponent(m[3])));
+        if (publicChats.length === 1) { __hgProfileRouteHandled = true; infoTarget = { type: 'chat', id: publicChats[0].id }; showInfoPanel(); }
+      } else { __hgProfileRouteHandled = true; window.openUserProfile(user.id, true); }
+    }
+    window.addEventListener('popstate', () => {
+      __hgProfileRouteHandled = false;
+      if (!/^\/@/.test(location.pathname)) { if (infoTarget?.type === 'user') window.closeInfoPanel(); }
+      else hgResolvePublicProfileRoute();
+    });
 
     function showInfoPanel() {
       const p = document.getElementById('rightInfoPanel');
@@ -8198,10 +8571,10 @@ window.__hgSeekVoice = function(e, msgId) {
             <div class="p-4 rounded-2xl bg-slate-100/70 dark:bg-[#262421] border border-slate-200 dark:border-[#36322e] space-y-2.5">
               <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-[#8d887c]">Правовая информация и авторы</div>
               <div class="flex flex-col gap-2 pt-1 text-xs font-semibold">
-                <a href="https://telegra.ph/Politika-Konficialnosti-Hypermes-12-10" target="_blank" rel="noopener noreferrer" class="hg-accent-text hover:underline">
+                <a href="#" onclick="event.preventDefault();openLegalInfo('privacy')" class="hg-accent-text hover:underline">
                   Политика конфиденциальности HYPERMES 
                 </a>
-                <a href="https://telegra.ph/Informaciya-o-vladelce-messendzhera-Hypermes-12-10" target="_blank" rel="noopener noreferrer" class="hg-accent-text hover:underline">
+                <a href="#" onclick="event.preventDefault();openLegalInfo('authors')" class="hg-accent-text hover:underline">
                   Информация о владельце мессенджера HYPERMES 
                 </a>
               </div>
@@ -12374,11 +12747,11 @@ setInterval(drawer, 1500);
         <button type="button" id="hgV6LogoutBtn" class="py-2.5 px-3 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-400 text-xs font-bold transition">Выйти из аккаунта</button>
       </div>
       <div class="pt-2 border-t border-white/10 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-[#949ba4]">
-        <a href="https://telegra.ph/Politika-Konficialnosti-Hypermes-12-10" target="_blank" rel="noopener noreferrer" class="hg-accent-text hover:underline font-medium">
+        <a href="#" onclick="event.preventDefault();openLegalInfo('privacy')" class="hg-accent-text hover:underline font-medium">
           Политика конфиденциальности
         </a>
         <span>•</span>
-        <a href="https://telegra.ph/Informaciya-o-vladelce-messendzhera-Hypermes-12-10" target="_blank" rel="noopener noreferrer" class="hg-accent-text hover:underline font-medium">
+        <a href="#" onclick="event.preventDefault();openLegalInfo('authors')" class="hg-accent-text hover:underline font-medium">
           О владельце мессенджера
         </a>
       </div>
@@ -14036,13 +14409,7 @@ const K='hg_look',O=[['--av-r','Форма аватарок',0,50,50,v=>v+'%'],[
 let s={};try{s=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
 const set=(o,v)=>{document.documentElement.classList.add('hg-avc');document.documentElement.style.setProperty(o[0],o[5](v))};
 O.forEach(o=>o[0] in s&&set(o,s[o[0]]));
-const body=document.getElementById('settingsBody');if(body){const p=document.createElement('div');p.id='hgCustom';p.dataset.keep='1';
-const h=document.createElement('div');h.textContent='Аватарки и чат';h.className='hgc-t';p.append(h);
-const ch=document.createElement('div');ch.className='hgc-chips';[['Круг',50],['Мягкий',28],['Квадрат',6]].forEach(([t,v])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{const i=p.querySelector('input');i.value=v;i.dispatchEvent(new Event('input'))};ch.append(b)});p.append(ch);
-O.forEach(o=>{const l=document.createElement('label'),i=document.createElement('input');i.type='range';i.min=o[2];i.max=o[3];i.value=s[o[0]]??o[4];
-i.oninput=()=>{s[o[0]]=+i.value;set(o,+i.value);try{localStorage.setItem(K,JSON.stringify(s))}catch(e){}};l.append(o[1],i);p.append(l)});
-const place=()=>{const body=[...document.querySelectorAll('#settingsBody,#hgSettingsPageBody')].find(x=>x.offsetParent)||document.getElementById('settingsBody');if(!body)return;let on=false;try{on=__hgx.tab==='appearance'}catch(e){}if(!on&&p.parentNode!==body)on=/Цвет темы/.test(body.textContent);else if(!on&&p.parentNode===body)on=/Цвет темы/.test(body.textContent.replace(p.textContent,''));if(on){if(p.parentNode!==body)body.append(p)}else if(p.parentNode)p.remove()};
-let q=0;new MutationObserver(()=>{q||(q=requestAnimationFrame(()=>{q=0;place()}))}).observe(document.body,{childList:true,subtree:true});place()}
+/* Отдельный блок «Аватарки и чат» удалён: настройки уже доступны в основных разделах. */
 /* выбор «от имени канала» */
 const inp=document.getElementById('feedPostInput');if(!inp)return;
 const topic=document.getElementById('feedTopicSelect');const sel=document.createElement('select');sel.id='hgPostAs';sel.className=topic?topic.className:'';sel.hidden=true;(topic||inp).after(sel);
@@ -14331,5 +14698,650 @@ const upd=()=>{const h=document.getElementById('btnHeaderAdmin');b.hidden=!h||h.
 <style>html,body{height:var(--vvh,100%)}</style>
 <script>(()=>{const l=document.querySelector('#hgTopBar>div:first-child'),b=document.querySelector('#hgTopBar [title="Друзья"]');if(l&&b)l.prepend(b)})();
 </script>
+<style id="hgxFeedCss">
+#feedPostsList>article.hgx-post{padding:14px 16px 6px!important;overflow:visible!important}
+.hgx-row{display:flex;gap:12px;align-items:flex-start}
+.hgx-main{flex:1;min-width:0}
+.hgx-head{display:flex;align-items:center;gap:6px;min-height:26px;min-width:0}
+.hgx-name{display:inline-flex;align-items:center;gap:4px;min-width:0;font-weight:700;font-size:14.5px;cursor:pointer}
+.hgx-name:hover{text-decoration:underline}
+.hgx-time{font-size:12.5px;opacity:.55;white-space:nowrap}
+.hgx-muted{opacity:.55}
+.hgx-chip{font-size:10px;font-weight:700;padding:1px 6px;border-radius:6px;background:rgba(127,127,127,.18);white-space:nowrap}
+#feedPostsList .hgx-more{margin-left:auto;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;opacity:.6;background:transparent!important;border:0;color:inherit;padding:0!important;flex-shrink:0;cursor:pointer}
+#feedPostsList .hgx-more:hover{opacity:1;background:rgba(127,127,127,.16)!important}
+.hgx-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}
+.hgx-topic{font-size:11px;font-weight:700;padding:1px 9px;border-radius:999px;background:rgba(127,127,127,.18);cursor:pointer}
+.hgx-tag{font-size:11.5px;font-weight:600;color:#38bdf8;cursor:pointer}
+.hgx-text{font-size:15px;line-height:1.45;margin-top:2px;white-space:pre-wrap;word-break:break-word}
+#feedPostsList img.hgx-img{display:block;margin-top:10px;max-width:100%;max-height:480px;border-radius:16px!important;border:1px solid rgba(127,127,127,.2);cursor:pointer}
+.hgx-act{display:flex;align-items:center;gap:2px;margin:6px 0 4px -10px}
+#feedPostsList .hgx-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;font-size:13px;font-weight:600;opacity:.72;background:transparent!important;border:0;color:inherit;cursor:pointer;transition:background .15s,opacity .15s,color .15s}
+#feedPostsList .hgx-btn:hover{opacity:1;background:rgba(127,127,127,.16)!important}
+#feedPostsList .hgx-btn.is-liked{opacity:1}
+.hgx-views{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:13px;opacity:.55;padding-right:4px}
+.hgx-cm{margin:6px 0 8px;padding-top:8px;border-top:1px solid rgba(127,127,127,.18);display:flex;flex-direction:column;gap:10px}
+.hgx-cm-row{display:flex;gap:10px;align-items:flex-start}
+.hgx-ctext{font-size:14px;line-height:1.4;white-space:pre-wrap;word-break:break-word}
+.hgx-cm-in{display:flex;gap:8px;align-items:center}
+.hgx-cm-in input{flex:1;min-width:0;padding:10px 14px;border-radius:999px;border:0;outline:0;background:rgba(127,127,127,.16);color:inherit;font-size:14px}
+#feedPostsList .hgx-cm-in button{width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;background:var(--hg-accent,#6366f1)!important;color:#fff;border:0;padding:0!important;flex-shrink:0;cursor:pointer}
+.hgx-menu{position:fixed;z-index:10000;min-width:220px;padding:6px;border-radius:16px;background:var(--md-s2,#2a2b30);color:inherit;box-shadow:0 12px 36px rgba(0,0,0,.45);border:1px solid rgba(127,127,127,.22)}
+.hgx-mi{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:0;border-radius:11px;background:transparent;color:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer}
+.hgx-mi:hover{background:rgba(127,127,127,.18)}
+.hgx-mi.hgx-dan{color:#f87171}
+.hgx-ov{position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.hgx-sheet{width:100%;max-width:420px;max-height:90vh;overflow:auto;padding:16px;border-radius:24px;background:var(--md-s2,#232428);color:inherit;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.hgx-sheet-h{display:flex;align-items:center;justify-content:space-between;font-size:16px}
+.hgx-sheet-h .hgx-more{margin:0}
+.hgx-reasons{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}
+.hgx-reason{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;cursor:pointer;font-size:14px}
+.hgx-reason:hover{background:rgba(127,127,127,.14)}
+.hgx-reason input{accent-color:var(--hg-accent,#6366f1);width:18px;height:18px}
+.hgx-sheet textarea{width:100%;padding:10px 14px;border-radius:14px;border:0;outline:0;resize:none;background:rgba(127,127,127,.16);color:inherit;font-size:14px}
+.hgx-sheet-f{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+.hgx-sheet-f button{padding:10px 18px;border-radius:999px;border:0;font-weight:700;font-size:14px;cursor:pointer}
+.hgx-sec{background:rgba(127,127,127,.18);color:inherit}
+.hgx-pri{background:#ef4444;color:#fff}
+.hgx-pri:disabled{opacity:.5}
+@media (max-width:767px){.hgx-ov{align-items:flex-end;padding:0}.hgx-sheet{max-width:none;border-radius:24px 24px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}}
+</style>
+<style id="hgxFix2">#messagesContainer .dc-msg-row [onclick^="scrollToMsg"]{background:transparent!important;border-left:0!important;border-radius:0!important;padding:0 0 0 4px!important;box-shadow:none!important}#hgCustom{display:none!important}</style><style id="hgDesktopVoiceAnimPlus">
+  /* Enhanced Telegram Desktop Voice Recording Bar & Organic Audio Aura */
+  .hg-tg-desk-rec {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    min-height: 50px !important;
+    padding: 6px 12px 6px 16px !important;
+    border-radius: 18px !important;
+    background: color-mix(in srgb, var(--md-s2, #252429) 92%, var(--hg-accent) 8%) !important;
+    border: 1px solid color-mix(in srgb, var(--hg-accent) 28%, rgba(255, 255, 255, 0.08)) !important;
+    position: relative;
+    overflow: hidden;
+    animation: hgPanelIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  }
+  .hg-tg-desk-rec.hidden {
+    display: none !important;
+  }
+  .hg-tg-desk-rec::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--hg-accent) 12%, transparent) 0%, transparent 45%, color-mix(in srgb, var(--hg-accent) 8%, transparent) 100%);
+    pointer-events: none;
+    animation: hgRecShimmer 2.6s ease-in-out infinite;
+  }
+  @keyframes hgRecShimmer {
+    0%, 100% { opacity: 0.45; transform: translateX(-4%); }
+    50% { opacity: 0.95; transform: translateX(4%); }
+  }
+
+  .hg-rec-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    z-index: 1;
+  }
+  .hg-tg-desk-rec .hg-rec-dot {
+    width: 10px !important;
+    height: 10px !important;
+    border-radius: 50% !important;
+    background: #ff4d4f !important;
+    flex-shrink: 0;
+  }
+  .hg-tg-desk-rec .hg-rec-timer {
+    font-variant-numeric: tabular-nums !important;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.02em;
+    min-width: 62px !important;
+    color: #f4f4f6 !important;
+  }
+
+  .hg-tg-desk-rec .hg-rec-wave {
+    flex: 1 !important;
+    max-width: 260px;
+    height: 28px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 2.5px !important;
+    padding: 0 4px !important;
+    z-index: 1;
+  }
+  .hg-tg-desk-rec .hg-rec-bar-item {
+    width: 3px !important;
+    height: 24px !important;
+    border-radius: 999px !important;
+    background: var(--hg-accent) !important;
+    opacity: 0.92;
+    transform-origin: center !important;
+    transition: transform 0.07s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.12s ease !important;
+  }
+
+  .hg-rec-hint {
+    flex: 1;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 500;
+    color: #9ca3af;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    z-index: 1;
+    transition: color 0.18s ease, transform 0.18s ease;
+  }
+  .hg-rec-hint.is-danger {
+    color: #ff6b6b !important;
+    font-weight: 700 !important;
+  }
+
+  .hg-tg-desk-rec .hg-rec-cancel {
+    z-index: 1;
+    padding: 6px 12px !important;
+    border-radius: 999px !important;
+    background: rgba(255, 77, 79, 0.15) !important;
+    color: #ff7875 !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    transition: background-color 0.16s ease, transform 0.14s ease !important;
+  }
+  .hg-tg-desk-rec .hg-rec-cancel:hover {
+    background: rgba(255, 77, 79, 0.28) !important;
+    transform: scale(1.03);
+  }
+
+  /* Floating Lock & Quick-Send Pill above the mic/send button (like Telegram Desktop) */
+  @keyframes hgLockPillIn {
+    0% { opacity: 0; transform: translateY(14px) scale(0.85); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .hg-voice-lock-pill {
+    position: absolute;
+    bottom: 64px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    padding: 6px 0;
+    border-radius: 999px;
+    background: var(--md-s2, #252429);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    z-index: 35;
+    animation: hgLockPillIn 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  .hg-voice-lock-pill.hidden {
+    display: none !important;
+  }
+  .hg-lock-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--hg-accent) 22%, transparent);
+    color: var(--hg-accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .hg-lock-send-up {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    color: #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.16s ease, transform 0.14s ease;
+  }
+  .hg-lock-send-up:hover {
+    background: var(--hg-accent);
+    color: #ffffff;
+    transform: translateY(-1px);
+  }
+
+  /* Organic Multi-Ring Audio Aura around Send/Mic button */
+  .hg-voice-send-wrap.is-recording #btnMainSend {
+    transform: scale(1.12);
+    background-color: var(--hg-accent) !important;
+    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+  }
+  .hg-voice-aura-outer {
+    position: absolute;
+    inset: -11px;
+    border-radius: 50%;
+    background: var(--hg-accent);
+    opacity: 0.16;
+    pointer-events: none;
+    transform: scale(var(--voice-outer-scale, 1));
+    transition: transform 0.09s ease-out;
+    animation: tgBlobMorph 2.6s ease-in-out infinite reverse;
+  }
+  .hg-voice-aura {
+    position: absolute !important;
+    inset: -6px !important;
+    background: var(--hg-accent) !important;
+    opacity: 0.32 !important;
+    pointer-events: none !important;
+    transform: scale(var(--voice-scale, 1)) !important;
+    transition: transform 0.07s ease-out !important;
+    animation: tgBlobMorph 2.2s ease-in-out infinite !important;
+  }
+  .hg-voice-ripple {
+    position: absolute !important;
+    inset: -2px !important;
+    border-radius: 50% !important;
+    border: 2px solid var(--hg-accent) !important;
+    pointer-events: none !important;
+    animation: tgRippleRing 1.4s cubic-bezier(0.2, 0, 0, 1) infinite !important;
+  }
+</style>
+<style id="hgDesktopVoiceCleanLayoutV4">
+  /* Clean, aligned, borderless organic audio aura (no square bounding boxes) */
+  #hgVoiceSendWrap {
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible !important;
+  }
+  #hgVoiceSendWrap #btnMainSend {
+    width: 48px !important;
+    height: 48px !important;
+    border-radius: 9999px !important;
+    box-shadow: none !important;
+  }
+  #hgVoiceSendWrap .hg-voice-aura-outer,
+  #hgVoiceSendWrap .hg-voice-aura,
+  #hgVoiceSendWrap .hg-voice-ripple {
+    border-radius: 9999px !important;
+    box-shadow: none !important;
+    background-image: none !important;
+  }
+  #hgVoiceSendWrap .hg-voice-aura-outer {
+    width: 64px;
+    height: 64px;
+    inset: auto !important;
+    background: var(--hg-accent, #5865f2) !important;
+    opacity: 0.14 !important;
+  }
+  #hgVoiceSendWrap .hg-voice-aura {
+    width: 56px;
+    height: 56px;
+    inset: auto !important;
+    background: var(--hg-accent, #5865f2) !important;
+    opacity: 0.28 !important;
+  }
+  #hgVoiceSendWrap .hg-voice-ripple {
+    width: 50px;
+    height: 50px;
+    inset: auto !important;
+    border: 1.5px solid var(--hg-accent, #5865f2) !important;
+  }
+
+  /* Neat horizontal recording bar */
+  #voiceRecordingBar.hg-tg-desk-rec {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 14px !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    max-height: 48px !important;
+    padding: 0 14px 0 16px !important;
+    border-radius: 9999px !important;
+    box-shadow: none !important;
+  }
+  #voiceRecordingBar.hidden {
+    display: none !important;
+  }
+  #voiceRecordingBar .hg-rec-left {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-shrink: 0 !important;
+  }
+  #voiceRecordingBar .hg-rec-wave {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 3px !important;
+    height: 24px !important;
+    flex: 1 1 auto !important;
+    max-width: 240px !important;
+  }
+  #voiceRecordingBar .hg-rec-bar-item {
+    display: inline-block !important;
+    width: 3px !important;
+    height: 22px !important;
+    min-height: 22px !important;
+    max-height: 22px !important;
+    border-radius: 9999px !important;
+    flex-shrink: 0 !important;
+  }
+  #voiceRecordingBar .hg-rec-hint {
+    flex: 1 1 auto !important;
+    text-align: center !important;
+    font-size: 12px !important;
+    color: #9ca3af !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  #voiceRecordingBar .hg-rec-cancel {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 5px !important;
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+    box-shadow: none !important;
+  }
+  #voiceLockPill {
+    box-shadow: none !important;
+    bottom: 62px !important;
+  }
+
+/* HYPERMES feed polls */
+.hg-post-poll{margin:12px 0;padding:12px;border:1px solid var(--md-outline-variant,rgba(150,150,150,.22));border-radius:16px;background:color-mix(in srgb,var(--md-s2,#242329) 72%,transparent)}
+.hg-post-poll-q{font-size:14px;font-weight:700;margin-bottom:10px}
+.hg-post-poll-option{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;overflow:hidden;margin:6px 0;padding:10px 12px;border:1px solid rgba(150,150,150,.24);border-radius:12px;text-align:left;font-size:12px;font-weight:600}
+.hg-post-poll-option>span,.hg-post-poll-option>i{position:relative;z-index:1}.hg-post-poll-option>i{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--hg-accent,#e2461f) 18%,transparent);pointer-events:none}.hg-post-poll-option.is-selected{border-color:var(--hg-accent,#e2461f)}
+.hg-post-poll-count{font-variant-numeric:tabular-nums;color:var(--md-on-surface-variant,#999)}.hg-post-poll-total{font-size:11px;color:var(--md-on-surface-variant,#999);margin-top:8px}
+</style>
+<script id="hgDesktopVoiceAnimController">
+(function () {
+  const SEND_SVG = '<path d="M20.6 3.4L3.9 10.1a.8.8 0 00.05 1.5l4.5 1.6 1.7 5.3a.8.8 0 001.4.2l2.3-2.9 4.1 3a.8.8 0 001.3-.5L21.6 4.4a.8.8 0 00-1-1z"/>';
+  const MIC_SVG = '<path d="M12 14.5a3.5 3.5 0 003.5-3.5V6a3.5 3.5 0 10-7 0v5a3.5 3.5 0 003.5 3.5zM6 10.5a1 1 0 012 0 4 4 0 008 0 1 1 0 012 0 6 6 0 01-5 5.92V20h2a1 1 0 110 2h-6a1 1 0 110-2h2v-3.58A6 6 0 016 10.5z"/>';
+
+  let tenthsTimer = null;
+  let recStartedMs = 0;
+
+  function formatTenthsTimer(ms) {
+    const totalTenths = Math.max(0, Math.floor(ms / 100));
+    const tenths = totalTenths % 10;
+    const totalSec = Math.floor(totalTenths / 10);
+    const mins = Math.floor(totalSec / 60);
+    const secs = totalSec % 60;
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')},${tenths}`;
+  }
+
+  function setRecordingVisualState(active) {
+    const wrap = document.getElementById('hgVoiceSendWrap');
+    const lockPill = document.getElementById('voiceLockPill');
+    const auraOuter = document.getElementById('voiceAuraOuter');
+    const auraBlob = document.getElementById('voiceAuraBlob');
+    const auraRipple = document.getElementById('voiceAuraRipple');
+    const iconEl = document.getElementById('btnMainSendIcon');
+    const timerEl = document.getElementById('voiceRecTimer');
+
+    if (wrap) wrap.classList.toggle('is-recording', active);
+    if (lockPill) lockPill.classList.toggle('hidden', !active);
+    if (auraOuter) auraOuter.classList.toggle('hidden', !active);
+    if (auraBlob) auraBlob.classList.toggle('hidden', !active);
+    if (auraRipple) auraRipple.classList.toggle('hidden', !active);
+
+    if (iconEl) {
+      iconEl.innerHTML = active ? MIC_SVG : SEND_SVG;
+    }
+
+    if (active) {
+      recStartedMs = Date.now();
+      if (timerEl) timerEl.textContent = '00:00,0';
+      if (tenthsTimer) clearInterval(tenthsTimer);
+      tenthsTimer = setInterval(() => {
+        const recBar = document.getElementById('voiceRecordingBar');
+        if (!recBar || recBar.classList.contains('hidden')) {
+          setRecordingVisualState(false);
+          return;
+        }
+        const tEl = document.getElementById('voiceRecTimer');
+        if (tEl) tEl.textContent = formatTenthsTimer(Date.now() - recStartedMs);
+
+        // Mirror scale to outer organic blob
+        if (auraBlob && auraOuter) {
+          const curScale = parseFloat(auraBlob.style.getPropertyValue('--voice-scale') || '1') || 1;
+          const outerScale = 1 + (curScale - 1) * 1.45;
+          auraOuter.style.setProperty('--voice-outer-scale', outerScale.toFixed(3));
+        }
+      }, 90);
+    } else {
+      if (tenthsTimer) {
+        clearInterval(tenthsTimer);
+        tenthsTimer = null;
+      }
+      if (auraOuter) auraOuter.style.setProperty('--voice-outer-scale', '1');
+    }
+  }
+
+  // Observe #voiceRecordingBar visibility changes so visual state is always 100% synchronized
+  const observer = new MutationObserver(() => {
+    const recBar = document.getElementById('voiceRecordingBar');
+    if (!recBar) return;
+    const isRec = !recBar.classList.contains('hidden');
+    const wrap = document.getElementById('hgVoiceSendWrap');
+    if (wrap && wrap.classList.contains('is-recording') !== isRec) {
+      setRecordingVisualState(isRec);
+    }
+  });
+
+  function initObserver() {
+    const recBar = document.getElementById('voiceRecordingBar');
+    if (recBar) {
+      observer.observe(recBar, { attributes: true, attributeFilter: ['class'] });
+    }
+  }
+
+  // Hover feedback on cancel button highlights the hint text in red
+  document.addEventListener('mouseover', (e) => {
+    if (e.target.closest && e.target.closest('.hg-rec-cancel')) {
+      document.getElementById('voiceRecHint')?.classList.add('is-danger');
+    }
+  });
+  document.addEventListener('mouseout', (e) => {
+    if (e.target.closest && e.target.closest('.hg-rec-cancel')) {
+      document.getElementById('voiceRecHint')?.classList.remove('is-danger');
+    }
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initObserver);
+  } else {
+    initObserver();
+  }
+})();
+</script>
+
+<style id="hgNextPolish2026">
+/* Feed: remove the card lift/hover animation completely. */
+#feedPostsList>article,#feedPostsList .hgx-post{transition:none!important;transform:none!important}
+#feedPostsList>article:hover,#feedPostsList .hgx-post:hover{transform:none!important;box-shadow:none!important;filter:none!important}
+/* Remove the quick-reaction strip from the message popup; keep the useful action menu. */
+#msgContextMenu .hg-ctx-reacts,#msgContextMenu>.hg-ctx-sep:first-of-type{display:none!important}
+#msgContextMenu{min-width:224px}
+/* Keep profile picture perfectly round even if its source markup has a square image. */
+#rightInfoContent .relative.inline-block>div,
+#rightInfoContent .relative.inline-block>div img,
+#rightInfoContent .relative.inline-block img{border-radius:50%!important;aspect-ratio:1/1!important;object-fit:cover!important;overflow:hidden!important}
+/* Admin panel entry points are intentionally removed from the interface for every role. */
+#btnHeaderAdmin,#drawerBtnAdmin,button[onclick*="openAdminModal"],a[onclick*="openAdminModal"]{display:none!important;visibility:hidden!important;pointer-events:none!important}
+/* Grouped settings navigation. */
+#settingsTabs{display:flex!important;flex-direction:column!important;gap:12px!important;overflow-y:auto!important;overflow-x:hidden!important}
+#settingsTabs .hg-settings-group{display:flex;flex-direction:column;gap:4px;padding:0 0 10px;border-bottom:1px solid var(--md-olv,rgba(127,127,127,.2))}
+#settingsTabs .hg-settings-group:last-child{border-bottom:0;padding-bottom:0}
+#settingsTabs .hg-settings-group-title{padding:5px 12px 3px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--md-ol,#999);opacity:.9}
+#settingsTabs .hg-settings-group>button{width:100%!important;justify-content:flex-start!important;white-space:normal!important}
+@media(max-width:639px){#settingsTabs{max-height:34dvh!important;display:grid!important;grid-template-columns:1fr 1fr!important;align-content:start!important;gap:8px!important}#settingsTabs .hg-settings-group{display:contents}#settingsTabs .hg-settings-group-title{grid-column:1/-1;padding:8px 4px 0}#settingsTabs .hg-settings-group>button{min-width:0!important}}
+
+/* Material You: individual comments */
+#hgPostCommentsModal .hgx-thread-list{gap:16px!important;padding:20px 22px!important}
+#hgPostCommentsModal .hgx-thread-row{align-items:flex-start!important;gap:12px!important}
+#hgPostCommentsModal .hgx-thread-row>img,#hgPostCommentsModal .hgx-thread-row .hg-avatar,#hgPostCommentsModal .hgx-thread-row [class*="avatar"]{width:38px!important;height:38px!important;min-width:38px!important;border-radius:50%!important;object-fit:cover!important;overflow:hidden!important}
+#hgPostCommentsModal .hgx-thread-bubble{padding:12px 15px!important;border:1px solid color-mix(in srgb,var(--md-outline-variant,#777) 48%,transparent)!important;border-radius:20px 20px 20px 7px!important;background:var(--md-surface-container-high,#29262f)!important;box-shadow:0 1px 2px rgba(0,0,0,.10)!important}
+#hgPostCommentsModal .hgx-thread-meta{gap:8px!important;margin-bottom:7px!important;font-size:11px!important}
+#hgPostCommentsModal .hgx-thread-name{font-size:13px!important;font-weight:650!important;color:var(--md-primary,#d0bcff)!important}
+#hgPostCommentsModal .hgx-thread-text{font-size:14px!important;line-height:1.55!important;color:var(--md-on-surface,#e6e0e9)!important;letter-spacing:.005em!important}
+#hgPostCommentsModal .hgx-thread-delete{width:28px!important;height:28px!important;opacity:.5!important}
+#hgPostCommentsModal .hgx-thread-delete:hover{opacity:1!important}
+@media(max-width:640px){#hgPostCommentsModal .hgx-thread-list{padding:16px 13px!important;gap:13px!important}#hgPostCommentsModal .hgx-thread-bubble{padding:11px 13px!important}#hgPostCommentsModal .hgx-thread-row{gap:9px!important}}
+</style>
+
+
+<script id="hgNextPolish2026JS">
+(()=>{
+  const $=(s,r=document)=>r.querySelector(s);
+  const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+  const hideAdminEntries=()=>{
+    ['#btnHeaderAdmin','#drawerBtnAdmin'].forEach(sel=>{$$(sel).forEach(el=>{el.hidden=true;el.style.display='none';el.setAttribute('aria-hidden','true')})});
+    $$('button,a').forEach(el=>{if((el.textContent||'').replace(/\s+/g,' ').trim()==='Админ-панель'){el.hidden=true;el.style.display='none';el.setAttribute('aria-hidden','true')}});
+  };
+  const groupSettings=()=>{
+    const nav=$('#settingsTabs'); if(!nav)return;
+    const buttons=$$('button',nav).filter(b=>/setSettingsTab\(/.test(b.getAttribute('onclick')||''));
+    if(!buttons.length||nav.dataset.hgGrouped==='1')return;
+    const groups=[
+      ['АККАУНТ',['profile']],
+      ['ИНТЕРФЕЙС',['appearance','chats']],
+      ['УВЕДОМЛЕНИЯ И БЕЗОПАСНОСТЬ',['notifications','privacy']],
+      ['ХРАНИЛИЩЕ',['data']]
+    ];
+    const byId=new Map(buttons.map(b=>{const m=(b.getAttribute('onclick')||'').match(/setSettingsTab\('([^']+)'\)/);return [m&&m[1],b]}));
+    nav.dataset.hgGrouped='1';
+    nav.replaceChildren();
+    groups.forEach(([title,ids])=>{
+      const members=ids.map(id=>byId.get(id)).filter(Boolean); if(!members.length)return;
+      const section=document.createElement('section');section.className='hg-settings-group';
+      const heading=document.createElement('div');heading.className='hg-settings-group-title';heading.textContent=title;section.appendChild(heading);
+      members.forEach(b=>section.appendChild(b));nav.appendChild(section);
+    });
+    buttons.filter(b=>!b.parentElement||!b.parentElement.classList.contains('hg-settings-group')).forEach(b=>nav.appendChild(b));
+  };
+  const observeSettings=()=>{
+    const nav=$('#settingsTabs');if(!nav||nav.__hgGroupObserver)return;
+    const mo=new MutationObserver(()=>{if(!nav.querySelector('.hg-settings-group')){nav.dataset.hgGrouped='';groupSettings()}});
+    mo.observe(nav,{childList:true});nav.__hgGroupObserver=mo;
+  };
+  const ensureFeedForPostLink=()=>{
+    let id='';try{id=new URLSearchParams(location.search).get('post')||''}catch(e){}
+    if(!id)return;
+    if(typeof window.openFeedView==='function')window.openFeedView();
+  };
+  const patchCloseProfile=()=>{
+    if(typeof window.closeInfoPanel!=='function'||window.closeInfoPanel.__hgReturnPatched)return;
+    const original=window.closeInfoPanel;
+    const wrapped=function(){
+      const wasProfile=!!(location.pathname.match(/^\/@[^/]+\/?$/));
+      const result=original.apply(this,arguments);
+      if(wasProfile){
+        try{history.replaceState({},'', '/')}catch(e){}
+        try{if(typeof window.openFeedView==='function')window.openFeedView()}catch(e){}
+      }
+      return result;
+    };
+    wrapped.__hgReturnPatched=true;window.closeInfoPanel=wrapped;
+  };
+  const init=()=>{
+    hideAdminEntries();groupSettings();observeSettings();patchCloseProfile();
+    ensureFeedForPostLink();
+    const settingsModal=$('#settingsModal');
+    if(settingsModal&&!settingsModal.__hgObserve){
+      const mo=new MutationObserver(()=>{groupSettings();hideAdminEntries()});
+      mo.observe(settingsModal,{subtree:true,childList:true});settingsModal.__hgObserve=mo;
+    }
+    const bodyMo=new MutationObserver(()=>{hideAdminEntries();patchCloseProfile()});
+    bodyMo.observe(document.body,{subtree:true,childList:true});
+    setTimeout(()=>{groupSettings();hideAdminEntries();patchCloseProfile();ensureFeedForPostLink()},250);
+    setTimeout(()=>{groupSettings();hideAdminEntries();patchCloseProfile();ensureFeedForPostLink()},1000);
+  };
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+  // Re-open the feed when a deep-linked post becomes available after initial sync.
+  window.addEventListener('popstate',()=>setTimeout(ensureFeedForPostLink,0));
+})();
+</script>
+
+
+<style id="hg-comment-chat-style">
+#hgPostCommentsModal .hgx-thread-panel{width:min(760px,100%)!important;height:min(900px,92dvh)!important;border-radius:26px!important}
+#hgPostCommentsModal .hgx-thread-post{max-height:min(28dvh,260px)!important}
+#hgPostCommentsModal .hgx-thread-list{gap:17px!important;padding:20px 24px!important}
+#hgPostCommentsModal .hgx-thread-row{display:flex!important;align-items:flex-end!important;gap:10px!important}
+#hgPostCommentsModal .hgx-thread-row.is-own{flex-direction:row-reverse!important}
+#hgPostCommentsModal .hgx-thread-content{display:flex!important;flex-direction:column!important;align-items:flex-start!important;min-width:0!important;max-width:min(82%,560px)!important}
+#hgPostCommentsModal .hgx-thread-row.is-own .hgx-thread-content{align-items:flex-end!important}
+#hgPostCommentsModal .hgx-thread-bubble{width:fit-content!important;max-width:100%!important;padding:10px 14px!important;border:0!important;border-radius:18px 18px 18px 5px!important;background:var(--md-surface-container-high,#303039)!important;box-shadow:none!important}
+#hgPostCommentsModal .hgx-thread-row.is-own .hgx-thread-bubble{border-radius:18px 18px 5px 18px!important;background:color-mix(in srgb,var(--md-primary,#b7c4ff) 20%,var(--md-surface-container-high,#303039))!important}
+#hgPostCommentsModal .hgx-thread-meta{gap:8px!important;margin-bottom:4px!important}
+#hgPostCommentsModal .hgx-thread-name{font-size:12px!important;font-weight:700!important}
+#hgPostCommentsModal .hgx-thread-time{font-size:10px!important;opacity:.65!important}
+#hgPostCommentsModal .hgx-thread-text{font-size:14px!important;line-height:1.48!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important}
+#hgPostCommentsModal .hgx-thread-image{display:block!important;max-width:min(100%,360px)!important;max-height:340px!important;margin-top:8px!important;border-radius:14px!important;object-fit:contain!important;cursor:zoom-in!important}
+#hgPostCommentsModal .hgx-thread-actions{display:flex!important;align-items:center!important;gap:12px!important;padding:3px 7px 0!important;font-size:10px!important;color:var(--md-on-surface-variant,#aaa)!important}
+#hgPostCommentsModal .hgx-thread-like{display:inline-flex!important;align-items:center!important;gap:4px!important;padding:3px 6px!important;border:0!important;border-radius:999px!important;background:transparent!important;color:inherit!important;font-size:11px!important;cursor:pointer!important}
+#hgPostCommentsModal .hgx-thread-like svg{width:15px!important;height:15px!important}
+#hgPostCommentsModal .hgx-thread-like.is-liked{color:#f16b83!important}
+#hgPostCommentsModal .hgx-thread-like.is-liked svg{fill:currentColor!important}
+#hgPostCommentsModal .hgx-thread-delete{width:28px!important;height:28px!important;margin-left:auto!important;opacity:.55!important}
+#hgPostCommentsModal .hgx-thread-compose{gap:9px!important;align-items:flex-end!important}
+#hgPostCommentsModal .hgx-thread-compose-main{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-width:0!important;gap:6px!important}
+#hgPostCommentsModal .hgx-thread-compose-main>input{width:100%!important}
+#hgPostCommentsModal .hgx-thread-attach{display:flex!important;align-items:center!important;justify-content:center!important;width:44px!important;height:44px!important;flex:0 0 44px!important;border:0!important;border-radius:50%!important;background:var(--md-surface-container-high,#303039)!important;color:var(--md-on-surface,#eee)!important;cursor:pointer!important}
+#hgPostCommentsModal .hgx-thread-preview{position:relative;width:max-content;max-width:100%;padding:4px;border-radius:14px;background:var(--md-surface-container-high,#303039)}
+#hgPostCommentsModal .hgx-thread-preview img{display:block;max-width:110px;max-height:90px;object-fit:cover;border-radius:10px}
+#hgPostCommentsModal .hgx-thread-preview button{position:absolute;top:-7px;right:-7px;width:23px;height:23px;border:0;border-radius:50%;background:#34343b;color:white;display:grid;place-items:center}
+#hgPostCommentsModal .hgx-thread-empty{display:flex!important;flex-direction:column!important;align-items:center!important;gap:8px!important}
+#hgPostCommentsModal .hgx-thread-empty-icon{display:grid;place-items:center;width:54px;height:54px;border-radius:18px;background:var(--md-surface-container-high,#303039);color:var(--md-primary,#b7c4ff)}
+#hgPostCommentsModal .hgx-thread-empty strong{font-size:14px;color:var(--md-on-surface,#eee)}
+#hgPostCommentsModal .hgx-thread-empty span{font-size:12px}
+@media(max-width:640px){#hgPostCommentsModal .hgx-thread-panel{height:96dvh!important;max-height:96dvh!important;border-radius:24px 24px 0 0!important}#hgPostCommentsModal .hgx-thread-content{max-width:86%!important}#hgPostCommentsModal .hgx-thread-list{padding:16px 13px!important}}
+/* Polished three-dot post menu */
+.hgx-menu{min-width:238px!important;padding:7px!important;border-radius:20px!important;background:var(--md-surface-container,#24232b)!important;color:var(--md-on-surface,#f4f4f5)!important;border:1px solid var(--md-outline-variant,rgba(160,160,160,.2))!important;box-shadow:0 18px 55px rgba(0,0,0,.38)!important;backdrop-filter:blur(18px)!important;animation:hgThreadRise .14s ease-out both}
+.hgx-mi{min-height:44px!important;padding:10px 13px!important;border-radius:14px!important;font-size:13px!important;font-weight:600!important;gap:12px!important}
+.hgx-mi svg{width:18px!important;height:18px!important;opacity:.82}
+.hgx-mi:hover{background:var(--md-surface-container-high,#35343e)!important}
+.hgx-mi.hgx-dan{color:#ff7b83!important}
+</style>
+
+<script id="hg-inapp-legal-modal">
+(function(){
+  const sources={privacy:{title:'Политика конфиденциальности HYPERMES',url:'https://telegra.ph/Politika-Konficialnosti-Hypermes-12-10'},authors:{title:'Информация об авторах HYPERMES',url:'https://telegra.ph/Informaciya-o-vladelce-messendzhera-Hypermes-12-10'}};
+  window.openLegalInfo=function(kind){
+    const item=sources[kind];if(!item)return;
+    document.getElementById('hgLegalInfoModal')?.remove();
+    const root=document.createElement('div');root.id='hgLegalInfoModal';
+    root.innerHTML=`<div class="hg-legal-backdrop" onclick="if(event.target===this)closeLegalInfo()"><section class="hg-legal-panel" role="dialog" aria-modal="true" aria-label="${item.title}"><header><div><strong>${item.title}</strong><span>Информация HYPERMES</span></div><button type="button" onclick="closeLegalInfo()" aria-label="Закрыть">×</button></header><iframe src="${item.url}" title="${item.title}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="hg-legal-fallback">Если документ не отображается, <a href="${item.url}" target="_blank" rel="noopener noreferrer">откройте его в новой вкладке</a>.</div></section></div>`;
+    document.body.appendChild(root);document.body.classList.add('hg-legal-open');
+    root.querySelector('iframe').addEventListener('error',()=>root.classList.add('hg-legal-error'));
+  };
+  window.closeLegalInfo=function(){document.getElementById('hgLegalInfoModal')?.remove();document.body.classList.remove('hg-legal-open')};
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')window.closeLegalInfo?.()});
+})();
+</script>
+<style id="hg-inapp-legal-css">
+#hgLegalInfoModal{position:fixed;inset:0;z-index:2147483600}
+#hgLegalInfoModal .hg-legal-backdrop{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.62);backdrop-filter:blur(8px)}
+#hgLegalInfoModal .hg-legal-panel{display:flex;flex-direction:column;width:min(820px,100%);height:min(820px,90dvh);overflow:hidden;border:1px solid var(--md-outline-variant,rgba(150,150,150,.25));border-radius:26px;background:var(--md-surface-container,#24232b);color:var(--md-on-surface,#f4f4f5);box-shadow:0 24px 80px rgba(0,0,0,.45)}
+#hgLegalInfoModal header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 20px;border-bottom:1px solid var(--md-outline-variant,rgba(150,150,150,.2))}
+#hgLegalInfoModal header>div{display:flex;flex-direction:column;gap:3px}#hgLegalInfoModal header strong{font-size:16px}#hgLegalInfoModal header span{font-size:11px;opacity:.65}
+#hgLegalInfoModal header button{width:38px;height:38px;border:0;border-radius:50%;background:var(--md-surface-container-high,#393842);color:inherit;font-size:25px;cursor:pointer}
+#hgLegalInfoModal iframe{flex:1;width:100%;min-height:0;border:0;background:#fff}
+#hgLegalInfoModal .hg-legal-fallback{padding:9px 16px;font-size:11px;opacity:.7}#hgLegalInfoModal a{color:var(--md-primary,#b7c4ff);text-decoration:underline}
+@media(max-width:640px){#hgLegalInfoModal .hg-legal-backdrop{padding:0;align-items:flex-end}#hgLegalInfoModal .hg-legal-panel{width:100%;height:94dvh;border-radius:24px 24px 0 0}}
+</style>
 </body>
 </html>
