@@ -6771,6 +6771,8 @@ function renderFeedView() {
     let lastRenderedChatId = null;
 
     function renderActiveChat() {
+      if (isFeedOpen) return; // лента открыта: чат не показываем поверх неё
+      document.getElementById('feedContainer')?.classList.add('hidden');
       if (currentUserId && activeChatId === getSavedChatId(currentUserId) && !chatsMap[activeChatId]) {
         ensureSavedMessagesChat();
       }
@@ -9499,9 +9501,7 @@ window.__hgSeekVoice = function(e, msgId) {
       activeChatId: { configurable: true, get: () => activeChatId },
       openChat: { configurable: true, value: (id) => {
         if (!id || !chatsMap[id]) return false;
-        activeChatId = id;
-        isFeedOpen = false;
-        renderIfLoggedIn();
+        window.selectChat(id);
         return true;
       }}
     });
