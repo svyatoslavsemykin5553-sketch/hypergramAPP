@@ -9756,6 +9756,7 @@ function track(){
 }
 function avatarHtml(r){return r.img?`<img src="${r.img}" style="width:100%;height:100%;object-fit:cover">`:`<span style="background:${r.bg};width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#fff">${r.ini}</span>`}
 function switchTo(id){
+  if(typeof window.switchAccountInstant==='function'){window.switchAccountInstant(id);return;}
   const s=J(S,{})||{};if(s.userId===id)return;
   const v=JSON.stringify({userId:id,loginAt:Date.now(),lastSeen:Date.now()});
   LS.setItem(S,v);try{sessionStorage.setItem(S,v)}catch(e){}
@@ -16224,6 +16225,15 @@ if(empty())c.classList.add('hg-mini');
 c.addEventListener('focusin',()=>c.classList.remove('hg-mini'));
 document.addEventListener('pointerdown',e=>{if(!c.contains(e.target)&&!e.target.closest('[id$="Modal"]')&&empty())c.classList.add('hg-mini')})};
 document.readyState==='loading'?addEventListener('DOMContentLoaded',go):go()})();
+</script>
+<script>
+/* страховка от тёмного экрана: если ни чат, ни вход не появились, один раз перезагружаем */
+setTimeout(function(){
+  var app=document.getElementById('app'),auth=document.getElementById('authScreen');
+  var hidden=function(e){return !e||getComputedStyle(e).display==='none'};
+  var last=+sessionStorage.getItem('hg_dog')||0;
+  if(app&&auth&&hidden(app)&&hidden(auth)&&navigator.onLine&&Date.now()-last>60000){sessionStorage.setItem('hg_dog',Date.now());location.reload();}
+},10000);
 </script>
 </body>
 </html>
