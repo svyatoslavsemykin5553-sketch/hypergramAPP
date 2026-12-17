@@ -1201,3 +1201,60 @@ body.hg-desktop-mini #leftSidebar>button[onclick="openCreateChatModal()"]{margin
 .hg-post-poll button{transition:border-color .2s,transform .12s}
 .hg-post-poll button:active{transform:scale(.98)}
 @media (prefers-reduced-motion:reduce){#pollModal,#pollModal>div,.hgm,.hg-post-poll,.hg-composer .hg-fold{animation:none!important;transition:none!important}}
+
+
+/* === 80-hg-android-fixes-and-perf.css === */
+
+/* -- 1. Отступы сверху/снизу: статус-бар, жестовая панель, шапки -- */
+:root{
+  --hg-top:max(30px,calc(env(safe-area-inset-top,0px) + 14px));
+  --hg-dock-top:max(44px,calc(env(safe-area-inset-top,0px) + 18px));
+  --hg-bot:max(16px,calc(env(safe-area-inset-bottom,0px) + 10px));
+}
+#hgTopBar{padding-top:var(--hg-top)!important;padding-bottom:10px!important}
+#activeChatContainer>header{height:calc(58px + var(--hg-top))!important;padding-top:calc(var(--hg-top) - 10px)!important}
+#activeChatContainer{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 6px)}
+#feedContainer #hgDock{margin-top:var(--hg-dock-top)!important}
+#hgProfilePageHeader,#hgSettingsPageHeader{padding-top:var(--hg-top)!important}
+#hgBottomNav{bottom:var(--hg-bot)!important}
+#leftSidebar{padding-bottom:calc(var(--hg-bot) + 80px)!important}
+body.hg-show-bnav #feedScrollArea{padding-bottom:calc(var(--hg-bot) + 96px)!important}
+#hgProfilePage:not(.hidden),#hgSettingsPage:not(.hidden){bottom:calc(var(--hg-bot) + 64px)!important}
+
+/* -- 2. Стрелка «назад» в комментариях: ровно по центру панели вкладок -- */
+#hgBack{top:9px!important}
+#hgPostCommentsModal{padding-top:calc(var(--hg-dock-top) + 58px)!important}
+
+/* -- 3. Поиск по ленте: строка поиска внутри #hgFindRow -- */
+#hgFindRow{width:calc(100% - 20px)!important;padding:0!important;background:none!important;border-radius:0!important;box-sizing:border-box}
+#hgFindRow #feedSearchBar{display:flex!important;flex:1 1 auto;min-width:0;width:auto!important;height:auto!important;position:static!important;transform:none!important;padding:0!important;background:none!important}
+#hgFindRow #feedSearchBar>button{display:none!important}
+#hgFindRow #feedSearchInput{display:block!important;width:100%!important;flex:1 1 auto;min-width:0;height:40px!important}
+
+/* -- 4. Профили людей, каналов и групп: страница со стрелкой «назад», а не всплывающее окно -- */
+@keyframes hgPageIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+html body #rightInfoPanel:not(.hidden){position:fixed!important;inset:0!important;transform:none!important;width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;display:flex!important;flex-direction:column!important;z-index:10020!important;background:var(--md-s0,#121110)!important;animation:hgPageIn .22s cubic-bezier(.2,.8,.2,1) both!important}
+html body #rightInfoPanel>#rightInfoHeader{height:auto!important;min-height:56px;padding:var(--hg-top) 12px 8px 6px!important;justify-content:flex-start!important;gap:6px;background:var(--md-s1,#1d1b20)!important;border-bottom:1px solid var(--border-subtle,#2e2b28)!important}
+html body #rightInfoPanel .hg-info-back{display:flex!important;width:44px;height:44px;align-items:center;justify-content:center}
+html body #rightInfoPanel .hg-info-close{display:none!important}
+html body #rightInfoPanel #rightInfoTitle{font-size:17px;font-weight:700}
+html body #rightInfoContent{background:var(--md-s0,#121110)!important;flex:1 1 auto;min-height:0;overflow-y:auto;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))!important}
+
+#hgCard,.hgch,#hgUser{padding:0!important;align-items:stretch!important;justify-content:stretch!important;background:var(--md-s0,#121110)!important;backdrop-filter:none!important;animation:hgPageIn .22s cubic-bezier(.2,.8,.2,1) both!important}
+#hgCard{z-index:10021!important}
+#hgCard .pf{max-width:none!important;max-height:none!important;width:100%!important;height:100%!important;border:0!important;border-radius:0!important;box-shadow:none!important;animation:none!important;background:var(--md-s0,#121110)!important;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+#hgCard .pf-cover{height:calc(var(--hg-top) + 90px)!important}
+#hgCard .pf-x,.hgch-x{left:10px!important;right:auto!important;top:calc(var(--hg-top) - 8px)!important;width:42px!important;height:42px!important;display:flex;align-items:center;justify-content:center;z-index:3}
+.hgch-box{width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;border:0!important;border-radius:0!important;overflow-y:auto!important;animation:none!important;background:var(--md-s0,#121110)!important;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))!important}
+.hgch-ban{height:calc(var(--hg-top) + 90px)!important}
+
+/* -- 5. Производительность -- */
+/* не рендерим то, чего не видно: посты ленты и строки списка чатов */
+#feedScrollArea .hgx-post{content-visibility:auto;contain-intrinsic-size:auto 340px}
+#chatList>[onclick^="handleChatRowClick"]{content-visibility:auto;contain-intrinsic-size:auto 72px}
+/* прокрутка не «протекает» наружу и не дёргает соседние слои */
+#chatList,#feedScrollArea,#messagesContainer{overscroll-behavior-y:contain}
+.hgx-menu{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* «лёгкий» режим включается автоматически на слабых телефонах: без теней и декоративных бесконечных анимаций, переходы остаются */
+html.hg-lite *,html.hg-lite *::before,html.hg-lite *::after{box-shadow:none!important;text-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.hg-lite #pmModal .pm2-star,html.hg-lite #pmModal .pm2-title,html.hg-lite #pmModal .pm2-cta,html.hg-lite .hg-tg-desk-rec::before{animation:none!important}
