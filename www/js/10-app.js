@@ -4516,7 +4516,7 @@
   const onKey=e=>{if(e.key==='Escape'){e.stopImmediatePropagation(); shut();}};
   const shut=()=>{document.getElementById('hgCard')?.remove(); document.removeEventListener('keydown',onKey,true);};
   const show=(html,acts)=>{shut(); const o=document.createElement('div'); o.id='hgCard';
-    o.innerHTML=`<div class="pf" role="dialog" aria-modal="true"><div class="pf-cover"></div><button type="button" class="pf-x" data-a="x" aria-label="Закрыть"><svg viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>${html}</div>`;
+    o.innerHTML=`<div class="pf" role="dialog" aria-modal="true"><div class="pf-cover"></div><button type="button" class="pf-x" data-a="x" aria-label="Назад"><svg viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>${html}</div>`;
     o.onclick=e=>{const el=e.target.closest('[data-a]'); if(e.target===o||el?.dataset.a==='x') return shut(); if(!el) return;
       if(el.dataset.a==='post'){const f=document.getElementById('feedContainer'); if(f?.offsetParent){shut(); window.openPostCommentsModal(el.dataset.id);}} else acts[el.dataset.a]?.();};
     document.body.append(o); document.addEventListener('keydown',onKey,true);};
@@ -4589,7 +4589,7 @@
     try{await save([...list(p),c]); inp.value=''; inp.style.height=''; window.__hgPendingCommentImage=''; photo(); setReply(null); q(`[data-id="${c.id}"]`)?.scrollIntoView({block:'nearest',behavior:'smooth'});}
     catch(e){showToast('Не удалось отправить','error');} finally{busy=false;}};
   const card=id=>{const u=U(id), o=document.createElement('div'); o.id='hgUser'; o.className='hgch';
-    o.innerHTML=`<div class="hgch-box"><button type="button" class="hgch-x" aria-label="Закрыть"><svg viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="hgch-ban"></div><div class="hgch-av" style="display:inline-block">${avatarBoxHtml(u,'w-20 h-20 rounded-full text-xl')}</div><div class="hgch-t"><b>${E(name(u))}</b></div><div class="hgch-s">${u.username?'@'+E(String(u.username).replace(/^@/,'')):''}</div>${u.bio?`<p class="hgch-d">${E(u.bio)}</p>`:''}<div class="hgch-b"><button type="button" class="hgch-main">Открыть профиль</button></div></div>`;
+    o.innerHTML=`<div class="hgch-box"><button type="button" class="hgch-x" aria-label="Назад"><svg viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button><div class="hgch-ban"></div><div class="hgch-av" style="display:inline-block">${avatarBoxHtml(u,'w-20 h-20 rounded-full text-xl')}</div><div class="hgch-t"><b>${E(name(u))}</b></div><div class="hgch-s">${u.username?'@'+E(String(u.username).replace(/^@/,'')):''}</div>${u.bio?`<p class="hgch-d">${E(u.bio)}</p>`:''}<div class="hgch-b"><button type="button" class="hgch-main">Открыть профиль</button></div></div>`;
     o.onclick=e=>{if(e.target===o||e.target.closest('.hgch-x')) o.remove(); else if(e.target.closest('.hgch-main')){o.remove(); window.closePostComments(); openUserProfile(id);}};
     document.body.append(o);};
   m.onclick=e=>{const el=e.target.closest('[data-act]'); if(!el) return;
@@ -4798,7 +4798,7 @@ window.deleteFeedPost = async function(postId) {
     };
 
     /* ---- меню поста ---- */
-    function hgCloseMenus() { document.querySelectorAll('.hgx-menu').forEach(m => m.remove()); }
+    function hgCloseMenus() { if (!document.querySelector('.hgx-menu')) return; document.querySelectorAll('.hgx-menu').forEach(m => m.remove()); }
     document.addEventListener('click', e => { if (!e.target.closest('.hgx-menu') && !e.target.closest('.hgx-more')) hgCloseMenus(); }, true);
     window.addEventListener('scroll', hgCloseMenus, true);
 
