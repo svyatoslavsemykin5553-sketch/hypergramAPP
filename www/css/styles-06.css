@@ -1,0 +1,190 @@
+/* === 42-hg-sheet-pack.css === */
+
+@keyframes hgUp{from{transform:translateX(-40px);opacity:0}}
+@keyframes hgIn{from{transform:translateX(18px);opacity:0}}
+@keyframes hgFade{from{opacity:0}}
+[id$="Modal"]:not(.hidden),#hgM3Dialog:not(.hidden),.hgs{animation:hgFade .18s ease}
+[id$="Modal"]:not(.hidden)>*,#hgM3Dialog:not(.hidden)>*,.hgs>div,details[open]>label{animation:hgUp .26s cubic-bezier(.2,.8,.2,1)}
+#hgSettingsPage:not(.hidden),#hgProfilePage:not(.hidden),#feedContainer:not(.hidden),#activeChatContainer:not(.hidden),#hgSettingsPageBody>*{animation:hgIn .22s ease}
+button{transition:transform .12s ease,background-color .2s ease}button:active{transform:scale(.95)}
+.hgs{position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,.5);display:flex;align-items:flex-end}
+.hgs>div{width:100%;max-height:70vh;overflow:auto;border-radius:28px 28px 0 0;padding:12px;background:#211f26;color:#e6e0e9}
+body.dc-light .hgs>div{background:#fff;color:#1d1b20}
+.hgs button{display:block;width:100%;text-align:left;padding:14px;border-radius:12px;font-size:15px}
+.hgs button[aria-selected=true]{background:rgba(127,103,190,.28);font-weight:700}
+.hgs .sw{display:inline-block;width:48px;height:48px;margin:6px;border-radius:50%}
+
+/* === 43-hg-edge-to-edge.css === */
+
+/* приложение на весь экран, без белых полос: фон под системными панелями — цвет темы */
+html,body{background:var(--md-s,#141218)!important}
+#app{background:var(--md-s,#141218)}
+
+/* === 44-hg-fix-v9.css === */
+
+/* ===== V9: навбар, настройки, «Мой стиль», адаптация окон ===== */
+
+/* --- 1. Нижняя панель и сплошной фон под ней в Профиле и Настройках --- */
+@media (max-width: 767px) {
+  body #leftSidebar { padding-bottom: 0 !important; }
+  body.hg-bnav-on #chatList { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
+  body.hg-bnav-on #feedScrollArea { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important; }
+  body.hg-bnav-on #hgSettingsPageBody,
+  body.hg-bnav-on #hgProfilePageBody { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important; }
+
+  #hgProfilePage:not(.hidden),
+  #hgSettingsPage:not(.hidden) {
+    position: fixed !important;
+    inset: 0 !important;
+    bottom: 0 !important;
+    z-index: 42 !important;
+    background: var(--md-s0, #121110) !important;
+  }
+
+  body.hg-bnav-on #hgBottomNav {
+    display: flex !important;
+    animation: none !important;
+    background: color-mix(in srgb, var(--md-s2, #211f26) 96%, transparent) !important;
+    box-shadow: 0 8px 26px rgba(0, 0, 0, .30) !important;
+    transform: translate3d(0, 0, 0) !important;
+    opacity: 1;
+    visibility: visible;
+    will-change: transform, opacity;
+    transition: transform .46s cubic-bezier(.22, 1, .36, 1), opacity .30s ease, visibility 0s linear 0s;
+  }
+  body.hg-bnav-on.hg-nav-away #hgBottomNav {
+    transform: translate3d(0, calc(100% + 44px), 0) !important;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform .32s cubic-bezier(.5, 0, .75, .3), opacity .22s ease, visibility 0s linear .32s;
+  }
+  body.hg-no-anim.hg-bnav-on #hgBottomNav { transition: none !important; }
+}
+
+/* --- 2. Верхний переключатель разделов настроек --- */
+@media (max-width: 767px) {
+  #hgSettingsChips {
+    position: relative;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    gap: 2px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    margin: 10px 12px 4px !important;
+    padding: 5px !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background: var(--md-s2, #211f26) !important;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
+    flex-shrink: 0;
+  }
+  #hgSettingsChips::-webkit-scrollbar { display: none; }
+  #hgSettingsChips .hg-chip {
+    position: relative; z-index: 1;
+    flex: 0 0 auto;
+    min-height: 38px !important;
+    padding: 0 16px !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    background: transparent !important;
+    color: var(--md-osv, #9a9aa2) !important;
+    transition: color .28s ease, transform .14s ease;
+  }
+  #hgSettingsChips .hg-chip:active { transform: scale(.94); }
+  #hgSettingsChips .hg-chip.active { background: transparent !important; color: #fff !important; }
+  #hgSettingsChips .hg-chip-ind {
+    position: absolute; z-index: 0; left: 0; top: 5px; bottom: 5px;
+    border-radius: 999px;
+    background: var(--hg-accent);
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--hg-accent) 38%, transparent);
+    pointer-events: none;
+    transition: transform .40s cubic-bezier(.22, 1, .36, 1), width .40s cubic-bezier(.22, 1, .36, 1);
+  }
+  body.hg-no-anim #hgSettingsChips .hg-chip-ind { transition: none; }
+}
+
+/* --- 3. «Мой стиль» — выпадающий блок только внутри «Оформления» --- */
+#hgStyle {
+  display: block;
+  border: 1px solid rgba(127, 127, 127, .18);
+  border-radius: 16px;
+  padding: 6px 14px !important;
+  background: rgba(127, 127, 127, .06);
+  margin-bottom: 12px;
+  animation: none !important;
+}
+#hgStyle[hidden] { display: none !important; }
+#hgStyle > summary {
+  list-style: none;
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 800;
+  user-select: none;
+}
+#hgStyle > summary::-webkit-details-marker { display: none; }
+#hgStyle > summary svg.hgm-ic { color: var(--hg-accent); flex-shrink: 0; }
+#hgStyle > summary .hgm-chev {
+  margin-left: auto;
+  opacity: .65;
+  flex-shrink: 0;
+  transition: transform .22s ease;
+}
+#hgStyle[open] > summary .hgm-chev { transform: rotate(180deg); }
+#hgStyle .hgm-body { padding: 4px 0 8px; }
+#hgStyle .hgm-reset {
+  min-height: 36px; padding: 0 16px; border-radius: 999px; border: 0;
+  background: rgba(127,127,127,.16); color: inherit; font-size: 12px; font-weight: 700;
+}
+#hgStyle .hgm-row { padding: 12px 0 4px; border-top: 1px solid rgba(127,127,127,.16); margin-top: 8px; }
+#hgStyle .hgm-t { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; opacity: .65; margin-bottom: 8px; }
+#hgStyle .hgm-seg { display: flex; gap: 8px; overflow-x: auto; padding: 2px 1px 8px; scrollbar-width: none; touch-action: pan-x; }
+#hgStyle .hgm-seg::-webkit-scrollbar { display: none; }
+#hgStyle .hgm-o {
+  flex: 0 0 auto; min-height: 42px; padding: 0 16px; border-radius: 999px !important;
+  display: inline-flex; align-items: center; gap: 9px;
+  border: 1.5px solid rgba(127,127,127,.28); background: transparent; color: inherit;
+  font-size: 13px; font-weight: 700;
+  transition: background-color .22s ease, border-color .22s ease, color .22s ease, transform .14s ease;
+}
+#hgStyle .hgm-o:active { transform: scale(.94); }
+#hgStyle .hgm-o.on { background: var(--hg-accent); border-color: var(--hg-accent); color: #fff; }
+#hgStyle .hgm-o i { display: inline-block; width: 20px; height: 20px; background: currentColor; opacity: .9; }
+
+/* --- 4. Адаптация: ничего не вылезает за экран и под строку состояния --- */
+@media (max-width: 767px) {
+  html, body { overflow-x: hidden; max-width: 100vw; }
+  #createChatModal, #adminModal, #settingsModal, #forwardModal, #pollModal, #confirmChatModal {
+    padding: calc(env(safe-area-inset-top, 0px) + 8px) 8px calc(env(safe-area-inset-bottom, 0px) + 8px) !important;
+    box-sizing: border-box;
+  }
+  #createChatModal > div, #adminModal > div, #settingsModal > div, #forwardModal > div, #pollModal > div, #confirmChatModal > div,
+  #hgFriendsModal > .box, #hgCallsModal > .box {
+    max-height: calc(100dvh - 16px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+    max-width: 100% !important;
+    box-sizing: border-box;
+  }
+  #createChatModal > div { display: flex; flex-direction: column; overflow: hidden; }
+  #createChatModal > div > div:nth-child(2) { overflow-x: auto; scrollbar-width: none; }
+  #createChatModal > div > div:nth-child(2)::-webkit-scrollbar { display: none; }
+  #createChatModal > div > div:nth-child(2) > button { flex: 0 0 auto; white-space: nowrap; }
+  #createChatBody { min-height: 0; overflow-x: hidden !important; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+  #createChatBody input, #createChatBody textarea, #createChatBody select { max-width: 100%; min-width: 0; }
+  .max-h-\[90vh\] { max-height: calc(100dvh - 16px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important; }
+  .max-h-\[94vh\] { max-height: calc(100dvh - 16px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important; }
+  .max-h-\[82vh\] { max-height: 82dvh !important; }
+  .max-h-\[70vh\] { max-height: 70dvh !important; }
+  .h-\[88vh\] { height: calc(88dvh - env(safe-area-inset-top, 0px)) !important; }
+  .h-screen { height: 100dvh; }
+  .min-h-screen { min-height: 100dvh; }
+  #hgAccSheet { max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px)); overflow-y: auto; }
+  #hgSettingsPageBody, #hgProfilePageBody { overflow-x: hidden !important; }
+  #hgSettingsPageBody img, #hgProfilePageBody img { max-width: 100%; }
+}
