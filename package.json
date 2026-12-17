@@ -1,6 +1,6 @@
 {
   "name": "hypermes-android",
-  "version": "1.1.86",
+  "version": "1.1.87",
   "private": true,
   "dependencies": {
     "@capacitor/android": "^6.2.0",
@@ -8,7 +8,9 @@
     "@capacitor/core": "^6.2.0",
     "@capacitor/push-notifications": "^6.0.0",
     "@capacitor/status-bar": "^6.0.2",
-    "@capgo/capacitor-navigation-bar": "^6.1.75"
+    "@capgo/capacitor-navigation-bar": "^6.1.75",
+    "@capacitor/filesystem": "^6.0.2",
+    "@capacitor-community/file-opener": "^6.0.1"
   },
   "devDependencies": {
     "@capacitor/cli": "^6.2.0"

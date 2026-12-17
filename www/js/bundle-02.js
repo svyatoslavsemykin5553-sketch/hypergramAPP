@@ -2,7 +2,7 @@
 try {
 
 (function () {
-  const CURRENT_VERSION = '1.1.0';
+  const CURRENT_VERSION = '1.1.87';
   const REPO_OWNER = 'svyatoslavsemykin5553-sketch';
   const REPO_NAME = 'hypergramAPP';
   const RELEASES_URL = `https://github.com/${REPO_OWNER}/${REPO_NAME}/releases`;
@@ -216,7 +216,7 @@ try {
     let listener = null;
     const fileName = `hypermes-update-${f.tag}.apk`;
     try {
-      try { await P.Filesystem.deleteFile({ path: fileName, directory: 'DATA' }); } catch (e) {}
+      try { await P.Filesystem.deleteFile({ path: fileName, directory: 'CACHE' }); } catch (e) {}
       try {
         listener = await P.Filesystem.addListener('progress', (ev) => {
           if (ev && ev.contentLength > 0) {
@@ -225,10 +225,10 @@ try {
           }
         });
       } catch (e) {}
-      const dl = await P.Filesystem.downloadFile({ url: f.apkUrl, path: fileName, directory: 'DATA', progress: true, recursive: true });
+      const dl = await P.Filesystem.downloadFile({ url: f.apkUrl, path: fileName, directory: 'CACHE', progress: true, recursive: true });
       let filePath = dl && dl.path;
       try {
-        const u = await P.Filesystem.getUri({ path: fileName, directory: 'DATA' });
+        const u = await P.Filesystem.getUri({ path: fileName, directory: 'CACHE' });
         if (u && u.uri) filePath = u.uri;
       } catch (e) {}
       if (!filePath) throw new Error('Файл не сохранён');

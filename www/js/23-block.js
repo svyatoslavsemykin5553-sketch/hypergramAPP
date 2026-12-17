@@ -8,6 +8,7 @@
         if (P.App) P.App.addListener('backButton', function () {
           var hidden = function (id) { var el = document.getElementById(id); return !el || el.classList.contains('hidden'); };
           if (!hidden('callOverlay')) return;
+          if (document.getElementById('hgPostCommentsModal')) return window.closePostComments();
           if (!hidden('chatContextMenu')) { document.getElementById('chatContextMenu').classList.add('hidden'); return; }
           if (!hidden('msgContextMenu')) { document.getElementById('msgContextMenu').classList.add('hidden'); return; }
           if (!hidden('attachPlusPopover')) { document.getElementById('attachPlusPopover').classList.add('hidden'); return; }

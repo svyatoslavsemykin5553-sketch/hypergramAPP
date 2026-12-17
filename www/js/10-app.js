@@ -4917,6 +4917,8 @@ function hgHandlePostDeepLink() {
     }
 
 function renderFeedView() {
+      const hgL = document.getElementById('feedPostsList');
+      if (hgL && !hgL.offsetParent) return;
       const cur = getCurrentUser();
       if (!cur) return;
       hgResolvePublicProfileRoute();
@@ -4987,7 +4989,7 @@ function renderFeedView() {
         return;
       }
 
-      const nextFeedHtml = filtered.map(post => {
+      const nextFeedHtml = filtered.slice(0, window.__hgFeedN || 8).map(post => {
         const ch = post.channelId && chatsMap[post.channelId];
         const author = ch && hgCanPostAs(ch, post.authorId) ? { id: 'ch:' + ch.id, displayName: ch.title || 'Канал', username: 'канал', initials: (ch.title || 'К').slice(0, 2), avatarUrl: ch.avatarUrl, avatarColor: ch.avatarColor, badges: {} } : usersMap[post.authorId] || {
           id: post.authorId,
@@ -5005,7 +5007,7 @@ function renderFeedView() {
 
         return hgPostCardHtml(post, author);
       }).join('');
-      setHtmlIfChanged(listEl, nextFeedHtml);
+      setHtmlIfChanged(listEl, nextFeedHtml.replace(/<img /g, '<img loading="lazy" decoding="async" '));
       hgObservePostViews();
       hgHandlePostDeepLink();
     }
@@ -5116,7 +5118,7 @@ function renderFeedView() {
 
       const allMsgs = messagesList.filter(m => m.chatId === chat.id);
       window.__hgChatLimit = window.__hgChatLimit || {};
-      const chatLimit = window.__hgChatLimit[chat.id] || 60;
+      const chatLimit = window.__hgChatLimit[chat.id] || 30;
       const msgs = allMsgs.length > chatLimit ? allMsgs.slice(-chatLimit) : allMsgs;
       renderPinnedBanner(chat, allMsgs);
       const container = document.getElementById('messagesContainer');
@@ -5454,11 +5456,11 @@ function renderFeedView() {
         container.addEventListener('scroll', () => {
           if (olderBusy || container.scrollTop > 150 || !activeChatId) return;
           const total = messagesList.filter(m => m.chatId === activeChatId).length;
-          const cur = window.__hgChatLimit[activeChatId] || 60;
+          const cur = window.__hgChatLimit[activeChatId] || 30;
           if (cur >= total) return;
           olderBusy = true;
           const prevH = container.scrollHeight, prevT = container.scrollTop;
-          window.__hgChatLimit[activeChatId] = cur + 60;
+          window.__hgChatLimit[activeChatId] = cur + 30;
           window.__hgForceRebuild = true;
           renderActiveChat();
           container.scrollTop = container.scrollHeight - prevH + prevT;
