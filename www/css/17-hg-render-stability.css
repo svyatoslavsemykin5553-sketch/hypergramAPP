@@ -1,0 +1,42 @@
+/* HYPERMES render stability: do not replay entrance animations when virtualized
+   feed/chat rows are inserted again during scrolling or keyed reconciliation. */
+#feedPostsList > article,
+#feedPostsList > article.hgx-post,
+#feedPostsList > article.msg-animate,
+#feedPostsList .hgx-post {
+  animation: none !important;
+}
+
+/* Chat rows may be detached and reinserted by the variable-height virtualizer.
+   Their entrance animation must not replay as the user scrolls. */
+#messagesContainer.hg-chat-virtual-active .msg-animate {
+  animation: none !important;
+}
+
+/* Avoid generic transition effects being applied to the virtualizer's geometry
+   placeholders. Their height is layout data, not an animated UI element. */
+#messagesContainer .hg-chat-virtual-spacer,
+#feedPostsList .hg-feed-virtual-spacer {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #feedPostsList > article,
+  #messagesContainer.hg-chat-virtual-active .msg-animate {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+
+/* Chat virtualizer spacer geometry */
+#messagesContainer.hg-chat-virtual-active > .hg-chat-virtual-spacer {
+  display:block!important; flex:0 0 auto!important; width:100%!important;
+  min-height:0!important; margin:0!important; padding:0!important;
+  border:0!important; pointer-events:none!important; overflow:hidden!important;
+  visibility:hidden!important; animation:none!important;
+}
+#messagesContainer.hg-chat-virtual-active > :not(.hg-chat-virtual-spacer) {
+  content-visibility:visible!important; contain-intrinsic-size:none!important;
+}

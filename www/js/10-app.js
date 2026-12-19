@@ -251,9 +251,11 @@
     }
 
     let useCloud = false;
-    let usersMap = {};
-    let chatsMap = {};
+    const hgReactiveStore = window.HGReactiveStore?.create(['hg_users', 'hg_chats', 'hg_messages', 'hg_posts']) || null;
+    let usersMap = hgReactiveStore ? hgReactiveStore.collection('hg_users') : {};
+    let chatsMap = hgReactiveStore ? hgReactiveStore.collection('hg_chats') : {};
     let messagesList = [];
+    let rawMessagesList = [];
     let postsList = [];
     let isFeedOpen = false;
     let feedFilter = 'all';
@@ -1540,7 +1542,11 @@
       const lockBtn = document.getElementById('drawerBtnLock');
       if (lockBtn) lockBtn.classList.toggle('hidden', !settings.pinCode);
 
-      if (currentUserId) renderIfLoggedIn();
+      if (currentUserId) {
+        // Theme/appearance changes are CSS-only: never rebuild the active chat DOM.
+        // Refresh only the sidebar list so visibility-related preferences still apply.
+        try { renderChatList(); } catch (e) { console.warn('chat list refresh after settings:', e); }
+      }
     }
 
     let audioCtx = null;
@@ -1791,76 +1797,148 @@
       }
     }
 
-    function applyServerSnapshot(data, isInitial = false) {
-      Object.values(data.hg_messages || {}).forEach(x => window.hgCallText(x, currentUserId, settings.blockedUsers));
-      if (!data) return;
+    function hgUpsertSorted(list, row, descending = false) {
+      if (!row || row.id == null) return;
+      const id = String(row.id);
+      const oldIndex = list.findIndex(item => String(item.id) === id);
+      if (oldIndex >= 0) list.splice(oldIndex, 1);
+      const stamp = Number(row.timestamp || 0);
+      let low = 0, high = list.length;
+      while (low < high) {
+        const mid = (low + high) >>> 1;
+        const other = Number(list[mid]?.timestamp || 0);
+        const before = descending ? other > stamp : other < stamp;
+        if (before) low = mid + 1; else high = mid;
+      }
+      list.splice(low, 0, row);
+    }
 
-      const nextUsers = data.hg_users || {};
-      Object.entries(nextUsers).forEach(([id, row]) => {
+    function hgRemoveById(list, id) {
+      const key = String(id);
+      const index = list.findIndex(item => String(item.id) === key);
+      if (index >= 0) list.splice(index, 1);
+    }
+
+    function hgReplaceArray(target, rows) {
+      target.length = 0;
+      for (const row of rows) target.push(row);
+    }
+
+    function applyServerSnapshot(data, isInitial = false, changeSet = null) {
+      if (!data) return;
+      let storeChangeSet = changeSet;
+      if (hgReactiveStore && data.hg_messages) {
+        const pendingIds = Object.entries(data.hg_messages)
+          .filter(([id, row]) => row?.pending && !hgReactiveStore.has('hg_messages', id))
+          .map(([id]) => String(id));
+        if (pendingIds.length) {
+          storeChangeSet = {
+            ...(changeSet || {}),
+            collections: Array.from(new Set([...(changeSet?.collections || []), 'hg_messages'])),
+            ids: { ...(changeSet?.ids || {}), hg_messages: Array.from(new Set([...(changeSet?.ids?.hg_messages || []), ...pendingIds])) }
+          };
+        }
+      }
+      const storeResult = hgReactiveStore
+        ? hgReactiveStore.applySnapshot(data, storeChangeSet, isInitial)
+        : null;
+      const full = !storeResult || storeResult.full;
+      const changedIds = storeResult?.changed || {};
+      const removedIds = storeResult?.removed || {};
+
+      const nextUsers = storeResult ? usersMap : (data.hg_users || {});
+      const userIds = full ? Object.keys(nextUsers) : (changedIds.hg_users || []);
+      for (const id of userIds) {
+        const row = nextUsers[id];
+        if (!row) continue;
         if (!row.premiumStyle && id === currentUserId) {
           try {
             const cachedSt = JSON.parse(localStorage.getItem('hg_prem_style_' + id) || 'null');
             if (cachedSt) row.premiumStyle = cachedSt;
           } catch (e) {}
         }
-      });
+      }
       usersMap = nextUsers;
       syncPresenceSeen(nextUsers);
       syncTypingSeen(nextUsers);
 
-      const incomingChats = data.hg_chats || {};
-      Object.keys(incomingChats).forEach(cid => {
+      const incomingChats = storeResult ? chatsMap : (data.hg_chats || {});
+      // Validate only changed chats during delta sync; never scan the full chat map per event.
+      const chatIdsToValidate = full ? Object.keys(incomingChats) : (changedIds.hg_chats || []);
+      chatIdsToValidate.forEach(cid => {
         const c = incomingChats[cid];
         if (c && (c.isSavedChat || c.privateSaved || String(cid).startsWith('saved_only_')) && !isSavedChatForUser(c, currentUserId)) {
           delete incomingChats[cid];
         }
       });
       chatsMap = incomingChats;
-      if (currentUserId) {
-        ensureSavedMessagesChat();
+      if (currentUserId) ensureSavedMessagesChat();
+
+      const nextMessages = storeResult ? hgReactiveStore.collection('hg_messages') : (data.hg_messages || {});
+      const messageIds = full
+        ? Object.keys(nextMessages)
+        : Array.from(new Set([...(changedIds.hg_messages || []), ...(removedIds.hg_messages || [])]));
+      for (const id of messageIds) {
+        const message = nextMessages[id];
+        if (message) window.hgCallText(message, currentUserId, settings.blockedUsers);
       }
 
-      const nextMsgs = Object.values(data.hg_messages || {});
-      nextMsgs.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
-      window.__rawMsgs = nextMsgs;
+      const previousCount = lastKnownMsgCount;
+      const nextCount = storeResult?.sizes?.hg_messages ?? Object.keys(nextMessages).length;
+      const hadMore = !isInitial && nextCount > previousCount;
+      const latest = messageIds.map(id => nextMessages[id]).filter(Boolean)
+        .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0)).at(-1) || null;
+
       const mySavedId = currentUserId ? getSavedChatId(currentUserId) : '';
-      messagesList = nextMsgs.filter(m => {
-        if (m.deliverAt && m.deliverAt > Date.now() && m.senderId !== currentUserId) return false;
-        const mChat = String(m.chatId || '');
-        if (mChat.startsWith('saved_only_') && mChat !== mySavedId) return false;
-        return true;
-      });
+      const eligibleMessage = m => !!m && !(m.deliverAt && m.deliverAt > Date.now() && m.senderId !== currentUserId)
+        && !(String(m.chatId || '').startsWith('saved_only_') && String(m.chatId) !== mySavedId);
 
-      const seenIds = window.__hgSeenMsgIds || (window.__hgSeenMsgIds = new Set());
-      if (isInitial || !window.__hgInitialMsgsLoaded) {
-        nextMsgs.forEach(m => { if (m && m.id) seenIds.add(m.id); });
-        window.__hgInitialMsgsLoaded = true;
+      if (full) {
+        const allRaw = Object.values(nextMessages);
+        allRaw.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+        hgReplaceArray(rawMessagesList, allRaw);
+        const visible = allRaw.filter(eligibleMessage);
+        hgReplaceArray(messagesList, visible);
       } else {
-        const newlyAdded = nextMsgs.filter(m => m && m.id && !seenIds.has(m.id));
-        newlyAdded.forEach(m => seenIds.add(m.id));
-        newlyAdded.forEach(latest => {
-          if (latest.chatId && (settings.hiddenChats || []).includes(latest.chatId)) {
-            persistHiddenChats((settings.hiddenChats || []).filter(id => id !== latest.chatId));
-          }
-          if (!latest.quiet && !(latest.deliverAt && latest.deliverAt > Date.now()) && latest.senderId !== currentUserId && !settings.blockedUsers.includes(latest.senderId) && !isChatMutedByUser(latest.chatId)) {
-            playSound('receive');
-            if ((latest.chatId !== activeChatId || document.hidden) && !hgIsNative()) {
-              const sName = usersMap[latest.senderId]?.displayName || latest.senderId;
-              showToast(`${sName}: ${getMessagePreviewText(latest) || 'Новое сообщение'}`, 'info');
-            }
-          }
-        });
+        for (const id of messageIds) {
+          hgRemoveById(rawMessagesList, id);
+          hgRemoveById(messagesList, id);
+          const row = nextMessages[id];
+          if (row) hgUpsertSorted(rawMessagesList, row, false);
+          if (eligibleMessage(row)) hgUpsertSorted(messagesList, row, false);
+        }
       }
-      lastKnownMsgCount = nextMsgs.length;
+      lastKnownMsgCount = nextCount;
+      if (full || messageIds.length) window.__rawMsgs = rawMessagesList;
 
-      const nextPosts = Object.values(data.hg_posts || {});
-      nextPosts.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-      postsList = nextPosts;
-      window.__hgPostsRef = nextPosts;
+      if (hadMore && latest && latest.chatId && (settings.hiddenChats || []).includes(latest.chatId)) {
+        persistHiddenChats((settings.hiddenChats || []).filter(id => id !== latest.chatId));
+      }
+      if (hadMore && latest && !latest.quiet && !(latest.deliverAt && latest.deliverAt > Date.now()) && latest.senderId !== currentUserId && !settings.blockedUsers.includes(latest.senderId) && !isChatMutedByUser(latest.chatId)) {
+        playSound('receive');
+        if ((latest.chatId !== activeChatId || document.hidden) && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
+          const sName = usersMap[latest.senderId]?.displayName || latest.senderId;
+          showToast(`${sName}: ${getMessagePreviewText(latest) || 'Новое сообщение'}`, 'info');
+        }
+      }
+
+      const nextPosts = storeResult ? hgReactiveStore.collection('hg_posts') : (data.hg_posts || {});
+      const postIds = full
+        ? Object.keys(nextPosts)
+        : Array.from(new Set([...(changedIds.hg_posts || []), ...(removedIds.hg_posts || [])]));
+      if (full) {
+        const allPosts = Object.values(nextPosts);
+        allPosts.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        hgReplaceArray(postsList, allPosts);
+      } else {
+        for (const id of postIds) {
+          hgRemoveById(postsList, id);
+          const row = nextPosts[id];
+          if (row) hgUpsertSorted(postsList, row, true);
+        }
+      }
     }
 
-    let apiLastRaw = '';
-    let apiSyncBusy = false;
     var hgOutbox, hgSync;
     function hgCore() {
       if (hgSync) return;
@@ -1945,12 +2023,26 @@
       }
     }
 
+    let __hgProfileRefreshRaf = null;
+    function refreshOpenProfileSettings() {
+      const modal = document.getElementById('settingsModal');
+      if (settingsTab !== 'profile' || !modal || modal.classList.contains('hidden') || __hgProfileRefreshRaf) return;
+      __hgProfileRefreshRaf = requestAnimationFrame(() => {
+        __hgProfileRefreshRaf = null;
+        const current = document.getElementById('settingsModal');
+        if (settingsTab === 'profile' && current && !current.classList.contains('hidden')) renderSettingsModal();
+      });
+    }
+
     window.dbUpdate = dbUpdate;
     async function dbUpdate(colName, docId, patch) {
       applyLocalColUpdate(colName, docId, patch);
+      const profileUiFields = ['displayName', 'initials', 'bio', 'customStatusText', 'status', 'avatarColor', 'avatarUrl', 'bannerUrl', 'bannerColor', 'premiumStyle', 'badges'];
+      const refreshProfileTab = colName === 'hg_users' && String(docId) === String(currentUserId) && Object.keys(patch || {}).some(key => profileUiFields.includes(key));
+      if (refreshProfileTab) refreshOpenProfileSettings();
       if (!useCloud) saveFallback();
       renderIfLoggedIn();
-      if (useCloud) await apiWrite({ action: 'update', collection: colName, id: docId, patch });
+      if (useCloud) { try { await apiWrite({ action: 'update', collection: colName, id: docId, patch }); } catch (e) { syncFromApi(true).then(() => { renderIfLoggedIn(); if (refreshProfileTab) refreshOpenProfileSettings(); }).catch(() => {}); throw e; } }
     }
 
     async function dbDelete(colName, docId) {
@@ -3288,8 +3380,8 @@
       const vid = document.getElementById('remoteVideoEl');
       const ph = document.getElementById('remoteVideoPlaceholder');
       if (!vid || !ph) return;
-      const hasLiveVideo = stream && stream.getVideoTracks().some(t => t.readyState === 'live' && !t.muted);
-      if (stream && stream.getVideoTracks().length > 0) {
+      const hasLiveVideo = !!(stream && stream.getVideoTracks().some(t => t.readyState === 'live' && !t.muted && t.enabled !== false));
+      if (hasLiveVideo) {
         vid.srcObject = stream;
         vid.play().catch(() => {});
         vid.classList.remove('hidden');
@@ -3410,20 +3502,19 @@
         a.play().catch(() => {});
         if (track.kind === 'video') {
           updateRemoteVideoBox(call.remoteStream);
+          const refreshRemoteVideo = () => {
+            if (!call || !call.remoteStream) return;
+            const live = call.remoteStream.getVideoTracks().some(t => t.readyState === 'live' && !t.muted && t.enabled !== false);
+            updateRemoteVideoBox(live ? call.remoteStream : null);
+          };
           track.onended = () => {
             if (call && call.remoteStream) {
               call.remoteStream.removeTrack(track);
-              updateRemoteVideoBox(call.remoteStream);
+              refreshRemoteVideo();
             }
           };
-          track.onmute = () => {
-            if (call && call.remoteStream && !call.remoteStream.getVideoTracks().some(t => !t.muted)) {
-              updateRemoteVideoBox(null);
-            }
-          };
-          track.onunmute = () => {
-            if (call && call.remoteStream) updateRemoteVideoBox(call.remoteStream);
-          };
+          track.onmute = refreshRemoteVideo;
+          track.onunmute = refreshRemoteVideo;
         }
       };
       pc.onconnectionstatechange = () => {
@@ -3558,9 +3649,19 @@
         btnScr?.classList.add('hg-accent-bg');
         sTrack.onended = () => {
           if (call && call.screenStream) {
+            const activeCall = call;
             call.screenStream = null;
             btnScr?.classList.remove('hg-accent-bg');
-            setCallVideoTrack(null);
+            // Stop the sender track through the same path used by the camera toggle.
+            // replaceTrack(null) causes the remote receiver to mute; its onmute handler
+            // then swaps the stale video frame for the call placeholder.
+            setCallVideoTrack(null).catch(() => {
+              if (activeCall.videoSender) activeCall.videoSender.replaceTrack(null).catch(() => {});
+              updateLocalVideoBox(null);
+            });
+            const remoteHasLiveVideo = !!activeCall.remoteStream && activeCall.remoteStream
+              .getVideoTracks().some(t => t.readyState === 'live' && !t.muted && t.enabled !== false);
+            updateRemoteVideoBox(remoteHasLiveVideo ? activeCall.remoteStream : null);
           }
         };
         await setCallVideoTrack(sTrack, 'Вы (демонстрация экрана)');
@@ -3872,6 +3973,7 @@
       __renderRaf = requestAnimationFrame(() => { __renderRaf = 0; renderIfLoggedInNow(); });
     }
     function renderIfLoggedInNow() {
+      ensureChatDraftsLoaded();
       if (!currentUserId || !usersMap[currentUserId]) return;
         hgResolvePublicProfileRoute();
         hgSyncAdminVisibility();
@@ -4476,14 +4578,35 @@
       try { await dbUpdate('hg_posts', postId, { poll: post.poll }); }
       catch (e) { post.poll = before; renderFeedView(); showToast('Голос не сохранён: ' + ((e && e.message) || 'ошибка сервера'), 'error'); }
     };
-    window.togglePostLike = async function(postId) {
-      const post = postsList.find(p => p.id === postId);
+    window.togglePostLike = async function(postId, button) {
+      const post = postsList.find(p => String(p.id) === String(postId));
       if (!post || !currentUserId) return;
       const likes = Array.isArray(post.likes) ? [...post.likes] : [];
       const idx = likes.indexOf(currentUserId);
       if (idx > -1) likes.splice(idx, 1);
       else likes.push(currentUserId);
-      await dbUpdate('hg_posts', postId, { likes });
+      post.likes = likes;
+      const liked = likes.includes(currentUserId);
+      const buttons = new Set();
+      if (button && button.matches?.('[data-like-post]')) buttons.add(button);
+      document.querySelectorAll('[data-like-post]').forEach(el => {
+        if (String(el.getAttribute('data-like-post')) === String(postId)) buttons.add(el);
+      });
+      buttons.forEach(el => {
+        el.classList.toggle('is-liked', liked);
+        el.classList.toggle('text-rose-500', liked);
+        el.setAttribute('aria-pressed', String(liked));
+        const heart = el.querySelector('.hg-like-heart');
+        if (heart) heart.setAttribute('fill', liked ? 'currentColor' : 'none');
+        const count = el.querySelector('.hg-like-count');
+        if (count) count.textContent = String(likes.length);
+      });
+      try {
+        await dbUpdate('hg_posts', postId, { likes });
+      } catch (error) {
+        console.warn('[HGFeed] like save failed:', error);
+        showToast('Не удалось сохранить отметку «Нравится». Проверьте соединение.', 'error');
+      }
     };
 
     window.togglePostComments = function(postId) {
@@ -4916,7 +5039,56 @@ function hgHandlePostDeepLink() {
       }, 100);
     }
 
-function renderFeedView() {
+function hgFeedReconcileKeyed(container, entries, emptyHtml = '') {
+      if (!container) return false;
+      if (!entries || !entries.length) {
+        if (container.__hgFeedEmptyHtml === emptyHtml) return false;
+        container.__hgFeedEmptyHtml = emptyHtml;
+        container.innerHTML = emptyHtml;
+        return true;
+      }
+      container.__hgFeedEmptyHtml = null;
+      const unique = new Map();
+      entries.forEach(entry => { if (entry && entry.key) unique.set(String(entry.key), entry); });
+      const current = new Map();
+      Array.from(container.children).forEach(node => {
+        const key = node.getAttribute('data-hg-key');
+        if (key) current.set(key, node); else node.remove();
+      });
+      const keys = new Set(unique.keys());
+      current.forEach((node, key) => { if (!keys.has(key)) { node.remove(); current.delete(key); } });
+      let cursor = container.firstElementChild;
+      for (const [key, entry] of unique) {
+        let node = current.get(key);
+        if (node) {
+          if (node.__hgFeedHtml !== entry.html) {
+            const tpl = document.createElement('template');
+            tpl.innerHTML = String(entry.html || '').trim();
+            const fresh = tpl.content.firstElementChild;
+            if (fresh) {
+              Array.from(fresh.attributes).forEach(a => { if (node.getAttribute(a.name) !== a.value) node.setAttribute(a.name, a.value); });
+              Array.from(node.attributes).forEach(a => { if (a.name !== 'data-hg-key' && !fresh.hasAttribute(a.name)) node.removeAttribute(a.name); });
+              if (window.HGDom && typeof window.HGDom.morph === 'function') window.HGDom.morph(node, fresh.innerHTML);
+              else if (node.innerHTML !== fresh.innerHTML) node.innerHTML = fresh.innerHTML;
+              node.__hgFeedHtml = entry.html;
+            }
+          }
+          if (node !== cursor) container.insertBefore(node, cursor);
+          else cursor = cursor ? cursor.nextElementSibling : null;
+        } else {
+          const tpl = document.createElement('template');
+          tpl.innerHTML = String(entry.html || '').trim();
+          node = tpl.content.firstElementChild;
+          if (!node) continue;
+          node.setAttribute('data-hg-key', key);
+          node.__hgFeedHtml = entry.html;
+          container.insertBefore(node, cursor);
+        }
+      }
+      return true;
+    }
+
+    function renderFeedView() {
       const hgL = document.getElementById('feedPostsList');
       if (hgL && !hgL.offsetParent) return;
       const cur = getCurrentUser();
@@ -4980,16 +5152,16 @@ function renderFeedView() {
       if (!listEl) return;
 
       if (!filtered.length) {
-        listEl.innerHTML = `
+        hgFeedReconcileKeyed(listEl, [], `
           <div class="p-8 rounded-2xl bg-white dark:bg-[#141318] border border-slate-200 dark:border-[#2e2b28] text-center space-y-2">
             <div class="text-sm font-bold">Постов пока нет</div>
             <div class="text-xs text-slate-500 dark:text-[#8d887c]">Станьте первым, кто опубликует запись в ленте!</div>
           </div>
-        `;
+        `);
         return;
       }
 
-      const nextFeedHtml = filtered.slice(0, window.__hgFeedN || 8).map(post => {
+      const feedEntries = filtered.slice(0, window.__hgFeedN || 8).map(post => {
         const ch = post.channelId && chatsMap[post.channelId];
         const author = ch && hgCanPostAs(ch, post.authorId) ? { id: 'ch:' + ch.id, displayName: ch.title || 'Канал', username: 'канал', initials: (ch.title || 'К').slice(0, 2), avatarUrl: ch.avatarUrl, avatarColor: ch.avatarColor, badges: {} } : usersMap[post.authorId] || {
           id: post.authorId,
@@ -5005,12 +5177,16 @@ function renderFeedView() {
         const commentsExpanded = openCommentsPosts.has(post.id);
         const canDelete = post.authorId === currentUserId || isAdmin();
 
-        return hgPostCardHtml(post, author);
-      }).join('');
-      setHtmlIfChanged(listEl, nextFeedHtml.replace(/<img /g, '<img loading="lazy" decoding="async" '));
+        return { key: String(post.id), html: hgPostCardHtml(post, author).replace(/<img /g, '<img loading=\"lazy\" decoding=\"async\" ') };
+      });
+      hgFeedReconcileKeyed(listEl, feedEntries);
       hgObservePostViews();
       hgHandlePostDeepLink();
+      try { window.HGPerformance?.record('feed-dom', 0, { rendered: listEl.querySelectorAll('article[data-post-id]').length, matched: filtered.length, loaded: Math.min(filtered.length, Number(window.__hgFeedN) || 8), strategy: 'progressive-page' }); } catch (_) {}
     }
+
+    // Narrow render entrypoint used by progressive feed pagination.
+    window.__hgRenderFeedView = renderFeedView;
 
     window.selectChat = function(chatId) {
       if (document.getElementById('hgPostCommentsModal')) window.closePostComments?.();
@@ -5476,6 +5652,9 @@ function renderFeedView() {
         container.querySelectorAll('img').forEach(im => { if (!im.complete) im.addEventListener('load', stick, { once: true }); });
       }
 
+      window.__hgActiveChatId = String(chat.id);
+      window.__hgRenderActiveChat = renderActiveChat;
+      try { window.HGPerformance?.record('chat-dom', 0, { rendered: container.querySelectorAll('[id^=\"msg_\"]').length, totalLoaded: msgs.length, strategy: 'incremental-page', pageSize: chatLimit }); } catch (_) {}
       markActiveChatAsRead();
       markChannelPostsViewed(chat, msgs);
     }
@@ -5483,6 +5662,7 @@ function renderFeedView() {
     let editingMsgId = null;
     let forwardingMsgId = null;
     const chatDraftsMap = {};
+    let chatDraftsLoadedForUid = '';
     let mediaRecorderRef = null;
     let voiceChunks = [];
     let isRecordingVoice = false;
@@ -5571,20 +5751,62 @@ function renderFeedView() {
       saveSettings();
     };
 
+    function ensureChatDraftsLoaded() {
+      const uid = String(currentUserId || '');
+      if (chatDraftsLoadedForUid === uid) return;
+      Object.keys(chatDraftsMap).forEach(id => delete chatDraftsMap[id]);
+      chatDraftsLoadedForUid = uid;
+      if (!uid) return;
+      try {
+        const raw = localStorage.getItem(`hg_chat_drafts_v1:${uid}`);
+        const parsed = raw ? JSON.parse(raw) : {};
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return;
+        Object.entries(parsed).slice(-100).forEach(([chatId, value]) => {
+          if (typeof chatId === 'string' && typeof value === 'string' && value.trim()) chatDraftsMap[chatId] = value.slice(0, 10000);
+        });
+      } catch (error) { console.warn('[HYPERMES] Could not restore local chat drafts:', error); }
+    }
+
+    function persistChatDrafts() {
+      const uid = String(currentUserId || '');
+      if (!uid) return;
+      try {
+        const safeDrafts = Object.create(null);
+        Object.entries(chatDraftsMap).slice(-100).forEach(([chatId, value]) => {
+          if (typeof value === 'string' && value.trim()) safeDrafts[chatId] = value.slice(0, 10000);
+        });
+        const key = `hg_chat_drafts_v1:${uid}`;
+        if (Object.keys(safeDrafts).length) localStorage.setItem(key, JSON.stringify(safeDrafts));
+        else localStorage.removeItem(key);
+      } catch (error) { console.warn('[HYPERMES] Could not persist local chat drafts:', error); }
+    }
+
     function saveCurrentComposerDraft() {
       const inp = document.getElementById('messageInput');
       if (!inp || !activeChatId || editingMsgId) return;
+      ensureChatDraftsLoaded();
       const val = inp.value.trim();
-      if (val) chatDraftsMap[activeChatId] = val;
+      if (val) chatDraftsMap[activeChatId] = val.slice(0, 10000);
       else delete chatDraftsMap[activeChatId];
+      persistChatDrafts();
     }
 
     function restoreComposerDraft(chatId) {
       const inp = document.getElementById('messageInput');
       if (!inp) return;
+      ensureChatDraftsLoaded();
       if (!editingMsgId) {
         inp.value = chatDraftsMap[chatId] || '';
+        inp.style.height = 'auto';
+        inp.style.height = `${Math.min(inp.scrollHeight || 0, 128)}px`;
       }
+    }
+
+    const __hgDraftInput = document.getElementById('messageInput');
+    if (__hgDraftInput && !__hgDraftInput.dataset.hgDraftPersistBound) {
+      __hgDraftInput.dataset.hgDraftPersistBound = '1';
+      __hgDraftInput.addEventListener('input', () => { if (!editingMsgId) saveCurrentComposerDraft(); });
+      __hgDraftInput.addEventListener('blur', saveCurrentComposerDraft);
     }
 
     window.ctxEdit = function() {
@@ -6041,6 +6263,30 @@ window.__hgSeekVoice = function(e, msgId) {
       showToast('Статус-подпись сохранена', 'success');
     };
 
+    window.togglePinFeedPost = async function(postId) {
+      const post = postsList.find(p => String(p.id) === String(postId));
+      if (!post) return;
+      const nextPin = !post.pinned;
+      try {
+        await dbUpdate('hg_posts', postId, { pinned: nextPin, pinnedAt: nextPin ? Date.now() : 0 });
+        showToast(nextPin ? 'Пост закреплён вверху ленты' : 'Пост откреплён', 'success');
+      } catch (error) {
+        showToast('Не удалось изменить закрепление поста', 'error');
+      }
+    };
+
+    window.setFeedSearchFilter = function(q) {
+      const value = String(q || '');
+      const input = document.getElementById('feedSearchInput');
+      if (input) input.value = value;
+      window.__hgFeedSearchQuery = value;
+      if (window.HGFeed && typeof window.HGFeed.setQuery === 'function') {
+        window.HGFeed.setQuery(value);
+        return;
+      }
+      if (typeof renderFeedView === 'function') renderFeedView();
+    };
+
     window.sendMessage = async function() {
       if (mediaUploading) return;
       const input = document.getElementById('messageInput');
@@ -6113,6 +6359,7 @@ window.__hgSeekVoice = function(e, msgId) {
       const targetChatId = activeChatId;
       const backupInputText = input.value;
       delete chatDraftsMap[targetChatId];
+      persistChatDrafts();
       notifyTyping(false);
       const keepKeyboardOpen = document.activeElement === input || (window.__hgKbWanted && Date.now() - window.__hgKbWanted < 2000);
       input.value = '';
@@ -6702,19 +6949,33 @@ window.__hgSeekVoice = function(e, msgId) {
       renderSettingsModal();
     };
 
+    function syncSettingsSwitch(key) {
+      const body = document.getElementById('settingsBody');
+      if (!body) return;
+      const checked = !!settings[key];
+      body.querySelectorAll(`[data-hg-setting-switch="${CSS.escape(String(key))}"]`).forEach(el => el.setAttribute('aria-checked', String(checked)));
+    }
+    let __hgSettingsRenderFrame = 0;
+    function scheduleSettingsRender() {
+      if (__hgSettingsRenderFrame) return;
+      __hgSettingsRenderFrame = requestAnimationFrame(() => {
+        __hgSettingsRenderFrame = 0;
+        const modal = document.getElementById('settingsModal');
+        if (modal && !modal.classList.contains('hidden')) renderSettingsModal();
+      });
+    }
     window.toggleSetting = function(key) {
       settings[key] = !settings[key];
       saveSettings();
-      renderSettingsModal();
-      if (typeof window.hgSyncMobileSettingsImmediate === 'function') {
-        window.hgSyncMobileSettingsImmediate();
-      }
+      syncSettingsSwitch(key);
+      if (typeof window.hgSyncMobileSettingsImmediate === 'function') window.hgSyncMobileSettingsImmediate();
     };
 
     window.setSetting = function(key, val) {
       settings[key] = val;
       saveSettings();
-      renderSettingsModal();
+      syncSettingsSwitch(key);
+      scheduleSettingsRender();
     };
 
     function switchRow(key, title, desc) {
@@ -6725,14 +6986,14 @@ window.__hgSeekVoice = function(e, msgId) {
             <div class="text-sm font-semibold">${title}</div>
             ${desc ? `<div class="text-xs text-slate-500 dark:text-[#8d887c] mt-0.5">${desc}</div>` : ''}
           </div>
-          <button type="button" role="switch" aria-checked="${checked}" onclick="toggleSetting('${key}')" class="hg-switch"></button>
+          <button type="button" role="switch" data-hg-setting-switch="${key}" aria-checked="${checked}" onclick="toggleSetting('${key}')" class="hg-switch"></button>
         </div>
       `;
     }
 
     function renderSettingsModal() {
       const tabsEl = document.getElementById('settingsTabs');
-      tabsEl.innerHTML = SETTINGS_TABS.map(t => {
+      const settingsTabsMarkup = SETTINGS_TABS.map(t => {
         const active = t.id === settingsTab;
         return `
           <button onclick="setSettingsTab('${t.id}')" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition text-left ${active ? 'hg-accent-bg text-white' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-[#2b2930]'}">
@@ -6745,13 +7006,18 @@ window.__hgSeekVoice = function(e, msgId) {
       const body = document.getElementById('settingsBody');
       const u = getCurrentUser();
       if (!u) return;
+      if (u && typeof hgIsPremium === 'function' && hgIsPremium(u.badges)) {
+        tabsEl.innerHTML = settingsTabsMarkup + `<button type="button" onclick="window.hgOpenCreatorStudio && window.hgOpenCreatorStudio()" class="hg-settings-creator flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition text-left"><span aria-hidden="true">✦</span><span>Creator Studio</span></button>`;
+      } else {
+        tabsEl.innerHTML = settingsTabsMarkup;
+      }
       const supportsCssMask = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('-webkit-text-security', 'disc');
       const secretInputType = supportsCssMask ? 'text' : 'password';
       const secretInputClass = supportsCssMask ? 'hg-secret-input' : '';
 
       if (settingsTab === 'profile') {
         const curStatus = u.status || 'online';
-        const bannerColors = ['#7965e8', 'var(--hg-accent)', '#eb459e', '#23a559', '#f0b132', '#00a8fc', '#9b59b6', '#18181b'];
+        const bannerColors = [...new Set(['#7965e8', getComputedStyle(document.documentElement).getPropertyValue('--hg-accent').trim() || '#7965e8', '#eb459e', '#23a559', '#f0b132', '#00a8fc', '#9b59b6', '#18181b'])];
         const isPremUser = hgIsPremium(u.badges);
         body.innerHTML = `
           <div class="space-y-5">
@@ -7795,6 +8061,7 @@ window.__hgSeekVoice = function(e, msgId) {
     Object.defineProperties(window.__hgx, {
       users: { configurable: true, get: () => usersMap },
       messagesList: { configurable: true, get: () => messagesList },
+      postsList: { configurable: true, get: () => postsList },
       activeChatId: { configurable: true, get: () => activeChatId },
       openChat: { configurable: true, value: (id) => {
         if (!id || !chatsMap[id]) return false;

@@ -187,3 +187,42 @@ body.dc-light input::placeholder,body.dc-light textarea::placeholder{color:#6b68
 .hgc label{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;font-size:14px}
 .hgc select,.hgc input[type=range]{max-width:55%;border-radius:12px;padding:6px;background:rgba(127,127,127,.15);color:inherit}
 .hgc option{color:#111}
+
+.hg-mini .hg-fold{display:none!important}
+.hg-mini textarea{height:40px!important;min-height:0!important;resize:none;overflow:hidden;padding-top:10px!important;padding-bottom:10px!important;line-height:20px}
+.hg-composer:not(.hg-mini) .hg-fold{animation:hgUnfold .25s ease-out}
+@keyframes hgUnfold{from{opacity:0;translate:0 -6px}}
+
+/* === 67-hg-fix4.css === */
+
+body.hg-desktop-mini #leftSidebar button[title="Меню"]{display:none!important}
+body.hg-desktop-mini #leftSidebar>button[onclick="openCreateChatModal()"]{margin:auto auto 8px;flex:none}
+.hg-voice-card{display:flex;align-items:center;gap:12px;min-width:250px;padding:4px}
+.hg-voice-card .hg-voice-play{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--md-p,#cbbdff);color:var(--md-op,#2b1b5e);transition:transform .15s}
+.hg-voice-card .hg-voice-play:active{transform:scale(.92)}
+.hg-voice-card .hg-voice-meta{flex:1;min-width:0;background:none!important}
+.hg-voice-card .hg-tg-wave{display:flex!important;align-items:center;gap:2px;height:28px;cursor:pointer;overflow:hidden}
+.hg-voice-card .hg-tg-bar{display:block;flex:1;min-width:2px;max-width:4px;min-height:4px;height:35%;border-radius:2px;background:currentColor;opacity:.35;transition:opacity .15s}
+.hg-voice-card .hg-tg-bar:nth-child(3n){height:70%}.hg-voice-card .hg-tg-bar:nth-child(5n+1){height:95%}.hg-voice-card .hg-tg-bar:nth-child(7n+2){height:50%}
+.hg-voice-card .hg-tg-bar.active{opacity:1;background:var(--md-p,#cbbdff)}
+.hg-voice-card .hg-voice-top{display:flex;align-items:center;gap:8px;font-size:12px;opacity:.85}
+.hg-voice-card .hg-voice-top button{margin-left:auto;background:none!important}
+.hg-composer textarea{height:88px;resize:none;transition:height .28s ease,padding .28s ease}
+.hg-composer.hg-mini .items-start{align-items:center}
+.hg-composer.hg-mini textarea{margin:0!important}
+.hg-post-poll{margin-top:10px;padding:14px;border-radius:14px;border:1px solid rgba(128,128,128,.3)}
+.hg-post-poll-q{font-weight:700;margin-bottom:10px}
+.hg-post-poll button{display:flex;justify-content:space-between;gap:10px;width:100%;margin-top:6px;padding:10px 12px;border-radius:10px;border:1px solid rgba(128,128,128,.3);text-align:left}
+.hg-post-poll button:hover{border-color:var(--md-p,#cbbdff)}
+/* анимации */
+@keyframes hgPop{from{opacity:0;transform:translateY(14px) scale(.96)}}
+#pollModal:not(.hidden){animation:hgFade4 .2s ease-out}
+#pollModal:not(.hidden)>div{animation:hgPop .26s cubic-bezier(.2,.8,.2,1)}
+@keyframes hgFade4{from{opacity:0}}
+.hgm{animation:hgPop .18s ease-out}
+.hg-composer .hg-fold{max-height:220px;opacity:1;overflow:hidden;animation:none!important;transition:max-height .3s ease,opacity .25s ease,margin .3s ease,display .3s allow-discrete}
+.hg-composer.hg-mini .hg-fold{max-height:0;opacity:0;margin-top:0!important;margin-bottom:0!important}
+@starting-style{.hg-composer:not(.hg-mini) .hg-fold{max-height:0;opacity:0}}
+.hg-post-poll{animation:hgPop .25s ease-out}
+.hg-post-poll button{transition:border-color .2s,transform .12s}
+.hg-post-poll button:active{transform:scale(.98)}

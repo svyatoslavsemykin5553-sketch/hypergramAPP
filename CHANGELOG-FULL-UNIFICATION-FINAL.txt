@@ -1,0 +1,21 @@
+HYPERMES Android — Full Unification delivery
+
+Included:
+- Shared Material 3 dark-surface tokens and refreshed call-stage layout.
+- Creator Studio entry is available in Settings for Premium users; removed the duplicate entry from the Premium purchase window.
+- Remote video track visibility now reacts to live/muted/ended states.
+- Screen-share termination now uses the common video-track cleanup path and clears stale local/remote preview state.
+- Removed a duplicate camera-off call.
+- Added viewport-inset handling for the Android keyboard/composer.
+- Web progressive feed/chat rendering modules and platform renderer integration from the previous migration pass remain included.
+- Responsive mobile settings layout retained.
+
+Validation performed:
+- node --check on every JavaScript file: passed.
+- All local JS/CSS references from www/index.html: resolved.
+- Web regression suite: 52/52 passed (tests run against the Web source, not Android runtime).
+
+Not validated in this environment:
+- Gradle/APK build and installation on a physical Android device.
+- Real WebRTC calls, camera permissions, Android MediaProjection screen capture, and remote-client behavior.
+- Live backend/Jino integration.

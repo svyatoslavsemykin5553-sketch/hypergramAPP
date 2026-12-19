@@ -1,0 +1,13 @@
+HYPERMES Android — Render integration update (2026-12-19)
+
+- Preserved the Android incremental message renderer and its per-chat older-history pagination.
+- Exposed the active chat renderer to the shared render controller and recorded actual DOM/page counts.
+- Added feed render instrumentation to the existing progressive feed pagination.
+- Added chat virtual spacer geometry styles for parity with the shared rendering layer.
+- Preserved Capacitor configuration and Android-specific bridges.
+
+Validation:
+- Main application JavaScript passes `node --check`.
+- Shared Web virtualizer and stability test suite: 52/52 tests pass.
+- Static integration assertions pass.
+- Android Gradle build and physical-device testing have not been performed in this environment.

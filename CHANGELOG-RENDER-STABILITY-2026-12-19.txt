@@ -1,0 +1,8 @@
+HYPERMES Android — render stability update (2026-12-19)
+
+- Preserved the existing per-message incremental DOM morphing path; theme-driven render passes no longer trigger the legacy call-card script to force the scroll position to the bottom.
+- Call-card entrance animation was removed from the legacy mutation-based styling path to avoid replay/flicker.
+- Feed posts continue to use stable post-ID reconciliation.
+
+Validation performed: JavaScript syntax checks for modified files; ZIP integrity check; selected upstream Web chat/feed virtualizer and render-stability tests.
+Not performed: Android Gradle build, emulator/device runtime test, live backend integration, or multi-device WebRTC test.

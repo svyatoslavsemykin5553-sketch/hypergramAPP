@@ -31,6 +31,13 @@
 
 
 
+<link rel="stylesheet" href="css/17-hg-render-stability.css?v=20261219-migrate-1">
+<link rel="stylesheet" href="css/18-hg-no-replay.css?v=20261219-migrate-1">
+<link rel="stylesheet" href="css/19-hg-feed-accent.css?v=20261219-migrate-1">
+<link rel="stylesheet" href="css/20-hg-phase3o-polish.css?v=20261219-migrate-1">
+<link rel="stylesheet" href="css/22-hg-chat-virtual.css?v=20261219-finalize-1">
+  <link rel="stylesheet" href="css/27-hg-unified-material.css">
+<style id="hg-ime-layout">html.hg-ime-open #app{height:100dvh;max-height:100dvh}html.hg-ime-open #chatComposer,html.hg-ime-open #messageComposer,html.hg-ime-open [data-hg-composer]{scroll-margin-bottom:var(--hg-ime-inset,0px)}@supports(padding:env(safe-area-inset-bottom)){body{padding-bottom:env(safe-area-inset-bottom)}}</style>
 </head>
 
 <body class="bg-[#121110] text-slate-100 select-none">
@@ -860,6 +867,12 @@
 
 <script id="hgDom" src="js/09-hg-dom.js"></script>
 
+<script src="js/61-hg-progressive-render.js?v=20261219-finalize-1"></script>
+  <script src="js/62-hg-reactive-store.js?v=20261219-migrate-1"></script>
+<script src="js/63-hg-feed-worker.js?v=20261219-migrate-1"></script>
+<script src="js/64-hg-performance.js?v=20261219-migrate-1"></script>
+<script src="js/65-hg-feed-virtualizer.js?v=20261219-migrate-1"></script>
+<script src="js/66-hg-chat-virtualizer.js?v=20261219-migrate-1"></script>
 <script type="module" src="js/10-app.js"></script>
 
   
@@ -972,6 +985,7 @@
 
 
 <link rel="stylesheet" href="css/23-hg-android-tg-nav-and-perf.css" id="hgAndroidTgNavAndPerf">
+<link rel="stylesheet" href="css/24-hg-mobile-settings.css?v=20261219-finalize-1">
 
 <!-- TELEGRAM-STYLE FLOATING BOTTOM NAVIGATION BAR (ЧАТЫ, ЛЕНТА, ПРОФИЛЬ, НАСТРОЙКИ) -->
 <nav id="hgBottomNav" aria-label="Навигация">
@@ -1134,7 +1148,7 @@
 
 <script id="hgPolish2Js" src="js/33-hg-polish2-js.js"></script>
 
-<script id="hgPremium2Js" src="js/34-hg-premium2-js.js"></script>
+<script id="hgPremium2Js" src="js/34-hg-premium2-js.js?v=20261219-full-migration-1"></script>
 <script id="hgSendSize" src="js/35-hg-send-size.js"></script>
 
 <style id="hgUiUser"></style>
@@ -1148,7 +1162,7 @@
 
 
 
-<link rel="stylesheet" href="css/styles-07.css">
+<link rel="stylesheet" href="css/styles-07.css?v=20261219-full-migration-1">
 <script src="js/41-block.js"></script>
 
 <script src="js/42-block.js"></script>
@@ -1228,5 +1242,33 @@
 <script src="js/59-block.js"></script>
 <script src="js/safety.js"></script>
 <script src="js/60-hg-custom.js"></script>
+
+<style id="hg-ui-unification-phase1">
+:root{color-scheme:dark;--hg-surface:#191a20;--hg-surface-container:#202127;--hg-outline:#343640;--hg-on-surface:#e6e1e9;--hg-m3-ease:cubic-bezier(.2,0,0,1)}
+html.dark,body:not(.dc-light){--hg-m3-bg:#111318;--hg-m3-panel:#191b22;--hg-m3-panel-2:#20232b;--hg-m3-line:#30343e;--hg-m3-text:#e5e1e9;--hg-m3-muted:#a6a1ad}
+body:not(.hg-no-anim) #settingsModal:not(.hidden){animation:hgM3Fade .2s var(--hg-m3-ease) both}
+body:not(.hg-no-anim) #settingsModal:not(.hidden)>div{animation:hgM3Dialog .28s var(--hg-m3-ease) both}
+#settingsModal>div{border:1px solid var(--hg-m3-line)!important;box-shadow:0 24px 80px #0008!important}
+#settingsModal button:focus-visible,#settingsModal input:focus-visible,#settingsModal select:focus-visible,#settingsModal textarea:focus-visible{outline:2px solid var(--hg-accent,#9b8cff)!important;outline-offset:2px}
+#callOverlay{background:var(--hg-m3-bg,#111318)!important;color:var(--hg-m3-text,#e5e1e9)}
+#callOverlay>div:first-child{background:var(--hg-m3-panel,#191b22)!important;border-color:var(--hg-m3-line,#30343e)!important}
+#callOverlay>div:last-of-type{background:var(--hg-m3-panel,#191b22)!important;border-color:var(--hg-m3-line,#30343e)!important}
+#callDiagBadge,#callOverlay button[onclick="openTurnPromptModal()"]{display:none!important}
+#callVideoStage>div{background:var(--hg-m3-panel-2,#20232b)!important;border:1px solid var(--hg-m3-line,#30343e)!important;border-radius:24px!important}
+#callOverlay button{transition:background-color .18s ease,transform .18s ease,box-shadow .18s ease}
+#callOverlay button:active{transform:scale(.94)}
+@keyframes hgM3Fade{from{opacity:0}to{opacity:1}}
+@keyframes hgM3Dialog{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:767px){
+  #composerControls{box-sizing:border-box!important;max-width:100vw!important;padding-bottom:max(4px,env(safe-area-inset-bottom,0px))!important}
+  #composerNormalPill,#composerInputPill{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+  #messageInput{min-width:0!important;max-width:100%!important;box-sizing:border-box!important;overflow-y:auto!important;overscroll-behavior:contain}
+  #activeChatContainer{min-height:0!important}
+  body.hg-keyboard-open #composerControls{padding-bottom:4px!important}
+}
+@media(prefers-reduced-motion:reduce){body:not(.hg-no-anim) #settingsModal:not(.hidden),body:not(.hg-no-anim) #settingsModal:not(.hidden)>div{animation:none!important}#callOverlay button{transition:none!important}}
+</style>
+
+<script src="js/67-hg-viewport-insets.js"></script>
 </body>
 </html>

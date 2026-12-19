@@ -1,0 +1,286 @@
+/* HYPERMES Phase 4 Web — mobile settings layout
+   Loaded after the legacy stylesheets so these rules intentionally win. */
+
+#settingsModal,
+#settingsModal > div,
+#settingsModal #settingsTabs,
+#settingsModal #settingsBody {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+#settingsModal #settingsBody {
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+#settingsModal button,
+#settingsModal input,
+#settingsModal textarea,
+#settingsModal select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+#settingsModal button:focus-visible,
+#settingsModal input:focus-visible,
+#settingsModal textarea:focus-visible,
+#settingsModal select:focus-visible {
+  outline: 2px solid var(--md-p, #7965e8);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  body:has(#settingsModal:not(.hidden)) {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  #settingsModal {
+    position: fixed !important;
+    inset: 0 !important;
+    display: flex !important;
+    align-items: stretch !important;
+    justify-content: stretch !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+
+  #settingsModal > div {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding-top: env(safe-area-inset-top, 0px) !important;
+    padding-bottom: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    overflow: hidden !important;
+  }
+
+  /* Fixed, compact title bar. Keep the subtitle visible but secondary. */
+  #settingsModal > div > div:first-child {
+    flex: 0 0 auto !important;
+    min-height: 64px;
+    padding: 10px 14px !important;
+    gap: 10px !important;
+  }
+
+  #settingsModal > div > div:first-child h3 {
+    font-size: 16px !important;
+  }
+
+  #settingsModal > div > div:first-child p {
+    display: block !important;
+    margin-top: 2px;
+    font-size: 10px !important;
+    line-height: 1.35 !important;
+  }
+
+  #settingsModal > div > div:nth-child(2) {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  /* Settings categories become a compact, horizontally scrollable chip bar. */
+  #settingsModal #settingsTabs {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 7px !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    padding: 9px max(12px, env(safe-area-inset-left, 0px)) 9px max(12px, env(safe-area-inset-right, 0px)) !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    border-right: 0 !important;
+    border-bottom: 1px solid var(--md-olv, rgba(127, 127, 127, .2)) !important;
+    scrollbar-width: none !important;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+  }
+
+  #settingsModal #settingsTabs::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  #settingsModal #settingsTabs .hg-settings-group {
+    display: contents !important;
+    flex: 0 0 auto !important;
+    gap: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+
+  #settingsModal #settingsTabs .hg-settings-group-title {
+    display: none !important;
+  }
+
+  #settingsModal #settingsTabs > button,
+  #settingsModal #settingsTabs .hg-settings-group > button,
+  #settingsModal #settingsTabs #hgMore button,
+  #settingsModal #settingsTabs #hgMore a {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: auto !important;
+    min-width: max-content !important;
+    min-height: 40px !important;
+    padding: 9px 13px !important;
+    border-radius: 999px !important;
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    scroll-snap-align: start;
+  }
+
+  #settingsModal #settingsTabs #hgMore {
+    display: contents !important;
+  }
+
+  #settingsModal #settingsTabs #hgMore > nav {
+    display: contents !important;
+  }
+
+  #settingsModal #settingsTabs #hgMore button,
+  #settingsModal #settingsTabs #hgMore a {
+    gap: 7px !important;
+  }
+
+  #settingsModal #settingsBody {
+    display: block !important;
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    padding: 14px max(13px, env(safe-area-inset-left, 0px)) calc(22px + env(safe-area-inset-bottom, 0px)) max(13px, env(safe-area-inset-right, 0px)) !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+
+  #settingsModal #settingsBody > * {
+    width: 100%;
+    max-width: 760px;
+    margin-inline: auto;
+  }
+
+  /* Prevent iOS zoom-on-focus and make controls comfortable for touch. */
+  #settingsModal #settingsBody input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  #settingsModal #settingsBody textarea,
+  #settingsModal #settingsBody select {
+    max-width: 100%;
+    min-height: 44px;
+    font-size: 16px !important;
+    line-height: 1.35 !important;
+  }
+
+  #settingsModal #settingsBody textarea {
+    min-height: 84px;
+  }
+
+  #settingsModal #settingsBody button {
+    min-height: 40px;
+    touch-action: manipulation;
+  }
+
+  #settingsModal #settingsBody .hg-switch {
+    flex: 0 0 auto;
+    min-width: 48px;
+    min-height: 28px;
+  }
+
+  #settingsModal #settingsBody .grid,
+  #settingsModal #settingsBody .flex,
+  #settingsModal #settingsBody .min-w-0 {
+    min-width: 0;
+  }
+
+  #settingsModal #settingsBody .flex.flex-wrap {
+    row-gap: 9px !important;
+  }
+
+  #settingsModal #settingsBody .rounded-2xl {
+    max-width: 100%;
+  }
+
+  #settingsModal #settingsBody img,
+  #settingsModal #settingsBody video {
+    max-width: 100%;
+  }
+
+  #settingsModal #settingsBody [class*="grid-cols-"] {
+    column-gap: 9px !important;
+  }
+
+  #settingsModal #settingsBody .p-4 {
+    padding: 13px !important;
+  }
+
+  #settingsModal #settingsBody .p-3\.5 {
+    padding: 10px !important;
+  }
+}
+
+@media (max-width: 380px) {
+  #settingsModal > div > div:first-child {
+    min-height: 58px;
+    padding-inline: 11px !important;
+  }
+
+  #settingsModal #settingsTabs {
+    gap: 5px !important;
+    padding-inline: 9px !important;
+  }
+
+  #settingsModal #settingsTabs > button,
+  #settingsModal #settingsTabs .hg-settings-group > button,
+  #settingsModal #settingsTabs #hgMore button,
+  #settingsModal #settingsTabs #hgMore a {
+    min-height: 38px !important;
+    padding: 8px 11px !important;
+    font-size: 11px !important;
+  }
+
+  #settingsModal #settingsBody {
+    padding-inline: 10px !important;
+  }
+}
+
+@media (max-width: 767px) and (orientation: landscape) {
+  #settingsModal > div > div:first-child {
+    min-height: 54px;
+    padding-block: 7px !important;
+  }
+
+  #settingsModal #settingsTabs {
+    padding-block: 6px !important;
+  }
+
+  #settingsModal #settingsBody {
+    padding-top: 10px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #settingsModal #settingsTabs,
+  #settingsModal #settingsBody,
+  #settingsModal #settingsTabs * {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}
